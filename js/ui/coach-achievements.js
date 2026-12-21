@@ -91,7 +91,7 @@ function describeAchievementUnlock(prova) {
         };
     }
     return {
-        quando: `Desbloqueado na jornada ${escapeAttribute(String(prova.round))}`,
+        quando: `Desbloqueado · ${escapeAttribute(getLeagueXiRoundLabel(prova.league, prova.round))}`,
         onde: `Team of the Week · ${escapeAttribute(prova.detalhe)}`,
         meta: `${competicao} · ${edicao}`
     };
@@ -150,7 +150,7 @@ function renderAchievementProof(prova) {
 
     let titulo = prova.award
         ? `${escapeAttribute(prova.award)} · ${escapeAttribute(detalhe)}`
-        : `Jornada ${escapeAttribute(String(prova.round))}${vezes}`;
+        : `${escapeAttribute(getLeagueXiRoundLabel(league, prova.round))}${vezes}`;
     let meta = prova.award ? `${competicao} · ${escapeAttribute(prova.equipa)}` : competicao;
     return `<li><div class="coach-achievement-proof"><span class="coach-achievement-proof-main">${titulo}</span><span class="coach-achievement-proof-meta">${meta}</span>${prova.award ? "" : nota}</div></li>`;
 }

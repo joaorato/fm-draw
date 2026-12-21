@@ -299,6 +299,8 @@ function onPlayerLanded(team, player) {
     if (currentRound < TOTAL_ROUNDS) {
         button.textContent = "Próxima Equipa";
         button.onclick = () => {
+            if (button.disabled) return;
+            button.disabled = true;
             let started = false;
             function beginNext() {
                 if (started) return;

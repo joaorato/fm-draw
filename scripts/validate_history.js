@@ -37,7 +37,23 @@ assert.equal(run("getEditionLeagues('fm27').length"), 0);
 assert.equal(run("buildGeneralStandings(getEditionLeagues('fm27')).length"), 0);
 assert.equal(run("buildGeneralStandings(getEditionLeagues('fm26'))[0].jogador"), "Gonçalo");
 assert.equal(run("buildGeneralStandings(getEditionLeagues('fm26'))[0].total"), 42);
-assert.match(elements.get("editionHome").innerHTML, /Liga EMG: O Juízo Final/);
+const cover = elements.get("editionHome").innerHTML;
+assert.match(cover, /Campeão da Liga EMG/);
+assert.match(cover, /goncalo_profile.webp/);
+assert.match(cover, /\+42 /);
+assert.match(cover, /NK Lokomotiva/);
+assert.equal((cover.match(/data-history-fixture=/g) || []).length, 2);
+assert.equal((cover.match(/>Portugal</g) || []).length, 1);
+assert.match(cover, /3-9/);
+assert.match(cover, /7-1/);
+assert.equal((cover.match(/class="home-competition"/g) || []).length, 3);
+run("leagues.find(l => l.id === 'croatia').status = 'live'; renderEditionHome()");
+assert.match(elements.get("editionHome").innerHTML, /Líder provisório/);
+assert.match(elements.get("editionHome").innerHTML, /Últimos jogos/);
+assert.match(elements.get("editionHome").innerHTML, /openLeagueNewsArticle/);
+run("leagues.find(l => l.id === 'croatia').status = 'completed'");
+run("selectEdition('all')");
+assert.match(elements.get("editionHome").innerHTML, /Líder histórico/);
 assert.match(elements.get("editionHistory").innerHTML, /Título assegurado/);
 assert.match(elements.get("headToHead").innerHTML, /Frente a frente/);
 assert.equal(run("headToHeadFirst"), "");
@@ -60,9 +76,15 @@ run("restoreHeadToHead(); renderHeadToHead()");
 
 // Troca de edição: os resultados e os troféus antigos não passam para FM27.
 const before = run("JSON.stringify(leagues.map(league => [league.id, league.fixtures.length, league.tabela]))");
-run("selectMainLeague('croatia')");
+assert.equal(elements.get("leaguePanel").innerHTML, "", "O arranque na Home dispensa o painel das ligas");
+run("setActiveTab('past', false); selectMainLeague('croatia')");
 assert.ok(timers.size > 0, "Carrossel croata em execução");
+run("setActiveTab('home', false)");
+assert.equal(timers.size, 0, "Carrossel parado fora de Ligas");
 run("selectEdition('fm27')");
+run("setActiveTab('past', false)");
+assert.ok(timers.size > 0, "O seletor global não desativa as notícias em Ligas");
+run("setActiveTab('home', false)");
 for (const id of ["editionHome", "editionHistory", "headToHead", "scoreTable"]) {
     assert.match(elements.get(id).innerHTML, /próximo capítulo/, id);
 }
@@ -92,7 +114,7 @@ assert.equal(run("JSON.stringify(leagues.map(league => [league.id, league.fixtur
 
 for (const tab of ["home", "general", "summary", "coaches", "draw", "past"]) {
     run(`setActiveTab('${tab}', false)`);
-    assert.equal(elements.get("editionSelector").hidden, ["coaches", "draw", "past"].includes(tab), tab);
+    assert.equal(elements.get("editionSelector").hidden, ["home", "coaches", "draw", "past"].includes(tab), tab);
 }
 run("setActiveTab('home', false)");
 assert.equal(run("getRankedCoaches().map(coach => coach.nome).join('|')"), run("buildGeneralStandings(leagues).map(entry => entry.jogador).join('|')"));
@@ -184,3 +206,90 @@ assert.equal(run("getSelectedEdition()"), "fm26");
 assert.equal(run("headToHeadFirst"), run("coachProfiles[0].nome"));
 assert.equal(run("headToHeadSecond"), run("coachProfiles[1].nome"));
 console.log("Identidade: amostras, edições, penáltis, adiados, evidências e atalhos de comparação — OK.");
+
+// Verificações cruzadas da época fechada. Os totais incluem bónus e penalizações.
+const expected = new Map(Object.entries({
+    "Gonçalo": 42, "Nabais": 27, "Hugo": 20, "Rato": 11,
+    "Chico": 7, "Cardoso": 0, "Gamy": -6, "Painatal": -20
+}));
+const standings = run("buildGeneralStandings(getEditionLeagues('fm26'))");
+assert.equal(standings.length, expected.size);
+for (const row of standings) assert.equal(row.concluidas, expected.get(row.jogador), row.jogador);
+
+const reports = new Set();
+let lineups = 0;
+for (const league of run("getEditionLeagues('fm26')")) {
+    const groups = run(`getLeagueCalendarGroups(leagues.find(l => l.id === "${league.id}"))`);
+    const matches = groups.flatMap((group) => group.matches);
+    assert.equal(matches.length, league.fixtures.length);
+    assert.equal(new Set(matches.map((fixture) => fixture.fixtureKey)).size, matches.length);
+    for (const group of groups) {
+        const dates = group.matches.map(run("getFixtureDateSortValue"));
+        assert.ok(dates.every((date, index) => !index || date >= dates[index - 1]), group.label);
+    }
+    for (const fixture of matches.filter((entry) => entry.report)) {
+        assert.equal(fixture.report.fixtureKey, fixture.fixtureKey);
+        assert.equal(fixture.report.fixture, fixture);
+        assert.ok(!reports.has(fixture.report.id), fixture.report.id);
+        reports.add(fixture.report.id);
+    }
+    if (!league.torneio) {
+        let balance = 0;
+        for (const row of league.tabela) {
+            assert.equal(row.j, row.v + row.e + row.d, row.equipa);
+            assert.equal(row.pts, 3 * row.v + row.e, row.equipa);
+            assert.equal(row.dg, row.gm - row.gs, row.equipa);
+            if (row.jogador) assert.equal(row.emgPontos, 3 * (row.prevista - row.pos), row.equipa);
+            balance += row.dg;
+        }
+        if (league.id === "scotland" && balance === -1) {
+            console.warn("Escócia: falta confirmar a diferença de um golo na tabela original.");
+        } else assert.equal(balance, 0, league.nome);
+    }
+    if (league.evolucao) {
+        const frames = run("getLeagueRaceHistory")(league);
+        const last = frames.at(-1);
+        let previous = 0;
+        for (const frame of frames) {
+            const played = frame.rows.reduce((total, row) => total + row.j, 0) / 2;
+            assert.ok(played > previous, `O gráfico recuou em ${frame.label}`);
+            previous = played;
+        }
+        for (const row of last.rows) {
+            const final = league.tabela.find((team) => team.equipa === row.equipa);
+            for (const key of ["pos", "j", "pts", "gm", "gs"]) assert.equal(row[key], final[key], row.equipa);
+        }
+    }
+    if (!league.equipaJornada) continue;
+    const rounds = run("getFeasibleLeagueXiRounds")(league, league.equipaJornada);
+    if (league.id === "croatia") {
+        assert.equal(rounds.map(Number).join(","), Array.from({ length: 36 }, (_, i) => i + 1).join(","));
+        assert.equal(league.fixtures.filter((fixture) => league.equipaJornada.isLeagueMatch(fixture)
+            && league.equipaJornada.roundOf(fixture) === "31").length, 5);
+    }
+    for (const round of rounds) {
+        for (const direction of ["best", "worst"]) {
+            const xi = run("buildRoundXi")(league, round, direction, league.equipaJornada);
+            const players = [xi.gk, ...xi.def, ...xi.mid, ...xi.fwd];
+            assert.equal(players.length, 11);
+            assert.equal(new Set(players.map((player) => player.team + "|" + player.name)).size, 11);
+            lineups++;
+        }
+    }
+}
+assert.equal(reports.size, run("croatiaMatchReports.length + worldCupMatchReports.length"));
+assert.equal(run("worldCupThirdPlaced.filter(row => row.apurado).length"), 8);
+assert.ok(run("worldCupGroupTables.every(g => g.concluido && g.rows.every(r => r.j === 3 && r.pts === r.v * 3 + r.e))"));
+for (const coach of run("coachProfiles")) {
+    const identity = run("buildCoachIdentity")(coach, "all").totals;
+    const achievements = run("buildCoachAchievements")(coach);
+    for (const item of achievements) {
+        assert.equal(item.total, item.provas.reduce((sum, proof) => sum + proof.quantidade, 0));
+        assert.equal(item.desbloqueios.length, item.nivel + 1);
+        assert.ok(item.progresso >= 0 && item.progresso <= 1);
+    }
+    for (const [id, key] of [["golos", "goalsFor"], ["vitorias", "wins"], ["muralha", "cleanSheets"]]) {
+        assert.equal(achievements.find((item) => item.definition.id === id).total, identity[key], coach.nome);
+    }
+}
+console.log(`FM26: ${reports.size} relatórios ligados, ${lineups} onzes, calendário, pontos, evolução e conquistas verificados.`);

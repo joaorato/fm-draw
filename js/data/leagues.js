@@ -72,7 +72,9 @@ const leagues = [
         // liga. Vale a mesma ressalva do golos: precisa de relatórios com onzes
         // detalhados, e a Escócia não tem nenhum.
         equipaJornada: {
-            isLeagueMatch: isCroatiaLeagueMatch
+            isLeagueMatch: isCroatiaLeagueMatch,
+            // A antecipação muda o calendário, mas só há um onze da jornada 31.
+            roundOf: (fixture) => fixture.round === "31-antecipada" ? "31" : fixture.round
         },
         // Os jogos de liga para as conquistas que dependem da posição prevista
         // (Tomba-gigantes). O Mundial não declara: não tem prevista.

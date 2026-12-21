@@ -42,7 +42,7 @@ function renderLeagueSideStats(league) {
 
             return `
                 <div class="side-stat-row">
-                    <span class="side-stat-pos">${row.pos}</span>
+                    <span class="side-stat-pos">${Number.parseInt(row.pos, 10)}.º</span>
                     <span class="side-stat-team" title="${row.team}">
                         ${teamEntry?.logo ? `<img src="${teamEntry.logo}" alt="${row.team}" class="side-stat-logo" loading="lazy">` : ""}
                         <span>${row.team}</span>

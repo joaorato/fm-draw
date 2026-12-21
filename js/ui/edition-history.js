@@ -1,4 +1,4 @@
-let selectedEditionId = "all";
+let selectedEditionId = leagues[0]?.editionId || "all";
 let headToHeadFirst = "";
 let headToHeadSecond = "";
 let headToHeadLeague = "all";
@@ -36,6 +36,9 @@ function renderEditionEmpty(copy) {
 }
 
 function renderEditionSelector() {
+    document.getElementById("homeEdition").innerHTML = emgEditions.map((edition) =>
+        `<option value="${edition.id}" ${edition.id === selectedEditionId ? "selected" : ""}>${escapeAttribute(edition.nome)}</option>`
+    ).join("");
     document.getElementById("editionSelector").innerHTML = `
         <span class="edition-caption">Edição</span>
         <div class="edition-tabs" role="group" aria-label="Edição do Football Manager">
@@ -50,7 +53,6 @@ function selectEdition(editionId) {
     if (!emgEditions.some((edition) => edition.id === editionId)) return;
     selectedEditionId = editionId;
     headToHeadLeague = "all";
-    stopLeagueLiveAutoAdvance();
     removeStandingsTooltip();
     // Não deixar um modal da edição anterior aberto por cima da seleção nova.
     closeCoachModal();
@@ -58,8 +60,6 @@ function selectEdition(editionId) {
     renderEditionSelector();
     syncGeneralScoreModes();
     renderGeneralTable();
-    renderLeagueSelector();
-    renderDrawSelector();
     renderEditionHome();
     renderEditionHistory();
     renderHeadToHead();
@@ -81,10 +81,11 @@ function bindHistoryMatches(root) {
         if (!fixture) return;
         if (fixture.report) openMatchReport(fixture.report.id);
         else {
-            setActiveTab("past");
-            selectMainLeague(league.id);
+            openHistoryCompetition(league.id);
             selectLeagueCalendarRound(league.id, league.fixtureGroupBy === "round" ? String(fixture.round) : fixture.month);
-            document.querySelector(".league-calendar")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            const rows = document.querySelectorAll(".league-calendar-card [data-fixture-key]");
+            const row = [...rows].find((item) => item.dataset.fixtureKey === fixture.fixtureKey);
+            row?.scrollIntoView({ behavior: "smooth", block: "center" });
         }
     }));
     bindCoachLinks(root);
@@ -106,40 +107,130 @@ function getHistoryChampion(league) {
 }
 
 function openHistoryCompetition(leagueId) {
+    if (activeLeagueId !== leagueId) selectMainLeague(leagueId);
     setActiveTab("past");
-    selectMainLeague(leagueId);
+}
+
+function homeIcon(symbol) {
+    const paths = {
+        crown: "M2 6l5.5 4L12 3l4.5 7L22 6l-2.5 10h-15ZM5 20h14",
+        shield: "M12 2l8.5 3v6c0 5-4 9-8.5 11-4.5-2-8.5-6-8.5-11V5ZM12 6.5l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3L7.2 10l3.3-.5Z",
+        replay: "M3 4v5h5M3.5 9a9 9 0 1 1 .2 6M10 8.5v7l5.5-3.5Z",
+        arrow: "M4 12H20M14 6L20 12L14 18",
+        more: "M9 5L16 12L9 19"
+    };
+    return `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[symbol]}"/></svg>`;
+}
+
+function homeBadge(league, name) {
+    const logo = getLeagueTeamLogo(league, name);
+    return logo ? `<img class="home-badge ${league.torneio ? "flag" : ""}" alt="" src="${escapeAttribute(logo)}">` : "";
+}
+
+function homeCompetition(league) {
+    const champion = getHistoryChampion(league);
+    return `<button type="button" class="home-competition" onclick="openHistoryCompetition('${league.id}')">
+        ${champion ? homeBadge(league, champion.equipa) : ""}
+        <span><small>${escapeAttribute(league.nome)}</small><b>${escapeAttribute(champion?.equipa || "Por decidir")}</b></span>
+        <span>${escapeAttribute(champion ? champion.jogador || "Treinador PC" : league.statusLabel)}</span>
+        ${homeIcon("more")}
+    </button>`;
+}
+
+function homeMatch({ league, fixture }) {
+    const label = league.torneio ? fixture.competition : league.nome;
+    return `<button type="button" class="home-result" data-history-league="${league.id}" data-history-fixture="${escapeAttribute(fixture.fixtureKey)}">
+        <small>${escapeAttribute(label)} <span>· ${escapeAttribute(fixture.date)}</span></small>
+        <span class="home-score">
+            <span>${escapeAttribute(fixture.home)}</span>${homeBadge(league, fixture.home)}
+            <b>${escapeAttribute(getFixtureScoreLabel(fixture))}</b>
+            ${homeBadge(league, fixture.away)}<span>${escapeAttribute(fixture.away)}</span>
+        </span>${homeIcon("more")}
+    </button>`;
+}
+
+function homeHighlights(recap) {
+    // Um jogo pode liderar os dois recordes. Mostrar primeiro o jogo com mais golos
+    // e depois a maior goleada distinta, incluindo empates e jogos sem relatório.
+    const first = recap.chaotic[0];
+    if (!first) return [];
+    const others = recap.humanMatches.filter((match) => match.fixture !== first.fixture);
+    const second = getHistoryMatchLeaders(others, ({ fixture }) => Math.abs(fixture.homeGoals - fixture.awayGoals))[0];
+    return second ? [first, second] : [first];
 }
 
 function renderEditionHome() {
     const root = document.getElementById("editionHome");
     const editionLeagues = getEditionLeagues(selectedEditionId);
-    if (!editionLeagues.length) {
-        root.innerHTML = renderEditionEmpty("Nova edição, nova classificação. O histórico do FM26 fica guardado e os pontos do FM27 começam do zero.");
+    const standings = buildGeneralStandings(editionLeagues);
+    if (!standings.length) {
+        root.innerHTML = `<div class="edition-empty"><span class="history-kicker">${escapeAttribute(getSelectedEditionName())}</span>
+            <h1>O próximo capítulo está por escrever</h1>
+            <p>À espera do primeiro sorteio. Os pontos de cada edição começam do zero.</p>
+            <button type="button" class="home-primary" onclick="setActiveTab('draw')">Sorteios ${homeIcon("arrow")}</button>
+            <button type="button" class="history-button" onclick="selectEdition('fm26')">Revisitar o FM26</button></div>`;
         return;
     }
-    const standings = buildGeneralStandings(editionLeagues).sort((a, b) => b.concluidas - a.concluidas);
+    const live = editionLeagues.find((league) => league.status === "live");
+    const leader = standings[0];
+    const coach = getCoachByShortName(leader.jogador);
+    const media = coach && resolveCoachMedia(coach);
+    const portrait = media?.profilePhotos.find((file) => file.endsWith("/" + coach.assetFolder + "_profile.webp"))
+        || media?.profilePhotos[0] || media?.cardPhoto;
+    const label = selectedEditionId === "all" ? "Líder histórico" : live ? "Líder provisório" : "Campeão da Liga EMG";
     const recap = buildEditionRetrospective(selectedEditionId);
+    const matches = live ? recap.humanMatches.filter((match) => match.league === live)
+        .sort((a, b) => getFixtureDateSortValue(b.fixture) - getFixtureDateSortValue(a.fixture)).slice(0, 2)
+        : homeHighlights(recap);
+    const news = live?.livePages?.find((page) => page.id === "noticias")?.news?.[0];
+    const podium = standings.slice(1, 3).map((entry) => {
+        const profile = getCoachByShortName(entry.jogador);
+        const photo = profile && resolveCoachMedia(profile).cardPhoto;
+        const rank = 1 + standings.filter((other) => other.total > entry.total).length;
+        return `<div class="home-runner" data-rank="${rank}">
+            <b>${rank}.º</b>${photo ? `<img src="${escapeAttribute(photo)}" alt="">` : ""}
+            ${getCoachLinkMarkup(entry.jogador)}
+            <strong>${formatPoints(entry.total)} <small>pts</small></strong>
+        </div>`;
+    }).join("");
+
     root.innerHTML = `
-        <div class="history-heading"><span class="history-kicker">${getSelectedEditionName()} · ${editionLeagues.every((league) => league.status === "completed") ? "Classificação final" : "Edição em curso"}</span>
-            <h1>Liga EMG: O Juízo Final</h1>
-            <p>Uns levam os títulos. Outros levam as desculpas.</p></div>
-        <div class="history-actions"><button type="button" class="history-button" onclick="setActiveTab('general')">Classificação final</button></div>
-        <div class="history-podium">${standings.slice(0, 3).map((entry) => {
-            const rank = 1 + standings.filter((other) => other.concluidas > entry.concluidas).length;
-            return `<article class="history-card history-podium-card" data-rank="${rank}"><span class="history-kicker">${rank}.º lugar</span>${getCoachLinkMarkup(entry.jogador)}<strong class="history-points ${getPointsClass(entry.concluidas)}">${formatPoints(entry.concluidas)} <small>pts</small></strong></article>`;
-        }).join("")}</div>
-        <div class="history-actions"><button type="button" class="history-button primary" onclick="setActiveTab('summary')">${getSelectedEditionName()} em números ↗</button><button type="button" class="history-button history-feature-button" onclick="openHeadToHead()"><span class="history-feature-badge">Novo</span>Confrontos diretos</button></div>
-        <div class="history-champions">${editionLeagues.map((league) => {
-            const champion = getHistoryChampion(league);
-            return `<button type="button" class="history-card history-champion" onclick="openHistoryCompetition('${league.id}')">${league.championArtwork ? `<img class="history-champion-artwork" src="${escapeAttribute(league.championArtwork)}" alt="" aria-hidden="true">` : ""}<span class="history-kicker">${escapeAttribute(league.nome)}</span><strong>${escapeAttribute(champion?.equipa || "Por decidir")}</strong><span class="history-note">${champion ? `Campeão · ${escapeAttribute(champion.jogador || "Treinador PC")}` : league.statusLabel} ↗</span></button>`;
-        }).join("")}</div>
-        <div class="history-grid home-highlights">${historyMatchGroup("Uma goleada para recordar", recap.biggestWins, "Maior diferença de golos nos jogos com participação EMG.")}${historyMatchGroup("Um jogo para rever", recap.chaotic, "Maior total de golos nos jogos com participação EMG.")}</div>`;
+        <section class="home-cover">
+            <div class="home-width">
+                ${portrait ? `<img class="home-portrait" alt="" src="${escapeAttribute(portrait)}">` : ""}
+                <div class="home-story">
+                    <div class="home-kicker">${homeIcon("crown")} ${label} <span>${escapeAttribute(getSelectedEditionName())}</span></div>
+                    <h1>${getCoachLinkMarkup(leader.jogador)} <strong>${formatPoints(leader.total)} <small>pts</small></strong></h1>
+                    <p>${live ? "Classificação provisória com os pontos em projeção." : "Uns levam os títulos. Outros levam as desculpas."}</p>
+                    <div class="home-actions">
+                        <button class="home-primary" type="button" onclick="setActiveTab('general')">Ver classificação ${homeIcon("arrow")}</button>
+                        <button class="home-duel" type="button" onclick="openHeadToHead()" aria-controls="headToHead" title="Compara os resultados de dois treinadores">
+                            <span aria-hidden="true">VS</span> Frente a frente ${homeIcon("arrow")}
+                        </button>
+                    </div>
+                    <div class="home-podium">${podium}</div>
+                </div>
+            </div>
+        </section>
+        <div class="home-width home-recap">
+            <section>
+                <div class="home-heading home-honours"><h2>${homeIcon("shield")}${live ? "Competições" : "Campeões por competição"}</h2></div>
+                ${editionLeagues.map(homeCompetition).join("")}
+                ${news ? `<button type="button" class="home-news" onclick="openLeagueNewsArticle('${live.id}', 0)">Notícias · ${escapeAttribute(news.cardTitle || news.title)} ${homeIcon("arrow")}</button>` : ""}
+            </section>
+            <section>
+                <div class="home-heading"><h2>${homeIcon("replay")}${live ? "Últimos jogos" : "Jogos para recordar"}</h2></div>
+                ${matches.map(homeMatch).join("") || "<p>A aguardar os primeiros resultados.</p>"}
+            </section>
+        </div>`;
     bindHistoryMatches(root);
 }
 
 function openHeadToHead() {
     if (getTabFromHash() !== "summary") setActiveTab("summary");
-    document.getElementById("headToHead")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const target = document.getElementById("headToHead");
+    target?.querySelector("select")?.focus({ preventScroll: true });
+    target?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
 }
 
 function updateHeadToHead(field, value) {
@@ -187,7 +278,7 @@ function renderHeadToHead() {
         ${hasPair ? `<div class="h2h-scoreboard">${renderHeadToHeadPortrait(headToHeadFirst, "left")}${renderHeadToHeadPortrait(headToHeadSecond, "right")}<div>${getCoachLinkMarkup(headToHeadFirst)}<strong>${stats.wins}</strong><span>vitórias</span><small>${stats.goalsFor} golos</small></div><div><span>${stats.matches} jogos</span><strong>${stats.draws}</strong><span>empates</span></div><div>${getCoachLinkMarkup(headToHeadSecond)}<strong>${stats.losses}</strong><span>vitórias</span><small>${stats.goalsAgainst} golos</small></div></div>
         <div class="h2h-balance" aria-hidden="true"><span style="flex:${stats.wins / max}"></span><span style="flex:${stats.draws / max}"></span><span style="flex:${stats.losses / max}"></span></div>
         <p class="history-note">Só contam confrontos registados entre os dois treinadores. Os desempates por penáltis mantêm o empate no registo V/E/D; o vencedor do desempate é indicado no jogo. A Escócia tem um calendário parcial.</p>
-        ${stats.matches ? `<div class="history-grid">${historyMatchGroup(`Maior vitória · ${escapeAttribute(headToHeadFirst)}`, stats.firstWins)}${historyMatchGroup(`Maior vitória · ${escapeAttribute(headToHeadSecond)}`, stats.secondWins)}</div><details class="history-card history-more" open><summary>Todos os confrontos · ${stats.matches}</summary><div class="history-match-list">${[...stats.records].sort((a, b) => a.league === b.league ? b.index - a.index : editionLeagues.indexOf(a.league) - editionLeagues.indexOf(b.league)).map(historyMatchMarkup).join("")}</div></details>` : `<div class="history-card"><p>Ainda não há confrontos registados entre estes treinadores nesta seleção.</p></div>`}` : `<div class="history-card"><p>Escolhe os dois treinadores para ver o frente a frente.</p></div>`}`;
+        ${stats.matches ? `<div class="history-grid">${historyMatchGroup(`Maior vitória · ${escapeAttribute(headToHeadFirst)}`, stats.firstWins)}${historyMatchGroup(`Maior vitória · ${escapeAttribute(headToHeadSecond)}`, stats.secondWins)}</div><details class="history-card history-more" open><summary>Todos os confrontos · ${stats.matches}</summary><div class="history-match-list">${[...stats.records].sort((a, b) => a.league === b.league ? getFixtureDateSortValue(b.fixture) - getFixtureDateSortValue(a.fixture) || b.index - a.index : editionLeagues.indexOf(a.league) - editionLeagues.indexOf(b.league)).map(historyMatchMarkup).join("")}</div></details>` : `<div class="history-card"><p>Ainda não há confrontos registados entre estes treinadores nesta seleção.</p></div>`}` : `<div class="history-card"><p>Escolhe os dois treinadores para ver o frente a frente.</p></div>`}`;
     bindHistoryMatches(root);
 }
 

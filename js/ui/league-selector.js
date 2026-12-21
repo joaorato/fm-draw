@@ -64,6 +64,7 @@ function toggleMainLeagueMenu() {
 }
 
 function selectMainLeague(leagueId) {
+    removeStandingsTooltip();
     activeLeagueId = leagueId;
     closeMainLeagueMenu();
     renderLeagueSelector();

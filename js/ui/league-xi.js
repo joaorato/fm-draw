@@ -104,6 +104,7 @@ function renderLeagueXiBody(league) {
 }
 
 function refreshLeagueXiBody(league) {
+    removeStandingsTooltip();
     let modal = document.getElementById("leagueXiModal");
     let body = modal?.querySelector(".league-xi-body");
     if (!body) return;

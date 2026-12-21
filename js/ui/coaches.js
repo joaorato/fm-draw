@@ -8,7 +8,7 @@ function getCoachMarkup(coach) {
     let media = mediaAssets.cardPhoto
         ? `
             <div class="coach-card-gallery">
-                <img src="${mediaAssets.cardPhoto}" alt="${coach.nome}" class="coach-card-photo coach-card-photo-main" draggable="false">
+                <img src="${mediaAssets.cardPhoto}" alt="${coach.nome}" class="coach-card-photo coach-card-photo-main" loading="lazy" decoding="async" draggable="false">
             </div>
         `
         : `<div class="coach-card-placeholder">${initials}</div>`;
@@ -80,7 +80,6 @@ function getCoachLinkMarkup(name, className = "") {
 function resolveCoachMedia(coach) {
     let folder = coach.assetFolder;
     let files = coachAssetFiles[folder] || [];
-    let statsFiles = files.filter((file) => file.toLowerCase().includes("stats"));
     let usableFiles = files.filter((file) => {
         let name = file.toLowerCase();
         return !name.includes("teste") && !name.includes("stats");
@@ -107,8 +106,7 @@ function resolveCoachMedia(coach) {
 
     return {
         cardPhoto: cardFile ? `assets/treinadores/${folder}/${cardFile}` : "",
-        profilePhotos: profileFiles.map((file) => `assets/treinadores/${folder}/${file}`),
-        statsPhoto: statsFiles[0] ? `assets/treinadores/${folder}/${statsFiles[0]}` : ""
+        profilePhotos: profileFiles.map((file) => `assets/treinadores/${folder}/${file}`)
     };
 }
 

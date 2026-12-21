@@ -33,20 +33,39 @@ function openOverlay(el, { show, onEscape } = {}) {
     if (!el) return;
     if (show === "hidden") el.hidden = false;
     else if (show === "class") el.classList.add("active");
-    overlayStack.push({ el, onEscape });
+    if (overlayStack.some((entry) => entry.el === el)) return;
+    removeStandingsTooltip();
+    overlayStack.push({ el, onEscape, opener: document.activeElement });
     document.body.classList.add("modal-open");
+    el.scrollTop = 0;
+    el.setAttribute("tabindex", "-1");
+    el.focus?.({ preventScroll: true });
 }
 
 function closeOverlay(el, { show } = {}) {
     if (!el) return;
+    const top = overlayStack.at(-1);
+    if (top?.el === el) removeStandingsTooltip();
     overlayStack = overlayStack.filter((entry) => entry.el !== el);
     if (show === "hidden") el.hidden = true;
     else if (show === "class") el.classList.remove("active");
     else el.remove();
     if (!overlayStack.length) document.body.classList.remove("modal-open");
+    if (top?.el === el && top.opener?.isConnected) top.opener.focus({ preventScroll: true });
 }
 
 document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !overlayStack.length) return;
-    overlayStack[overlayStack.length - 1].onEscape?.();
+    const top = overlayStack.at(-1);
+    if (event.key === "Escape") {
+        if (top) top.onEscape?.();
+        else closeMainLeagueMenu();
+    }
+    if (!top || event.key !== "Tab") return;
+    const items = [...top.el.querySelectorAll("a[href], button, select, input, textarea, summary, [tabindex]")]
+        .filter((item) => item.tabIndex >= 0 && !item.disabled && item.getClientRects().length);
+    const index = items.indexOf(document.activeElement);
+    if (index < 0 || (event.shiftKey ? index === 0 : index === items.length - 1)) {
+        event.preventDefault();
+        (event.shiftKey ? items.at(-1) : items[0])?.focus();
+    }
 });

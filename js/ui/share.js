@@ -5,7 +5,7 @@ async function shareToDiscord(btn) {
     btn.textContent = "A enviar...";
 
     try {
-        let panel = document.querySelector("#drawView .page-panel");
+        let panel = btn.closest(".page-panel");
         let canvas = await capturePanel(panel);
 
         let blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
@@ -79,26 +79,22 @@ async function capturePanel(panel) {
         try { img.src = imageToDataURL(img); } catch (_) {}
     });
 
-    let canvas = await render(panel, { backgroundColor: "#02071b", scale: 2 });
-
-    images.forEach((img, i) => { img.src = originals[i]; });
-    return canvas;
-}
-
-function toggleFullscreen() {
-    const btn = document.getElementById("fullscreenBtn");
-    if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().then(() => {
-            btn.classList.add("is-fullscreen");
-        }).catch(() => {});
-    } else {
-        document.exitFullscreen().then(() => {
-            btn.classList.remove("is-fullscreen");
-        }).catch(() => {});
+    try {
+        return await render(panel, { backgroundColor: "#02071b", scale: 2 });
+    } finally {
+        images.forEach((img, i) => { img.src = originals[i]; });
     }
 }
 
+function toggleFullscreen() {
+    if (!document.fullscreenEnabled) return;
+    const change = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    change.catch(() => {});
+}
+
+if (!document.fullscreenEnabled) document.getElementById("fullscreenBtn").hidden = true;
 document.addEventListener("fullscreenchange", () => {
     const btn = document.getElementById("fullscreenBtn");
     btn.classList.toggle("is-fullscreen", !!document.fullscreenElement);
+    btn.setAttribute("aria-label", document.fullscreenElement ? "Sair do ecrã inteiro" : "Ecrã inteiro");
 });

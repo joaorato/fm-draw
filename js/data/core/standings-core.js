@@ -173,15 +173,21 @@ function buildStandingsHistory(fixtures, teamNames, options = {}) {
     let regras = options.regras || {};
     let leagueName = options.leagueName || "Liga";
 
-    // Onde acaba cada jornada: o índice do seu último jogo já com resultado.
-    // A lista está por ordem cronológica, por isso a ordem de inserção do Map já
-    // é a ordem em que as jornadas foram jogadas — os jogos em atraso e os
-    // antecipados incluídos, porque estão escritos onde foram mesmo jogados.
-    let cortes = new Map();
+    // Só juntar jogos consecutivos da mesma jornada. Um jogo em atraso com
+    // o número original não pode substituir o corte feito meses antes.
+    const entradas = [];
+    const vistas = new Set();
     fixtures.forEach((fixture, index) => {
         if (!isLeagueMatch(fixture)) return;
         if (!getFixtureOutcome(fixture, fixture.home)) return;
-        cortes.set(fixture.round, index);
+        const round = fixture.round;
+        const anterior = entradas.at(-1);
+        if (anterior && anterior.round === round) {
+            anterior.index = index;
+        } else {
+            entradas.push({ round, index, retomada: vistas.has(round) });
+            vistas.add(round);
+        }
     });
 
     // Um prefixo tem sempre todos os jogos disputados, por isso isSeasonComplete()
@@ -189,9 +195,7 @@ function buildStandingsHistory(fixtures, teamNames, options = {}) {
     // terceira. A época só está terminada olhando para a lista inteira, e mesmo
     // aí isso só vale no último frame.
     let terminada = isSeasonComplete(fixtures, isLeagueMatch);
-    let entradas = [...cortes.entries()];
-
-    return entradas.map(([round, index], frameIndex) => {
+    return entradas.map(({ round, index, retomada }, frameIndex) => {
         let ultimo = frameIndex === entradas.length - 1;
         let jogados = fixtures.slice(0, index + 1);
         let rows = sortStandings(
@@ -203,7 +207,8 @@ function buildStandingsHistory(fixtures, teamNames, options = {}) {
 
         return {
             round,
-            label: fixtures[index].roundLabel || `Jornada ${round}`,
+            label: fixtures[index].roundLabel || `Jornada ${round}${retomada ? " · Jogo em atraso" : ""}`,
+            retomada,
             date: fixtures[index].date,
             // A tabela do FM é a classificação final e mais nada: aplicada a meio
             // da época arrastava a ordem do fim para a jornada 3.

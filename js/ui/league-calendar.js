@@ -13,7 +13,6 @@ function getFixtureDateSortValue(fixture) {
 function getFixtureDateRangeLabel(matches) {
     let dates = [...new Map(matches
         .filter((fixture) => fixture.date)
-        .sort((a, b) => getFixtureDateSortValue(a) - getFixtureDateSortValue(b))
         .map((fixture) => [fixture.date, fixture.date])
     ).values()];
 
@@ -31,7 +30,8 @@ function getLeagueCalendarGroups(league) {
     let groupByRound = league.fixtureGroupBy === "round";
     return groupByRound
         ? [...new Set(league.fixtures.map((fixture) => fixture.round))].map((round) => {
-            let matches = league.fixtures.filter((fixture) => fixture.round === round);
+            let matches = league.fixtures.filter((fixture) => fixture.round === round)
+                .sort((a, b) => getFixtureDateSortValue(a) - getFixtureDateSortValue(b));
             let baseLabel = matches[0]?.roundLabel || `Jornada ${round}`;
             return {
                 key: String(round),
@@ -40,7 +40,8 @@ function getLeagueCalendarGroups(league) {
             };
         })
         : (league.fixtureMonths || [...new Set(league.fixtures.map((fixture) => fixture.month))]).map((month) => {
-            let matches = league.fixtures.filter((fixture) => fixture.month === month);
+            let matches = league.fixtures.filter((fixture) => fixture.month === month)
+                .sort((a, b) => getFixtureDateSortValue(a) - getFixtureDateSortValue(b));
             return {
                 key: String(month),
                 label: getCalendarGroupLabel(month, matches),
@@ -79,7 +80,14 @@ function selectLeagueCalendarRound(leagueId, roundKey) {
     let previousRound = activeLeagueCalendarRound[leagueId] || "all";
     let nextRound = roundKey || "all";
     activeLeagueCalendarRound[leagueId] = nextRound;
-    renderLeague(leagueId);
+    const league = leagues.find((entry) => entry.id === leagueId);
+    const card = document.querySelector("#leaguePanel .league-calendar-card");
+    if (!league || leagueId !== activeLeagueId || !card) return;
+    const restoreFocus = card.contains(document.activeElement);
+    card.outerHTML = renderLeagueCalendar(league);
+    const calendar = document.querySelector("#leaguePanel .league-calendar-card");
+    bindCoachLinks(calendar);
+    if (restoreFocus) calendar.querySelector("select")?.focus({ preventScroll: true });
     // Ao voltar a "Todas", manter a vista na jornada que estava selecionada
     if (nextRound === "all" && previousRound !== "all") {
         scrollLeagueCalendarToGroup(previousRound);
@@ -122,7 +130,7 @@ function renderLeagueCalendar(league) {
                 : `<span class="league-fixture-score ${hasResult ? "is-result" : ""} ${isPostponed ? "is-postponed" : ""}">${scoreLabel}</span>`;
             let noteMarkup = fixture.note ? `<div class="league-fixture-note">${fixture.note}</div>` : "";
             return `
-                <div class="league-fixture-row">
+                <div class="league-fixture-row" data-fixture-key="${escapeAttribute(fixture.fixtureKey)}">
                     <div class="league-fixture-meta">
                         <span>${fixture.date}</span>
                         <span>${fixture.competition}</span>

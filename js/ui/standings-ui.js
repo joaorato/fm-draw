@@ -165,6 +165,7 @@ function removeStandingsTooltip() {
 
 function positionStandingsTooltip() {
     if (!activeStandingsTooltip || !activeStandingsTooltipAnchor) return;
+    if (!activeStandingsTooltipAnchor.isConnected) return removeStandingsTooltip();
 
     let anchorRect = activeStandingsTooltipAnchor.getBoundingClientRect();
     let tooltipRect = activeStandingsTooltip.getBoundingClientRect();
@@ -175,7 +176,7 @@ function positionStandingsTooltip() {
 
     if (top < 12) top = anchorRect.bottom + gap;
     if (top + tooltipRect.height > window.innerHeight - 12) {
-        top = Math.max(12, anchorRect.top - tooltipRect.height - gap);
+        top = Math.max(12, Math.min(window.innerHeight - tooltipRect.height - 12, anchorRect.top - tooltipRect.height - gap));
     }
 
     left = Math.max(12, Math.min(left, window.innerWidth - tooltipRect.width - 12));
@@ -191,6 +192,8 @@ function showStandingsTooltip(anchor) {
     activeStandingsTooltipAnchor = anchor;
     activeStandingsTooltip = template.content.firstElementChild.cloneNode(true);
     activeStandingsTooltip.classList.add("is-floating");
+    activeStandingsTooltip.classList.toggle("is-scrollable", anchor === document.activeElement);
+    activeStandingsTooltip.addEventListener("mousedown", (event) => event.preventDefault());
     document.body.appendChild(activeStandingsTooltip);
     positionStandingsTooltip();
     requestAnimationFrame(() => activeStandingsTooltip?.classList.add("is-visible"));
@@ -212,6 +215,7 @@ function bindFloatingTooltips(root, anchorSelector) {
     root.addEventListener("pointerout", (event) => {
         let anchor = getAnchor(event.target);
         if (!anchor || !root.contains(anchor)) return;
+        if (anchor === document.activeElement && anchor === activeStandingsTooltipAnchor) return;
         if (event.relatedTarget && anchor.contains(event.relatedTarget)) return;
         removeStandingsTooltip();
     });
@@ -227,10 +231,24 @@ function bindFloatingTooltips(root, anchorSelector) {
         removeStandingsTooltip();
     });
 
-    window.addEventListener("scroll", positionStandingsTooltip, true);
-    window.addEventListener("resize", positionStandingsTooltip);
+    root.addEventListener("keydown", (event) => {
+        if (event.target !== activeStandingsTooltipAnchor) return;
+        const list = activeStandingsTooltip?.querySelector(".standings-record-tooltip-list");
+        if (!list) return;
+        const delta = { ArrowLeft: [-200, 0], ArrowRight: [200, 0], ArrowUp: [0, -80], ArrowDown: [0, 80] }[event.key];
+        if (!delta) return;
+        event.preventDefault();
+        list.scrollBy(...delta);
+    });
+
     root.dataset.tooltipBound = "true";
 }
+
+window.addEventListener("scroll", positionStandingsTooltip, true);
+window.addEventListener("resize", positionStandingsTooltip);
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") removeStandingsTooltip();
+});
 
 function setupStandingsFloatingTooltips(scope = document) {
     bindFloatingTooltips(scope.querySelector(".standings-standings"), ".standings-form-dot[tabindex], .standings-record-cell.has-tooltip");

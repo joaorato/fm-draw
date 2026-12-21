@@ -180,7 +180,8 @@ function getAchievementProofTime(prova) {
     let competicao = leagues.length - 1 - leagues.indexOf(league);
     if (fixture) return [competicao, getAchievementDateKey(league, fixture), league.fixtures.indexOf(fixture)];
     if (prova.round !== undefined) {
-        let jogos = league.fixtures.filter((entry) => entry.round === prova.round && league.equipaJornada.isLeagueMatch(entry));
+        const { isLeagueMatch, roundOf = (entry) => entry.round } = league.equipaJornada;
+        let jogos = league.fixtures.filter((entry) => isLeagueMatch(entry) && roundOf(entry) === prova.round);
         return [competicao, Math.max(...jogos.map((entry) => getAchievementDateKey(league, entry))), Infinity];
     }
     return [competicao, Infinity, Infinity];
@@ -272,7 +273,7 @@ function countMatchAchievements(tallies) {
 // jornada contam 3. Só o Team of the Week, nunca o Team of the Weak.
 function countTeamOfTheWeek(tallies) {
     for (let league of leagues.filter((entry) => entry.equipaJornada)) {
-        let options = { isLeagueMatch: league.equipaJornada.isLeagueMatch };
+        let options = league.equipaJornada;
         let coachOf = (equipa) => league.tabela.find((entry) => entry.equipa === equipa)?.jogador;
 
         for (let round of getFeasibleLeagueXiRounds(league, options)) {

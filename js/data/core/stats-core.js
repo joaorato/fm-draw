@@ -344,11 +344,11 @@ function parseMatchRating(rating) {
     return Number.isFinite(value) ? value : null;
 }
 
-function collectRoundAppearances(league, round, isLeagueMatch) {
+function collectRoundAppearances(league, round, isLeagueMatch, roundOf = (fixture) => fixture.round) {
     let pools = { gk: [], def: [], mid: [], fwd: [] };
 
     (league.fixtures || []).forEach((fixture) => {
-        if (!isLeagueMatch(fixture) || fixture.round !== round || !fixture.report) return;
+        if (!isLeagueMatch(fixture) || roundOf(fixture) !== round || !fixture.report) return;
 
         ["home", "away"].forEach((side) => {
             let formation = fixture.report.formations?.[side];
@@ -396,18 +396,19 @@ const LEAGUE_XI_SHAPES = [
 
 function buildRoundXi(league, round, direction, options = {}) {
     let isLeagueMatch = options.isLeagueMatch || (() => true);
-    let pools = collectRoundAppearances(league, round, isLeagueMatch);
+    let pools = collectRoundAppearances(league, round, isLeagueMatch, options.roundOf);
+    for (const tier of Object.keys(pools)) pools[tier] = sortAppearancesForDirection(pools[tier], direction);
 
-    let gk = sortAppearancesForDirection(pools.gk, direction)[0] || null;
+    let gk = pools.gk[0] || null;
     if (!gk) return null;
 
     let best = null;
     LEAGUE_XI_SHAPES.forEach(([defCount, midCount, fwdCount]) => {
         if (pools.def.length < defCount || pools.mid.length < midCount || pools.fwd.length < fwdCount) return;
 
-        let def = sortAppearancesForDirection(pools.def, direction).slice(0, defCount);
-        let mid = sortAppearancesForDirection(pools.mid, direction).slice(0, midCount);
-        let fwd = sortAppearancesForDirection(pools.fwd, direction).slice(0, fwdCount);
+        let def = pools.def.slice(0, defCount);
+        let mid = pools.mid.slice(0, midCount);
+        let fwd = pools.fwd.slice(0, fwdCount);
         let total = sumRatings(def) + sumRatings(mid) + sumRatings(fwd);
 
         let better = !best || (direction === "worst" ? total < best.total : total > best.total);
@@ -423,6 +424,9 @@ function buildRoundXi(league, round, direction, options = {}) {
 // há gente suficiente para preencher alguma.
 function getFeasibleLeagueXiRounds(league, options = {}) {
     let isLeagueMatch = options.isLeagueMatch || (() => true);
-    let rounds = [...new Set((league.fixtures || []).filter(isLeagueMatch).map((fixture) => fixture.round))];
+    const roundOf = options.roundOf || ((fixture) => fixture.round);
+    // O onze só fecha com o último jogo da jornada, mesmo que parte seja antecipada.
+    const rounds = [...new Set((league.fixtures || []).filter(isLeagueMatch).map(roundOf))];
+    if (options.roundOf) rounds.sort((a, b) => Number(a) - Number(b));
     return rounds.filter((round) => buildRoundXi(league, round, "best", options) !== null);
 }

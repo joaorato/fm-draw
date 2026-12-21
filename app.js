@@ -1,7 +1,6 @@
 renderEditionSelector();
 syncGeneralScoreModes();
 renderGeneralTable();
-renderLeagueSelector();
 renderCoachCards();
 renderEditionHome();
 renderEditionHistory();
@@ -10,4 +9,4 @@ renderHeadToHead();
 setupFormulaPopover();
 restoreMuteState();
 bindMusicRecovery();
-setActiveTab(getTabFromHash());
+setActiveTab(getTabFromHash(), false);

@@ -71,6 +71,8 @@ function renderDrawSelector() {
 
     draws.forEach((draw) => {
         document.getElementById(draw.slot)?.classList.toggle("active", draw.id === active.id);
+        const mute = document.getElementById(draw.slot)?.querySelector(".mute-btn");
+        if (mute) mute.hidden = draw.completed();
     });
 
     active.render();

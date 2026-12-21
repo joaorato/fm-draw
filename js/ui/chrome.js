@@ -11,6 +11,7 @@ function getMusicElement() {
 function syncMuteButton() {
     document.querySelectorAll(".mute-btn").forEach((btn) => {
         btn.classList.toggle("is-muted", isMuted);
+        btn.setAttribute("aria-label", isMuted ? "Ativar música" : "Silenciar música");
     });
 }
 
@@ -136,31 +137,43 @@ function toggleMute() {
 const TAB_HASHES = { home: "#home", draw: "#sorteio", coaches: "#treinadores", general: "#classificacao", past: "#ligas", summary: "#resumo" };
 const HASH_TO_TAB = Object.fromEntries(Object.entries(TAB_HASHES).map(([tab, hash]) => [hash, tab]));
 
+function toggleHomeMenu(open = document.getElementById("homeMenu").getAttribute("aria-expanded") !== "true") {
+    document.getElementById("homeMenu").setAttribute("aria-expanded", String(open));
+}
+
+document.addEventListener("keydown", (event) => {
+    const menu = document.getElementById("homeMenu");
+    if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+        toggleHomeMenu(false);
+        menu.focus();
+    }
+});
+
 function setActiveTab(tab, pushState) {
-    let isHome = tab === "home";
-    let isDraw = tab === "draw";
-    let isCoaches = tab === "coaches";
-    let isGeneral = tab === "general";
-    let isPast = tab === "past";
-    let isSummary = tab === "summary";
+    if (!Object.hasOwn(TAB_HASHES, tab)) tab = "home";
+    const changed = !document.getElementById(tab + "View").classList.contains("active");
+    if (changed) {
+        for (const overlay of [...overlayStack].reverse()) overlay.onEscape?.();
+        closeMainLeagueMenu();
+        removeStandingsTooltip();
+    }
+    toggleHomeMenu(false);
+    document.getElementById("siteShell").classList.toggle("on-home", tab === "home");
+    document.getElementById("editionSelector").hidden = !["general", "summary"].includes(tab);
+    for (const key of Object.keys(TAB_HASHES)) {
+        const button = document.getElementById(key + "TabBtn");
+        document.getElementById(key + "View").classList.toggle("active", key === tab);
+        button.classList.toggle("active", key === tab);
+        button.setAttribute("aria-current", key === tab ? "page" : "false");
+    }
+    if (tab === "past") {
+        if (!document.getElementById("leaguePanel").firstElementChild) renderLeagueSelector();
+        else scheduleLeagueLiveAutoAdvance(leagues.find((league) => league.id === activeLeagueId));
+    } else {
+        stopLeagueLiveAutoAdvance();
+    }
 
-    document.getElementById("editionSelector").hidden = !(isHome || isGeneral || isSummary);
-
-    document.getElementById("homeView").classList.toggle("active", isHome);
-    document.getElementById("drawView").classList.toggle("active", isDraw);
-    document.getElementById("coachesView").classList.toggle("active", isCoaches);
-    document.getElementById("generalView").classList.toggle("active", isGeneral);
-    document.getElementById("pastView").classList.toggle("active", isPast);
-    document.getElementById("summaryView").classList.toggle("active", isSummary);
-
-    document.getElementById("homeTabBtn").classList.toggle("active", isHome);
-    document.getElementById("drawTabBtn").classList.toggle("active", isDraw);
-    document.getElementById("coachesTabBtn").classList.toggle("active", isCoaches);
-    document.getElementById("generalTabBtn").classList.toggle("active", isGeneral);
-    document.getElementById("pastTabBtn").classList.toggle("active", isPast);
-    document.getElementById("summaryTabBtn").classList.toggle("active", isSummary);
-
-    if (isDraw) {
+    if (tab === "draw") {
         // O renderDrawSelector mostra o sorteio escolhido e manda-o desenhar-se.
         renderDrawSelector();
         tryPlayDrawMusic(tab);
@@ -171,8 +184,9 @@ function setActiveTab(tab, pushState) {
         }
     }
 
-    if (pushState !== false) {
-        history.pushState(null, "", TAB_HASHES[tab] || "#home");
+    if (pushState !== false && changed) {
+        history.pushState(null, "", TAB_HASHES[tab]);
+        window.scrollTo?.(0, 0);
     }
 }
 

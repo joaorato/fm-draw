@@ -333,7 +333,7 @@ function renderLeagueLiveCards(league) {
                 <div class="league-side-head centered">
                     <strong>Notícias</strong>
                 </div>
-                <article class="league-live-page is-news${liveNewsClass}" style="${visual.style}" data-live-page="noticias" onclick="openLeagueNewsArticle('${league.id}', ${activeNewsIndex})" onkeydown="if(event.key === 'Enter' || event.key === ' '){ event.preventDefault(); openLeagueNewsArticle('${league.id}', ${activeNewsIndex}); }" role="button" tabindex="0" aria-label="Abrir notícia completa">
+                <article class="league-live-page is-news${liveNewsClass}" style="${visual.style}" data-live-page="noticias" onclick="openLeagueNewsArticle('${league.id}', ${activeNewsIndex})" onkeydown="if(event.target === this && (event.key === 'Enter' || event.key === ' ')){ event.preventDefault(); this.click(); }" role="button" tabindex="0" aria-label="Abrir notícia completa">
                     <div class="league-live-page-content">
                         <div class="league-live-page-kicker">
                             <span class="league-live-status-dot"></span>
@@ -516,7 +516,7 @@ function openLeagueNewsArticle(leagueId, index) {
     modal.className = "league-news-article-modal";
     modal.innerHTML = `
         <div class="league-news-article-backdrop" onclick="closeLeagueNewsArticle()"></div>
-        <article class="${articleClass}" style="${visual.style}">
+        <article class="${articleClass}" style="${visual.style}" role="dialog" aria-modal="true" aria-label="Notícia">
             <button class="league-news-article-close" type="button" onclick="closeLeagueNewsArticle()" aria-label="Fechar notícia">×</button>
             <section class="league-news-article-body">
                 <div class="league-news-article-copy">
@@ -580,14 +580,14 @@ function stopLeagueLiveAutoAdvance() {
 
 function scheduleLeagueLiveAutoAdvance(league) {
     stopLeagueLiveAutoAdvance();
-    if (!getEditionLeagues(getSelectedEdition()).includes(league)) return;
+    if (!league || league.id !== activeLeagueId || !document.getElementById("pastView").classList.contains("active")) return;
     let newsPage = league.livePages?.find((page) => page.id === "noticias");
     if (!newsPage?.news || newsPage.news.length < 2) return;
     if (pausedLeagueLivePages.has(league.id)) return;
 
     leagueLiveAutoTimer = setTimeout(() => {
-        if (!getEditionLeagues(getSelectedEdition()).includes(league)) return;
-        if (document.hidden) {
+        if (league.id !== activeLeagueId || !document.getElementById("pastView").classList.contains("active")) return;
+        if (document.hidden || document.activeElement?.closest(".league-live-panel-card")) {
             scheduleLeagueLiveAutoAdvance(league);
             return;
         }

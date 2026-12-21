@@ -46,6 +46,7 @@ function getActiveLeagueLowerTab(league) {
 }
 
 function setLeagueLowerTab(leagueId, tabId) {
+    removeStandingsTooltip();
     let league = leagues.find((entry) => entry.id === leagueId);
     let card = document.querySelector(`[data-league-lower-tabs="${leagueId}"]`);
 

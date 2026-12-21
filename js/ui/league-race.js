@@ -119,7 +119,7 @@ function renderLeagueRaceChart(league, frames, series) {
     // sítio ficam sem rótulo — quando são a jornada actual, o cabeçalho di-lo.
     let rotulados = new Set([0, frames.length - 1]);
     frames.forEach((frame, index) => {
-        if (typeof frame.round === "number" && frame.round % 5 === 0) rotulados.add(index);
+        if (!frame.retomada && typeof frame.round === "number" && frame.round % 5 === 0) rotulados.add(index);
     });
 
     let ticks = [...rotulados].sort((a, b) => a - b).map((index) => `
@@ -456,7 +456,7 @@ function openLeagueRace(leagueId) {
 
     // Um frame de espera antes de começar, para as transições CSS terem de onde partir.
     requestAnimationFrame(() => {
-        if (document.getElementById("leagueRaceModal")) toggleLeagueRacePlay();
+        if (modal.isConnected && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !racePlaying) toggleLeagueRacePlay();
     });
 }
 
