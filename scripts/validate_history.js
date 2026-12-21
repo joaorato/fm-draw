@@ -293,3 +293,14 @@ for (const coach of run("coachProfiles")) {
     }
 }
 console.log(`FM26: ${reports.size} relatórios ligados, ${lineups} onzes, calendário, pontos, evolução e conquistas verificados.`);
+
+
+// Check the rendered scoreboard for zero, one and several matches.
+for (const [first, second, league, expected] of [
+    ["Chico", "Painatal", "mundial", "1 jogo"],
+    ["Gonçalo", "Nabais", "mundial", "0 jogos"],
+    ["Gonçalo", "Nabais", "all", "8 jogos"]
+]) {
+    run(`headToHeadFirst = "${first}"; headToHeadSecond = "${second}"; headToHeadLeague = "${league}"; renderHeadToHead()`);
+    assert.ok(elements.get("headToHead").innerHTML.includes(`<span>${expected}</span>`), expected);
+}
