@@ -13,6 +13,10 @@ Web app for the Liga EMG — a Football Manager competition where teams are rand
 
 Open `index.html` in a browser. No build tools or server required.
 
+## GitHub Pages
+
+Keep editing index.html directly. On GitHub Pages, Jekyll renders publish.html as /index.html and appends the build revision to double-quoted .css and .js URLs. No manual version bump is needed. The source index.html is excluded from static copying to avoid overwriting the rendered page.
+
 ## Credits
 
 Created by **[Gonçalo Dias](https://github.com/nskw4lk3r-code)** — original idea and main developer.

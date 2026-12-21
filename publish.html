@@ -1,0 +1,10 @@
+---
+layout: null
+permalink: /index.html
+---
+{%- assign revision = site.time | date: "%s" -%}
+{%- assign revision = site.github.build_revision | default: revision -%}
+{%- assign css = '.css?v=' | append: revision | append: '"' -%}
+{%- assign js = '.js?v=' | append: revision | append: '"' -%}
+{%- capture source -%}{% include_relative index.html %}{%- endcapture -%}
+{{- source | replace: '.css"', css | replace: '.js"', js -}}

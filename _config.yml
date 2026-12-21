@@ -1,0 +1,6 @@
+# The local entry point is included by publish.html, not copied over its output.
+exclude:
+  - index.html
+  - assets-src
+  - node_modules
+  - vendor
