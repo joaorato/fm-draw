@@ -105,6 +105,7 @@ function scrollLeagueCalendarToGroup(groupKey) {
 }
 
 function renderLeagueCalendar(league) {
+    if (league.id === "croatia") return renderSeasonCalendar(league);
     if (!league.fixtures?.length) return "";
     let groups = getLeagueCalendarGroups(league);
     let selectedRound = activeLeagueCalendarRound[league.id] || "all";
@@ -162,4 +163,120 @@ function renderLeagueCalendar(league) {
             <div class="league-calendar-scroll">${monthBlocks}</div>
         </section>
     `;
+}
+
+// A period selection moves the viewport. Only the coach filter removes fixtures.
+function getSeasonCalendarGroups(league, coach) {
+    const groups = getLeagueCalendarGroups(league);
+    if (!coach) return groups;
+    const teams = new Set(league.tabela.filter(t => t.jogador === coach).map(t => t.equipa));
+    return groups.map(group => ({
+        ...group,
+        matches: group.matches.filter(f => teams.has(f.home) || teams.has(f.away))
+    })).filter(group => group.matches.length);
+}
+
+function renderSeasonFixture(league, fixture) {
+    const { home, away, homeGoals, awayGoals, report } = fixture;
+    const played = Number.isFinite(homeGoals) && Number.isFinite(awayGoals);
+    const score = getFixtureScoreLabel(fixture);
+    const open = report ? `<button type="button" class="season-open-report" data-report="${escapeAttribute(report.id)}"
+        aria-label="${escapeAttribute(`Abrir relatório de ${home} ${score} ${away}, ${fixture.date}`)}"></button>` : "";
+    const action = report ? "Relatório ↗" : played ? "Sem relatório" : fixture.status === "postponed" ? "Adiado" : "Por disputar";
+    return `
+        <div class="season-game" data-fixture-key="${escapeAttribute(fixture.fixtureKey)}">
+            ${open}
+            <div class="season-date">${fixture.date}<small>${fixture.competition}</small></div>
+            <div class="season-pair">
+                ${renderLeagueTeamName(league, home, homeGoals > awayGoals || fixture.winner === "home" ? "winner" : "")}
+                <strong>${score}</strong>
+                ${renderLeagueTeamName(league, away, awayGoals > homeGoals || fixture.winner === "away" ? "winner" : "")}
+            </div>
+            <span class="season-game-action">${action}</span>
+            ${fixture.note ? `<small class="season-note">${escapeAttribute(fixture.note)}</small>` : ""}
+        </div>`;
+}
+
+function renderSeasonCalendar(league, coach = "") {
+    const groups = getSeasonCalendarGroups(league, coach);
+    const matches = groups.flatMap(group => group.matches);
+    const goals = matches.reduce((total, match) => total + (match.homeGoals || 0) + (match.awayGoals || 0), 0);
+    const totals = [[matches.length, "Jogo"], [goals, "Golo"], [matches.filter(f => f.report).length, "Relatório"]];
+    const coaches = [...new Set(league.tabela.map(t => t.jogador).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
+    return `
+        <section class="league-calendar-card season-calendar">
+            <header><h2>Calendário</h2>
+                <div class="season-totals" aria-live="polite">
+                    ${totals.map(([n, label]) => `<span><b>${n}</b>${label}${n === 1 ? "" : "s"}</span>`).join("")}
+                </div>
+            </header>
+            <div class="season-tools">
+                <div>
+                    <button type="button" data-step="-1" aria-label="Período anterior" disabled>${leagueControlIcon("prev")}</button>
+                    <select class="season-round" aria-label="Escolher jornada" ${groups.length ? "" : "disabled"}>
+                        ${groups.map(g => `<option value="${escapeAttribute(g.key)}">${escapeAttribute(g.label)}</option>`).join("")}
+                    </select>
+                    <button type="button" data-step="1" aria-label="Período seguinte" ${groups.length > 1 ? "" : "disabled"}>${leagueControlIcon("next")}</button>
+                </div>
+                <label>Treinador
+                    <select class="season-coach">
+                        <option value="">Todos os treinadores</option>
+                        ${coaches.map(name => `<option ${coach === name ? "selected" : ""}>${escapeAttribute(name)}</option>`).join("")}
+                    </select>
+                </label>
+            </div>
+            <div class="league-calendar-scroll" tabindex="0" role="region" aria-label="Calendário de jogos">
+                ${groups.map(g => `<section data-calendar-group="${escapeAttribute(g.key)}">
+                    <h3>${escapeAttribute(g.label)}</h3>
+                    ${g.matches.map(f => renderSeasonFixture(league, f)).join("")}
+                </section>`).join("") || "<p>Sem jogos para este treinador.</p>"}
+            </div>
+        </section>`;
+}
+
+function bindSeasonCalendar(panel, league) {
+    const card = panel.querySelector(".season-calendar");
+    if (!card) return;
+    const list = card.querySelector(".league-calendar-scroll");
+    const round = card.querySelector(".season-round");
+    const coach = card.querySelector(".season-coach");
+    const [prev, next] = card.querySelectorAll("[data-step]");
+    const groups = [...list.querySelectorAll("[data-calendar-group]")];
+    function sync(index) {
+        round.selectedIndex = index;
+        prev.disabled = index <= 0;
+        next.disabled = index >= groups.length - 1;
+    }
+    function jump(index) {
+        if (!groups[index]) return;
+        list.scrollTop = groups[index].offsetTop;
+        sync(index);
+    }
+    function followScroll() {
+        // The home shortcut can render the league before its tab becomes visible.
+        if (!list.clientHeight) {
+            sync(0);
+            return;
+        }
+        const top = list.scrollTop + 2;
+        let index = 0;
+        while (index + 1 < groups.length && groups[index + 1].offsetTop <= top) index++;
+        sync(index);
+    }
+    prev.onclick = () => jump(round.selectedIndex - 1);
+    next.onclick = () => jump(round.selectedIndex + 1);
+    round.onchange = () => jump(round.selectedIndex);
+    list.onscroll = followScroll;
+    list.onclick = event => {
+        const report = event.target.closest("[data-report]");
+        if (report) openMatchReport(report.dataset.report);
+    };
+    coach.onchange = () => {
+        card.outerHTML = renderSeasonCalendar(league, coach.value);
+        bindSeasonCalendar(panel, league);
+        const replacement = panel.querySelector(".season-calendar");
+        bindCoachLinks(replacement);
+        replacement.querySelector(".season-coach").focus({ preventScroll: true });
+    };
+    followScroll();
 }

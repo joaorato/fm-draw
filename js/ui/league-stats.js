@@ -116,6 +116,8 @@ function renderLeagueScorerList(league, titulo, rows, unidade) {
         `;
     }
 
+    const full = league.id === "croatia";
+    const title = full && unidade === "golos" ? "Marcadores" : titulo;
     let visiveis = rows.slice(0, LEAGUE_SCORER_ROWS);
     let ultimo = visiveis[visiveis.length - 1];
     let empatados = rows.slice(LEAGUE_SCORER_ROWS).filter((row) => row.total === ultimo.total);
@@ -133,9 +135,11 @@ function renderLeagueScorerList(league, titulo, rows, unidade) {
         return `
             <div class="league-scorer-row" title="${rowTitle}">
                 <span class="league-scorer-pos">${index + 1}</span>
+                ${full ? '<span class="scorer-club">' : ""}
                 ${logo
                     ? `<img src="${logo}" alt="${escapeAttribute(row.equipa)}" class="league-scorer-logo" loading="lazy">`
                     : `<span class="league-scorer-logo"></span>`}
+                ${full ? escapeAttribute(row.equipa) + "</span>" : ""}
                 <span class="league-scorer-name">
                     <span class="league-scorer-name-text">${row.nome}</span>
                     ${extra}
@@ -147,7 +151,8 @@ function renderLeagueScorerList(league, titulo, rows, unidade) {
 
     return `
         <div class="league-scorer-list">
-            <div class="league-scorer-head">${titulo}</div>
+            <div class="league-scorer-head">${title}</div>
+            ${full ? `<div class="scorer-columns"><span>#</span><span>Jogador</span><span>Equipa</span><span>${unidade === "golos" ? "Golos" : "Ast"}</span></div>` : ""}
             <div class="league-scorer-rows">${items}</div>
         </div>
     `;

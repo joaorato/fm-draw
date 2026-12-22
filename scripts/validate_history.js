@@ -304,3 +304,38 @@ for (const [first, second, league, expected] of [
     run(`headToHeadFirst = "${first}"; headToHeadSecond = "${second}"; headToHeadLeague = "${league}"; renderHeadToHead()`);
     assert.ok(elements.get("headToHead").innerHTML.includes(`<span>${expected}</span>`), expected);
 }
+
+// Croatian dashboard: check the full feed, partial report coverage and filtered totals.
+{
+    const league = run('leagues.find(l => l.id === "croatia")');
+    const renderCalendar = run("renderSeasonCalendar");
+    for (const coach of ["", ...league.tabela.map(t => t.jogador).filter(Boolean)]) {
+        const team = league.tabela.find(t => t.jogador === coach)?.equipa;
+        const fixtures = league.fixtures.filter(f => !coach || f.home === team || f.away === team);
+        const markup = renderCalendar(league, coach);
+        assert.equal(markup.split('class="season-game"').length - 1, fixtures.length);
+        assert.equal(markup.split("data-report=").length - 1, fixtures.filter(f => f.report).length);
+        for (const f of fixtures) {
+            assert.ok(markup.includes('data-fixture-key="' + f.fixtureKey + '"'));
+            if (f.report) assert.ok(markup.includes('data-report="' + f.report.id + '"'));
+        }
+    }
+    const calendar = renderCalendar(league);
+    for (const text of ["31-antecipada", "Jogo em atraso", "cup-final", "Sem relatório"]) assert.ok(calendar.includes(text), text);
+    const frames = run("getLeagueRaceHistory")(league);
+    const lead = {}, gap = {};
+    for (const frame of frames) {
+        const [first, second] = [...frame.rows].sort((a, b) => a.pos - b.pos);
+        run("updateRaceLead")({ querySelector: key => key.endsWith("strong") ? lead : gap }, frame.rows);
+        assert.ok(lead.textContent.includes(first.equipa));
+        assert.ok(gap.textContent.includes(second.equipa));
+        assert.ok(first.pts === second.pts ? gap.textContent.includes("igualdade") : gap.textContent.startsWith((first.pts - second.pts) + " "));
+    }
+    const dashboard = run("renderCroatiaSections")(league);
+    assert.ok(dashboard.indexOf("season-calendar") < dashboard.indexOf("league-scorers-grid"));
+    assert.ok(dashboard.indexOf("league-scorers-grid") < dashboard.indexOf("season-market"));
+    assert.ok(dashboard.indexOf("season-market") < dashboard.indexOf("season-press"));
+    assert.equal(dashboard.split('class="scorer-club"').length - 1, 20);
+    assert.equal(dashboard.split('class="league-transfer-row ').length - 1, league.transfers.length);
+    console.log("Croácia: calendário, filtros, relatórios, ordem das secções e liderança em " + frames.length + " momentos — OK.");
+}

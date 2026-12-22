@@ -4,7 +4,7 @@ Use this reference from both AGENTS.md and CLAUDE.md. Follow current index.html 
 
 ## Delivery status
 
-The local first increment covers manual.html and the general standings presentation. Open manual.html directly for the public visual reference. Keep it out of site navigation and keep prototype archives, private discovery criteria and evaluation files outside the public tree. Never load the manual on regular site visits. Update this guide and the manual when a decision changes.
+The local implementation covers manual.html, general standings and the Croatian season page. Croatia uses its own header and lower sections in league-panel.js. Its full-width calendar is followed by the two individual rankings. Arrows and round selection move the scroll position. Only the coach filter removes fixtures. Keep report and coach targets separate. The race and weekly XI use the Croatian visual treatment. Frame changes update the leader and gap, including ties. Keep the news archive outside the auto-refreshed slide and preserve the dropdown for switching competitions. Other competitions still use their original layouts. Open manual.html directly for the public visual reference. Keep it out of site navigation and keep prototype archives, private discovery criteria and evaluation files outside the public tree. Never load the manual on regular site visits. Update this guide and the manual when a decision changes.
 
 The following sections describe product requirements, including future work. They do not authorize releases, migrations or changes outside the requested task. In particular, verify report tooling on the current branch before use. The Danish progression, automatic fame engine and integration with fm-famas remain planned.
 

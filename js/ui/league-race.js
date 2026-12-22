@@ -203,7 +203,7 @@ function renderLeagueRaceLegend(league, frames) {
                 <span>Pts</span>
             </div>
             <div class="league-race-legend-rows" style="--race-rows: ${league.evolucao.equipas.length};">${rows}</div>
-            <p class="league-race-hint">Cada cor é de um treinador. Passa o rato por uma equipa para a destacar, ou carrega para a fixar.</p>
+            <p class="league-race-hint">Cada cor identifica um clube. Passa o rato por uma equipa para a destacar, ou carrega para a fixar.</p>
         </aside>
     `;
 }
@@ -211,6 +211,31 @@ function renderLeagueRaceLegend(league, frames) {
 // Pinta o frame actual: revela as linhas até aqui, move os emblemas e reordena a
 // legenda. Corre a cada jornada, por isso mexe no DOM que já existe em vez de
 // voltar a escrever o painel todo.
+function leagueControlIcon(action) {
+    const paths = {
+        play: "M6 3L19 12L6 21Z",
+        pause: "M5 4H10V20H5ZM14 4H19V20H14Z",
+        prev: "M15 4L7 12L15 20",
+        next: "M9 4L17 12L9 20"
+    };
+    const arrow = action === "prev" || action === "next";
+    return `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="${paths[action]}" fill="${arrow ? "none" : "currentColor"}" stroke="currentColor"
+            stroke-width="${arrow ? 2.5 : 0}" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+}
+
+function updateRaceLead(modal, rows) {
+    const first = rows.find(row => row.pos === 1);
+    const second = rows.find(row => row.pos === 2);
+    if (!first || !second) return;
+    const gap = first.pts - second.pts;
+    modal.querySelector("#raceLead strong").textContent = `${first.equipa} · ${first.pts} ${first.pts === 1 ? "pt" : "pts"}`;
+    modal.querySelector("#raceLead span").textContent = gap
+        ? `${gap} ${gap === 1 ? "ponto" : "pontos"} de vantagem sobre ${second.equipa}`
+        : `Em igualdade pontual com ${second.equipa}`;
+}
+
 function applyLeagueRaceFrame() {
     let modal = document.getElementById("leagueRaceModal");
     let league = leagues.find((entry) => entry.id === raceLeagueId);
@@ -223,6 +248,7 @@ function applyLeagueRaceFrame() {
     let series = raceSeriesByLeague[league.id];
     modal.classList.toggle("has-pins", racePinned.size > 0);
 
+    updateRaceLead(modal, frame.rows);
     modal.querySelector(".league-race-frame-label").textContent = frame.label;
     modal.querySelector(".league-race-frame-date").textContent = frame.date || "";
     modal.querySelector(".league-race-counter").textContent = `${raceFrameIndex + 1} / ${frames.length}`;
@@ -284,7 +310,7 @@ function pauseLeagueRace() {
 function syncLeagueRacePlayButton() {
     let button = document.querySelector(".league-race-play");
     if (!button) return;
-    button.textContent = racePlaying ? "❚❚" : "▶";
+    button.innerHTML = leagueControlIcon(racePlaying ? "pause" : "play");
     button.setAttribute("aria-label", racePlaying ? "Pausa" : "Reproduzir");
 }
 
@@ -419,6 +445,7 @@ function openLeagueRace(leagueId) {
 
     let modal = document.createElement("div");
     modal.id = "leagueRaceModal";
+    modal.dataset.league = leagueId;
     modal.className = "league-race-modal";
     modal.innerHTML = `
         <div class="league-race-backdrop" onclick="closeLeagueRace()"></div>
@@ -434,15 +461,20 @@ function openLeagueRace(leagueId) {
                     <span class="league-race-frame-date"></span>
                 </div>
             </header>
+            <div id="raceLead">
+                <b>LÍDER</b><strong></strong><span></span>
+                <button type="button" onclick="scrubLeagueRace(0)">Início</button>
+                <button type="button" onclick="scrubLeagueRace(${frames.length - 1})">Final →</button>
+            </div>
             <div class="league-race-body">
                 <div class="league-race-chart">${renderLeagueRaceChart(league, frames, raceSeriesByLeague[leagueId])}</div>
                 ${renderLeagueRaceLegend(league, frames)}
             </div>
             <div class="league-race-controls">
-                <button class="league-race-play" type="button" aria-label="Reproduzir">&#9654;</button>
-                <button class="league-race-step" type="button" data-race-step="-1" aria-label="Jornada anterior">&lsaquo;</button>
+                <button class="league-race-play" type="button" aria-label="Reproduzir">${leagueControlIcon("play")}</button>
+                <button class="league-race-step" type="button" data-race-step="-1" aria-label="Jornada anterior">${leagueControlIcon("prev")}</button>
                 <input class="league-race-scrubber" type="range" min="0" max="${frames.length - 1}" value="0" step="1" aria-label="Escolher jornada">
-                <button class="league-race-step" type="button" data-race-step="1" aria-label="Jornada seguinte">&rsaquo;</button>
+                <button class="league-race-step" type="button" data-race-step="1" aria-label="Jornada seguinte">${leagueControlIcon("next")}</button>
                 <span class="league-race-counter"></span>
             </div>
         </article>

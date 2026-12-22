@@ -144,6 +144,7 @@ function openLeagueXi(leagueId) {
 
     let modal = document.createElement("div");
     modal.id = "leagueXiModal";
+    modal.dataset.league = leagueId;
     modal.className = "league-xi-modal";
     modal.innerHTML = `
         <div class="league-xi-backdrop" onclick="closeLeagueXi()"></div>

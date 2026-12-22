@@ -1,4 +1,12 @@
 function renderTransferClub(league, clubName) {
+    if (league.id === "croatia") {
+        const name = escapeAttribute(clubName || "Sem clube");
+        const badge = clubName && (getLeagueTeamEntry(league, clubName)?.logo || transferClubLogos[clubName]);
+        return `<span class="season-club">
+            <span>${name}</span>
+            ${badge ? `<img loading="lazy" src="${escapeAttribute(badge)}" alt="">` : ""}
+        </span>`;
+    }
     if (!clubName) {
         return `<span class="league-transfer-club-name muted" title="Sem clube">Sem clube</span>`;
     }

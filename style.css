@@ -9670,3 +9670,448 @@ button:disabled {
     .home-runner { column-gap: 5px; }
     .home-competition { gap: 6px; }
 }
+
+/* Season layout: use the same template for other leagues only after checking coverage. */
+#pastView .page-panel:has([data-league="croatia"]),
+#leaguePanel[data-league="croatia"] {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+#pastView .page-panel:has([data-league="croatia"]) {
+    width: min(1540px, 100%);
+}
+#pastView .page-panel:has([data-league="croatia"]) > .panel-head { display: none; }
+#pastView .page-panel:has([data-league="croatia"]) .league-main-select {
+    border-radius: 3px;
+    font: 500 16px var(--nav-font);
+}
+
+#leaguePanel[data-league="croatia"] {
+    margin-top: 16px;
+    color: #f5f8ff;
+    font-family: "Segoe UI", sans-serif;
+
+    .season-intro {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 20px;
+        padding: 24px;
+        background:
+            repeating-linear-gradient(110deg, transparent 0 74px, #ffffff08 74px 75px),
+            radial-gradient(ellipse at 32% 0, #204479, #091831 78%);
+        border-bottom: 1px solid var(--emg-divider);
+    }
+    .season-intro img { width: 120px; max-height: 65px; object-fit: contain; }
+    .season-intro span, .season-headline b {
+        color: var(--emg-accent);
+        font: 700 14px "Oxanium", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: .1em;
+    }
+    .season-intro h2 {
+        font: italic 400 clamp(36px, 4vw, 56px)/1.15 var(--emg-display);
+        text-transform: uppercase;
+        margin: 4px 0 0;
+    }
+    .season-meta { margin-left: auto; font: 500 17px var(--nav-font); }
+    > .panel-copy { max-width: none; margin: 16px 0; color: #bdcfe8; }
+    .season-headline {
+        display: grid;
+        width: 100%;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 18px;
+        padding: 12px 18px;
+        text-align: left;
+        border: 0;
+        border-left: 3px solid var(--emg-accent);
+        background: #102747;
+        color: inherit;
+        cursor: pointer;
+        font: 600 16px "Segoe UI", sans-serif;
+    }
+    .season-headline:hover, .season-archive button:hover { background: #173966; }
+    .season-headline span:last-child { color: var(--emg-accent); font-size: 22px; }
+    .league-toolbar { margin: 14px 0; }
+    .league-chip {
+        margin: 0;
+        border-radius: 2px;
+        min-height: 38px;
+        padding: 7px 14px;
+        font: 500 15px var(--nav-font);
+        text-transform: uppercase;
+    }
+    .standings-standings, .bonuses-list, .league-fixture-list, .league-scorer-rows { gap: 0; }
+    .standings-row, .bonus-row, .league-fixture-row, .league-award-card, .league-scorer-row {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: #091932;
+        border-bottom: 1px solid var(--emg-divider);
+    }
+    .standings-row.has-form {
+        grid-template-columns: 30px 22px minmax(145px, 1fr) 150px repeat(4, 25px) repeat(5, 32px) 50px 125px;
+        gap: 4px;
+        padding: 0 10px;
+        min-height: 52px;
+        font-variant-numeric: tabular-nums;
+    }
+    .standings-row.header {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        min-height: 38px;
+        font: 500 13px var(--nav-font);
+        background: #102747;
+    }
+    .standings-row:not(.header):hover, .league-fixture-row:hover, .league-scorer-row:hover { background: #102849; }
+    .standings-row:not(.header) [data-col="12"] { color: var(--emg-accent); font-weight: 800; }
+    .score-player-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font: 500 15px var(--nav-font);
+        text-transform: uppercase;
+        color: #dceaff;
+    }
+    .score-portrait {
+        width: 62px;
+        height: 51px;
+        clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+    }
+    .score-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .standings-player.empty { margin-left: 70px; }
+    .standings-player, .standings-points, .bonus-points {
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+    }
+    .season-results {
+        display: block;
+        margin-block: 32px;
+    }
+    .season-calendar header, .season-tools, .season-tools > div,
+    .season-tools label, .season-totals {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .season-calendar header, .season-tools {
+        justify-content: space-between;
+        flex-wrap: wrap;
+        padding: 14px 2%;
+    }
+    .season-calendar header {
+        background: #0b1c36;
+        border-block: 1px solid var(--emg-divider);
+    }
+    .season-calendar h2, .season-calendar h3, .league-scorer-head, .bonuses-title {
+        margin: 0;
+        color: white;
+        font: 500 22px/1.3 var(--nav-font);
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+    .season-calendar h2 { font-size: 25px; }
+    .season-totals { gap: 22px; text-align: center; }
+    .season-totals b { display: block; color: white; font: 800 24px "Oxanium", sans-serif; }
+    .season-totals span:nth-child(2) b { color: var(--gold); }
+    .season-totals, .season-tools label, .league-award-label {
+        font: 500 14px var(--nav-font);
+        color: var(--emg-accent);
+        letter-spacing: .07em;
+        text-transform: uppercase;
+    }
+    .season-tools :is(select, button) {
+        height: 44px;
+        padding: 0 12px;
+        border-radius: 3px;
+        border: 1px solid #294f78;
+        font: 600 15px "Segoe UI", sans-serif;
+        background: #0d2140;
+        color: #ebf6ff;
+        cursor: pointer;
+        min-width: 0;
+    }
+    .season-tools > div, .season-tools label { max-width: 100%; }
+    .season-tools button { display: grid; place-items: center; width: 44px; color: var(--emg-accent); }
+    .season-tools button:disabled { opacity: .35; cursor: default; }
+    .season-tools button:hover { border-color: var(--emg-accent); }
+    .league-calendar-scroll {
+        height: clamp(360px, 61vh, 640px);
+        padding: 0;
+        overflow-y: auto;
+        scrollbar-color: #407bad #08152a;
+    }
+    .league-calendar-scroll > section:last-child { min-height: 100%; }
+    .season-calendar h3, .bonuses-title, .league-scorer-head {
+        padding: 10px 12px;
+        background: linear-gradient(var(--emg-accent),var(--emg-accent)) left bottom / 48px 2px no-repeat, #08152a;
+        border-bottom: 1px solid var(--emg-divider);
+    }
+    .season-calendar h3 { position: sticky; top: 0; z-index: 3; font-size: 18px; }
+    .season-game {
+        position: relative;
+        display: grid;
+        grid-template-columns: 16% 1fr 16%;
+        align-items: center;
+        padding: 14px 2%;
+        border-bottom: 1px solid var(--emg-divider);
+        background: #081528;
+    }
+    .season-game:has(.season-open-report:is(:hover, :focus-visible)) { background: #123154; }
+    .season-open-report {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+    .season-open-report:focus-visible { outline: 2px solid var(--emg-accent); outline-offset: -3px; }
+    .season-pair {
+        display: grid;
+        grid-template-columns: 1fr 80px 1fr;
+        align-items: center;
+        gap: 16px;
+    }
+    .season-pair strong {
+        color: var(--gold);
+        font: 700 23px "Oxanium", sans-serif;
+        text-align: center;
+    }
+    .season-pair .league-match-team {
+        grid-template-columns: 1fr 38px;
+        justify-items: end;
+        align-items: center;
+        gap: 3px 12px;
+        text-align: right;
+    }
+    .season-pair .league-match-club-row { display: contents; }
+    .season-pair .league-match-logo { grid-column: 2; grid-row: 1 / 3; width: 36px; height: 36px; }
+    .season-pair .league-match-team:last-child { grid-template-columns: 38px 1fr; justify-items: start; text-align: left; }
+    .season-pair .league-match-team:last-child .league-match-logo { grid-column: 1; }
+    .season-pair .league-match-team:last-child :is(.league-match-club,.league-match-coach) { grid-column: 2; }
+    .season-pair .league-match-club { font-size: 16px; white-space: normal; text-align: inherit; }
+    .season-pair .league-match-coach-link { position: relative; z-index: 2; font-size: 14px; }
+    .season-date { font-weight: 600; }
+    .season-date small, .season-note { display: block; color: #abc0d9; }
+    .season-game-action { text-align: right; color: #a7bdd3; }
+    .season-open-report ~ .season-game-action { color: var(--emg-accent); }
+    .season-note { grid-column: 1 / -1; text-align: center; }
+    .league-scorers-grid { padding: 0; margin-top: 30px; gap: 24px; }
+    .league-scorer-rows { overflow: visible; padding: 0; }
+    .league-scorer-row, .scorer-columns {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) 46px;
+        padding: 8px 12px;
+        align-items: center;
+        gap: 8px;
+        min-height: 46px;
+    }
+    .league-scorer-row .scorer-club { grid-column: 3; grid-row: 1; display: flex; align-items: center; gap: 9px; font-size: 14px; }
+    .league-scorer-name { grid-column: 2; grid-row: 1; }
+    .league-scorer-name-text, .league-scorer-total, .league-scorer-pos { font-size: 15px; }
+    .league-scorer-total, .scorer-columns span:last-child { justify-self: end; color: var(--emg-accent); }
+    .scorer-columns, .bonus-row.header { background: #102747; font: 500 13px var(--nav-font); text-transform: uppercase; }
+    .scorer-columns { min-height: 34px; }
+    .league-awards-list { gap: 0; }
+    .bonus-row { min-height: 40px; }
+    .bonus-player, .bonus-tipo, .league-award-meta { font: 14px/1.35 "Segoe UI", sans-serif; text-shadow: none; }
+    .bonus-pontos { font: 700 16px "Oxanium", sans-serif; border: 0; background: none; padding: 0; }
+    .league-award-card { padding: 12px; }
+    .league-award-name { font-size: 17px; }
+    .league-award-meta { color: #b7cce3; }
+    @media (max-width: 760px) {
+        .season-tools { gap: 8px; }
+        .season-game { grid-template-columns: 1fr 1fr; }
+        .season-date small { display: inline; margin-left: 6px; }
+        .season-pair { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 1fr 50px 1fr; gap: 4px; }
+        .season-game-action { grid-column: 2; grid-row: 1; }
+        .season-pair .league-match-team, .season-pair .league-match-team:last-child {
+            display: flex; flex-direction: column; text-align: center;
+        }
+        .season-pair .league-match-club, .season-game-action, .season-date { font-size: 13px; }
+        .season-pair strong { font-size: 17px; }
+        .league-scorer-row, .scorer-columns { padding-inline: 5px; gap: 4px; }
+    }
+    .league-side-card, .league-live-page.is-news { border-radius: 0; box-shadow: none; }
+    .league-side-card { background: var(--emg-surface); border: 0; }
+    .league-transfers-head { position: relative; }
+    .league-transfers-head .league-transfer-window {
+        position: static;
+        transform: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 0;
+        box-shadow: none;
+        background: none;
+    }
+    .league-transfer-table-head { display: grid; }
+    .league-transfer-row, .league-transfer-table-head {
+        border-radius: 0;
+        grid-template-columns: 12% 21% minmax(0, 1fr) 14%;
+        font-size: 14px;
+        padding: 12px;
+    }
+    .league-transfer-player-name, .league-transfer-date, .league-transfer-value { font-size: 14px; }
+    .league-transfer-route { grid-area: auto; grid-template-columns: minmax(0,1fr) 42px minmax(0,1fr); }
+    .season-club { min-width: 0; display: flex; align-items: center; gap: 9px; overflow-wrap: anywhere; }
+    .season-club:first-child { justify-content: flex-end; text-align: right; }
+    .season-club:last-child { flex-direction: row-reverse; justify-content: flex-end; }
+    .season-club img { width: 28px; height: 28px; object-fit: contain; }
+    .league-transfer-arrow {
+        display: flex;
+        justify-content: center;
+        font-size: 0;
+        width: auto;
+    }
+    .league-transfer-arrow::before, .league-transfer-arrow::after {
+        content: "";
+        width: 10px;
+        height: 14px;
+        background: #397fc4;
+        clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%);
+    }
+    .league-transfer-arrow::after { background: var(--emg-accent); }
+    .season-market summary, .season-press, .league-calendar-card { scroll-margin-top: 20px; }
+    .season-links { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 12px; }
+    .season-links button {
+        border: none;
+        background: none;
+        cursor: pointer;
+        color: var(--emg-accent);
+        font: 500 16px var(--nav-font);
+    }
+    .season-links button:hover { color: white; }
+    .season-press { margin-top: 26px; }
+    .season-archive { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; }
+    .season-archive button {
+        border: 0;
+        border-bottom: 1px solid var(--emg-divider);
+        text-align: left;
+        color: #e3f2ff;
+        padding: 16px;
+        background: #0b1c34;
+        cursor: pointer;
+        font: 600 16px "Segoe UI", sans-serif;
+    }
+    @media (min-width: 761px) {
+        .league-table-wrap { overflow: visible; }
+        .league-live-page.is-news:not(.is-logo-news):not(.is-portrait-news) {
+            background: var(--news-bg) 85% top / auto 100% no-repeat, #0b1d3b !important;
+            padding: 40px 5% 80px;
+        }
+        .league-live-page.is-news .league-live-page-content { max-width: min(45%, 550px); }
+        .league-live-page.is-news .league-live-page-title { font-size: clamp(32px, 3vw, 50px); }
+    }
+    @media (min-width: 1260px) and (max-width: 1399px) {
+        .league-season-layout { grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; }
+        .standings-row.has-form { column-gap: 2px; }
+    }
+    @media (max-width: 1259px) {
+        .league-season-layout { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 1050px) {
+        .standings-row.has-form {
+            grid-template-columns: 24px 18px minmax(108px, 1fr) 80px repeat(4, 21px) repeat(5, 26px) 44px 120px;
+            gap: 2px;
+            padding-inline: 5px;
+        }
+        .score-portrait { display: none; }
+        .standings-player.empty { margin-left: 0; }
+        .season-meta { margin-left: 0; }
+    }
+    @media (max-width: 760px) {
+        .standings-standings { min-width: 750px; }
+        .season-headline { gap: 8px; padding: 10px; font-size: 14px; }
+        .season-archive { grid-template-columns: 1fr; }
+        .league-transfer-row { grid-template-columns: auto 1fr auto; }
+        .league-transfer-route { grid-area: 2 / 1 / 3 / -1; }
+        .league-transfer-table-head { display: none; }
+        .league-scorers-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+}
+
+/* Croatian evolution and weekly XI */
+
+#leagueRaceModal[data-league="croatia"] { --ice:#79ddff; --line:#243d5b }
+#leagueRaceModal[data-league="croatia"] .league-race-dialog { background:#061125; border:1px solid var(--line); border-radius:0; padding:0; gap:0; max-height:96vh }
+#leagueRaceModal[data-league="croatia"] .league-race-dialog>* { flex-shrink:0 }
+#leagueRaceModal[data-league="croatia"] .league-race-head { background:repeating-linear-gradient(110deg,transparent 0 69px,#ffffff08 70px 71px),radial-gradient(ellipse at 20% 0,#214885,transparent 78%),#091b38; padding:22px 72px 22px 2.5%; border-bottom:1px solid var(--line); align-items:center }
+#leagueRaceModal[data-league="croatia"] .league-race-title { font:400 clamp(26px,3vw,48px)/1.15 Impact,'Arial Narrow',sans-serif; transform:skew(-5deg); text-transform:uppercase; letter-spacing:0; margin:6px 0 0 }
+#leagueRaceModal[data-league="croatia"] .league-race-kicker { color:var(--ice); letter-spacing:2px }
+#leagueRaceModal[data-league="croatia"] .league-race-frame { background:none; border:0; padding:0; box-shadow:none }
+#leagueRaceModal[data-league="croatia"] .league-race-frame-label { color:#ffda80; font:700 clamp(18px,2vw,28px) Oxanium }
+#leagueRaceModal[data-league="croatia"] .league-race-body { padding:0 2.5% 18px }
+#leagueRaceModal[data-league="croatia"] :is(.league-race-chart,.league-race-legend) { border:0; border-top:1px solid #335276; border-radius:0; box-shadow:none; background:#091932 }
+#leagueRaceModal[data-league="croatia"] .league-race-legend { padding:12px 8px }
+#leagueRaceModal[data-league="croatia"] .league-race-legend-row { border-radius:0; border-bottom:1px solid var(--line) }
+#leagueRaceModal[data-league="croatia"] .league-race-legend-row.is-pinned { background:#18365c; border-left:3px solid var(--race-color) }
+#leagueRaceModal[data-league="croatia"] .league-race-legend-pts { color:var(--ice) }
+#leagueRaceModal[data-league="croatia"] .league-race-controls { padding:14px 2.5%; background:#0b1c34; border-top:1px solid var(--line) }
+#leagueRaceModal[data-league="croatia"] :is(.league-race-step,.league-race-play) { border-radius:3px }
+#leagueRaceModal[data-league="croatia"] .league-race-play { background:var(--ice); color:#061125 }
+#raceLead { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:16px 2.5%; color:#c3d6ec; font:15px 'Segoe UI' }
+#raceLead b { color:#ffda80; font:700 13px Oxanium; letter-spacing:1.6px }
+#raceLead strong { color:white }
+#raceLead button { margin-left:auto; background:none; border:0; color:var(--ice); cursor:pointer; font:600 14px 'Segoe UI' }
+@media(max-width:700px) { #leagueRaceModal[data-league="croatia"] .league-race-head { align-items:flex-start; flex-direction:column; gap:8px }
+#raceLead { font-size:13px; gap:6px }
+ }
+#leagueRaceModal[data-league="croatia"] :is(.league-race-frame-label,.league-race-legend-head,.league-race-legend-name,#raceLead button) { font-family:var(--nav-font, "Oswald", sans-serif); font-weight:500; letter-spacing:.035em }
+#leagueRaceModal[data-league="croatia"] .league-race-legend-name { font-size:14px }
+#leagueRaceModal[data-league="croatia"] :is(.league-race-legend-coach,.league-race-frame-date,.league-race-hint,.league-race-legend-pts,.league-race-legend-j,.league-race-legend-pos,.league-race-counter) { font-family:'Segoe UI',sans-serif; font-variant-numeric:tabular-nums; letter-spacing:0 }
+#leagueRaceModal[data-league="croatia"] .league-race-legend-coach { text-transform:none; font-weight:600 }
+#leagueRaceModal[data-league="croatia"] :is(.league-race-step,.league-race-play) { display:grid; place-items:center; line-height:0; padding:0; width:42px; height:42px; min-width:42px; box-sizing:border-box }
+#leagueRaceModal[data-league="croatia"] :is(.league-race-step,.league-race-play) svg { display:block; position:static; pointer-events:none }
+#leagueXiModal[data-league="croatia"] .league-xi-dialog { background:#061125; border:1px solid #264463; border-radius:0; padding:0; gap:0; max-height:96vh; color:#f5f8ff }
+#leagueXiModal[data-league="croatia"] .league-xi-head { padding:18px 62px 18px 24px; border-bottom:1px solid #325271; background:repeating-linear-gradient(110deg,transparent 0 64px,#ffffff08 65px 66px),radial-gradient(ellipse at 18% 0,#214885,transparent 76%),#091b38 }
+#leagueXiModal[data-league="croatia"] .league-xi-title { font:400 clamp(30px,4vw,48px)/1.15 Impact,'Arial Narrow',sans-serif; transform:skew(-5deg); text-transform:uppercase; letter-spacing:0; margin:6px 0 0 }
+#leagueXiModal[data-league="croatia"] .league-xi-kicker { color:#79ddff; letter-spacing:1.6px }
+#leagueXiModal[data-league="croatia"] .league-xi-body { padding:0 2.5% 2.5% }
+#leagueXiModal[data-league="croatia"] .league-xi-controls { padding:12px 0 0 }
+#leagueXiModal[data-league="croatia"] :is(.league-xi-toggle,.league-xi-select,.league-xi-toggle-btn,.league-toty-panel,.league-toty-pitch) { border-radius:0; box-shadow:none }
+#leagueXiModal[data-league="croatia"] .league-xi-toggle { background:none; border:0 }
+#leagueXiModal[data-league="croatia"] :is(.league-xi-select,.league-xi-toggle-btn) { font:500 15px var(--nav-font, "Oswald", sans-serif); text-transform:uppercase; letter-spacing:.035em; background:#0a1c35; color:#bfd0e6 }
+#leagueXiModal[data-league="croatia"] .league-xi-toggle-btn.active { background:#123357; color:#79ddff; box-shadow:inset 0 -2px #79ddff }
+#leagueXiModal[data-league="croatia"] .league-toty-pitch { background:repeating-linear-gradient(0deg,#ffffff03 0 50px,transparent 50px 100px),linear-gradient(140deg,#104046,#071d32); border:1px solid #2b6068 }
+#leagueXiModal[data-league="croatia"] .league-toty-shirt { background:#a4e7ff; color:#071a31; border:0; border-radius:0; clip-path:polygon(25% 0,40% 0,50% 9%,60% 0,75% 0,100% 24%,87% 51%,77% 43%,77% 100%,23% 100%,23% 43%,13% 51%,0 24%); width:35px; height:26px; font:bold 12px 'Segoe UI' }
+#leagueXiModal[data-league="croatia"] .league-toty-rating { background:#ffda80; color:#0a1b32; border-radius:2px; font:700 11px 'Segoe UI' }
+#leagueXiModal[data-league="croatia"] .league-toty-name { font:600 12px 'Segoe UI' }
+#leagueXiModal[data-league="croatia"] .league-toty-meta { color:#cae2ee; font:10px 'Segoe UI' }
+#raceLead button:last-child { margin-left: 0; }
+@media (min-width: 1100px) and (max-height: 820px) {
+    #leagueRaceModal[data-league="croatia"] {
+        .league-race-head { padding-block: 10px; }
+        .league-race-title { font-size: 30px; margin-top: 2px; }
+        #raceLead, .league-race-controls { padding-block: 8px; }
+        .league-race-body { padding-bottom: 8px; }
+        .league-race-legend { padding-block: 5px; }
+        .league-race-legend-rows { --race-row-step: 36px; }
+        .league-race-legend-row { height: 36px; transition-duration: 180ms; }
+        .league-race-svg { max-height: 55vh; }
+    }
+}
+#leagueRaceModal[data-league="croatia"] .league-race-close,
+#leagueXiModal[data-league="croatia"] .league-xi-close { z-index: 4; }
+
+.season-records { background: #0c203e; padding: 18px; }
+.season-records > button {
+    display: block;
+    padding: 10px;
+    background: none;
+    border: 0;
+    color: var(--emg-accent);
+    cursor: pointer;
+    text-align: left;
+}
+.season-records button:first-child { float: right; }
+.season-records > button:hover { color: white; }
