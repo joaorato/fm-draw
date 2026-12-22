@@ -87,6 +87,7 @@ function selectLeagueCalendarRound(leagueId, roundKey) {
     card.outerHTML = renderLeagueCalendar(league);
     const calendar = document.querySelector("#leaguePanel .league-calendar-card");
     bindCoachLinks(calendar);
+    if (calendar.matches(".season-calendar")) bindSeasonCalendar(document.getElementById("leaguePanel"), league);
     if (restoreFocus) calendar.querySelector("select")?.focus({ preventScroll: true });
     // Ao voltar a "Todas", manter a vista na jornada que estava selecionada
     if (nextRound === "all" && previousRound !== "all") {

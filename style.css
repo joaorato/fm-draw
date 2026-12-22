@@ -10234,3 +10234,182 @@ button:disabled {
     .league-awards-tab { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); margin-bottom: 30px; gap: 16px; height: auto; max-height: none; }
     .season-coverage { padding: 0 20px; color: #b6cbe4; font-size: 14px; }
 }
+
+#duelTabBtn i { color: var(--nav-accent); font: italic 600 1em var(--nav-font); }
+@container emg-nav (min-width: 1081px) and (max-width: 1360px) {
+    .nav { gap: 1.3cqi; }
+    .nav-wrap .nav-btn { font-size: 14px; letter-spacing: .02em; gap: .35em; }
+    .nav-wrap .nav-btn svg { width: 18px; }
+}
+#headToHead {
+    width: min(1410px, 96%);
+    margin: auto;
+    color: #f5f8ff;
+    font: 15px/1.45 "Segoe UI", sans-serif;
+    --a: #76deff;
+    --b: #ffb477;
+    --line: #8eb6eb30;
+    --muted: #a9bdd7;
+    --f: var(--nav-font);
+    .toolbar, .section, .actions, .hint, .teams { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    button, select { cursor: pointer; color: inherit; font: inherit; background: none; border: 0; padding: 0; border-radius: 0; box-shadow: none; }
+    button:hover, select:hover { color: var(--a); }
+    :focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    select { background: #0a1a34; border: 1px solid #33537a; padding: 10px 16px; max-width: 100%; }
+    .name .coach-link { font: inherit; letter-spacing: inherit; }
+    .matchBtn { width: 100%; padding-bottom: 10px; }
+    .matchBtn .meta { display: grid; margin-bottom: 4px; }
+    .matchBtn:hover { background: #16386555; }
+    .record .meta { min-width: 0; }
+    .tile img { object-position: center 8%; }
+    .score .name { min-width: 0; }
+    .history-list { isolation: isolate; }
+    .history-list .head { top: 0; }
+    h1,h2,h3,.name,.score strong,.mid i,.tile b,.versus{font:italic 400 34px/1.15 var(--emg-display);letter-spacing:.025em;text-transform:uppercase;margin:0}
+    h1{font-size:clamp(30px,3vw,48px)}
+    .toolbar{padding:24px 0 20px}
+    .section{border-bottom:1px solid var(--line);margin:26px 0 16px;padding-bottom:12px}
+    h2{font-size:clamp(20px,1.8vw,28px)}
+    h2:before{content:'';display:inline-block;width:4px;height:.8em;margin:0 12px 0 2px;background:var(--a);transform:skew(-14deg)}
+    .actions button,.hint button,#return,form button{color:var(--a);font-weight:600;font-size:14px}
+    #duelHero{isolation:isolate;position:relative;background:linear-gradient(112deg,#105487,#081c3b 40%,#09162d 58%,#663a32);overflow:hidden;min-height:clamp(310px,28vw,410px);display:grid;align-content:center;text-align:center;border-block:1px solid #96ceff45;scroll-margin-top:14px;outline:none}
+    #duelHero:before,#duelHero:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1}
+    #duelHero:before{background:linear-gradient(0deg,#030d20 0%,transparent 53%),linear-gradient(90deg,transparent 8%,#05193677 29%,#05132d88 70%,transparent 93%)}
+    #duelHero:after{background:repeating-linear-gradient(109deg,transparent 0 66px,#ffffff0a 67px,transparent 68px);mask-image:linear-gradient(90deg,transparent,#000 38%,#000 62%,transparent)}
+    .portrait{position:absolute;inset:0 auto 0 0;width:36%;height:100%;object-fit:cover;object-position:50% 9%;mask-image:linear-gradient(90deg,black 35%,transparent 99%);z-index:-2}
+    .portrait.right{left:auto;right:0;mask-image:linear-gradient(270deg,black 35%,transparent 99%)}
+    .kicker,small,footer,.head,.score span,.card label{font:600 13px 'Oxanium','Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+    .kicker{color:var(--a);margin:24px 0 12px}
+    .kicker:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--a);box-shadow:0 0 12px var(--a);vertical-align:middle;margin-right:9px}
+    .duel{display:grid;grid-template-columns:1fr 22% 1fr;width:68%;margin:auto;align-items:center}
+    .name{font-size:clamp(34px,4.3vw,70px);text-shadow:0 3px 20px #000b}
+    .mid i{color:#d2e5fc;font-size:32px}
+    .score{display:grid;gap:4px;justify-items:center}
+    .score strong{font-size:clamp(44px,4.8vw,74px);color:var(--a);line-height:1.04;margin:8px 0 2px}
+    .mid strong{color:white;font-size:clamp(32px,3.8vw,55px)}
+    .score:last-child strong{color:var(--b)}
+    .score small{font-size:12px;margin-top:3px;color:#ddeafa}
+    .balance{display:flex;width:48%;height:5px;margin:20px auto 0;transform:skew(-20deg);background:#415573;gap:3px}
+    .balance i{background:var(--a)}
+    .balance i:nth-child(2){background:#b3c2d8}
+    .balance i:last-child{background:var(--b)}
+    .caption{margin:12px auto 23px;color:#e3edff;text-shadow:0 1px 5px #030816}
+    .caption b{color:white}
+
+#duelFaces{display:grid;grid-template-columns:repeat(var(--roster,8),minmax(0,1fr));gap:10px}
+    .tile{position:relative;overflow:hidden;background:linear-gradient(#183351,#061227);border-bottom:2px solid var(--line);height:clamp(110px,10.4vw,158px)}
+    .tile img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;mask-image:linear-gradient(black 49%,transparent 97%);transition:transform .25s}
+    .tile:hover img{transform:scale(1.055)}
+    .tile b{position:absolute;inset:auto 0 8px;font-size:clamp(15px,1.38vw,22px);text-shadow:0 2px 6px #000}
+    .tile[data-side]{color:var(--side);border-color:var(--side)}
+    .tile[data-side]:before{content:attr(data-side);display:grid;place-items:center;position:absolute;z-index:1;right:0;top:0;width:28px;height:24px;clip-path:polygon(23% 0,100% 0,100% 100%,0 100%);background:var(--side);color:#06182c;font:bold 13px Arial;padding-left:4px}
+    .hint,.note,.meta{font-size:14px;color:var(--muted)}
+    .hint{margin-top:9px}
+    .hint button{margin-left:auto}
+    .pair,#duelSuggest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+    .card{padding:16px;background:linear-gradient(110deg,#13336670,#0d193433);border-left:2px solid var(--a);min-width:0}
+    .card:last-child{border-color:var(--b)}
+    .card label{display:block;color:var(--a);margin-bottom:10px}
+    .card:last-child label{color:var(--b)}
+    .match{display:grid;width:100%;align-items:center;grid-template-columns:1fr 82px 1fr;gap:12px;min-height:58px}
+    .teams{gap:9px;font-weight:600}
+    .teams img{width:27px;height:27px;object-fit:contain}
+    .home{justify-content:flex-end;text-align:right}
+    .away{justify-content:flex-start;text-align:left}
+    .result{font:italic 600 21px var(--f);padding:4px 6px;background:linear-gradient(110deg,#1753b4,#123779);clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);text-align:center}
+    .head,.record{display:grid;grid-template-columns:24% 1fr 20%;align-items:center;text-align:left;width:100%;border-bottom:1px solid var(--line);padding:9px 12px}
+    .head{position:sticky;top:0;z-index:3;background:#102441}
+    .record:hover{background:#16386555}
+    .record .meta{display:grid;gap:4px}
+    .record .meta b{color:#ebf3ff}
+    .record .meta span{font-size:12px}
+    .record>span:last-child,.head span:last-child{text-align:right}
+    .head span:nth-child(2){text-align:center}
+    .link{color:var(--a);font-size:13px;font-weight:600}
+    #duelSuggest{grid-template-columns:repeat(3,1fr);gap:14px}
+    #duelSuggest button{text-align:left;padding:18px;background:linear-gradient(110deg,#11284a,#0c1932);border-bottom:2px solid #244c74}
+    #duelSuggest button:hover{border-color:var(--a)}
+    .versus{display:block;font-size:22px;margin:8px 0}
+    .versus i{font-size:16px;color:var(--a)}
+    .note{margin:25px 0}
+    footer{padding:20px 0;border-top:1px solid var(--line)}
+    #empty{padding:10vh 0;text-align:center}
+
+@media(max-width:980px){nav span{display:none}
+    #duelFaces{grid-template-columns:repeat(4,1fr)}
+    .tile{height:16vw}
+    .duel{width:80%}
+    .portrait{width:40%}
+    .pair:not(.report){grid-template-columns:1fr;gap:10px}
+    .match{gap:6px;grid-template-columns:1fr 66px 1fr}
+    .teams{font-size:14px}
+    .record,.head{grid-template-columns:23% 1fr 17%;padding-inline:2px}
+    .wrap{width:94%}
+    #duelSuggest{grid-template-columns:1fr}
+    }
+
+@media(max-width:650px){body{font-size:14px}
+    header img{width:60px;height:53px}
+    nav b{padding:16px 0;font-size:12px}
+    nav b:before{display:none}
+    header .wrap,.toolbar{gap:6px}
+    select{font-size:12px;padding:8px 4px;max-width:45%}
+    h1{font-size:24px}
+    .toolbar{padding:15px 0}
+    .toolbar select{width:46%}
+    #duelHero{min-height:328px}
+    .kicker{margin:12px auto 98px;font-size:11px;text-shadow:0 1px 5px #000}
+    .portrait{width:53%;height:72%;object-position:center 4%}
+    #duelHero:before{background:linear-gradient(0deg,#040f24 29%,#05132680 55%,transparent 75%,#06182bbf)}
+    .duel{width:100%;grid-template-columns:39% 22% 39%}
+    .name{font-size:clamp(21px,6.6vw,32px)}
+    .mid i{font-size:18px}
+    .score strong{font-size:36px}
+    .mid strong{font-size:29px}
+    .score span,.score small{font-size:10px;letter-spacing:0}
+    .caption{font-size:12px;margin:12px 10px 16px}
+    .balance{width:85%;margin-top:13px}
+    .section{flex-wrap:wrap;gap:9px;margin:19px 0 11px}
+    .actions{gap:9px}
+    .actions button,.hint,.link{font-size:12px}
+    .tile{height:25vw}
+    .tile b{font-size:clamp(12px,3.55vw,16px)}
+    #duelFaces{gap:5px}
+    .tile[data-side]:before{width:17px;height:18px;font-size:10px}
+    .record{grid-template-columns:1fr auto;padding:10px 3px}
+    .record .match{grid-area:1/1/2/3}
+    .record .meta{font-size:12px}
+    .head{display:none}
+    .record .meta span{font-size:11px}
+    .teams{gap:4px;font-size:12px;overflow-wrap:anywhere}
+    .teams img{width:21px;height:21px}
+    .match{min-height:44px;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr)}
+    .result{font-size:17px}
+    .card{padding:10px}
+    .pair.report{grid-template-columns:1fr}
+    .note{font-size:12px}
+    .line{gap:5px}
+    .line span{font-size:12px}
+    small{font-size:11px}
+    }
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}
+    }
+}
+
+#duelFixture {
+    width: min(94vw, 600px);
+    padding: 24px;
+    background: #07162c;
+    color: #eef7ff;
+    border: 1px solid #33537a;
+    text-align: center;
+    font: 16px "Segoe UI", sans-serif;
+    &::backdrop { background: #020816ce; }
+    form, .match, .teams { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    form { justify-content: space-between; border-bottom: 1px solid #33537a; padding-bottom: 16px; }
+    h2 { font: 500 21px var(--nav-font); margin: 0; text-transform: uppercase; }
+    button { color: #76deff; cursor: pointer; border: 0; background: none; font-weight: 600; }
+    .match { margin-block: 24px; font-weight: 700; }
+    img { width: 30px; }
+    .result { font: 500 24px var(--nav-font); white-space: nowrap; color: #ffda80; }
+}

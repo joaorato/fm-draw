@@ -131,11 +131,9 @@ function compareCoach(id) {
     closeCoachModal();
     if (getSelectedEdition() !== "all") selectEdition("all");
     headToHeadFirst = coach.nome;
-    if (headToHeadSecond === coach.nome) {
-        headToHeadSecond = "";
-    }
+    headToHeadSecond = "";
+    pendingCoach = coach.nome;
     headToHeadLeague = "all";
-    persistHeadToHead();
     renderHeadToHead();
     openHeadToHead();
 }
@@ -235,6 +233,7 @@ function openCoachIdentityRivalry(coachId, rivalId) {
     const editionId = coachStatsScope;
     closeCoachModal();
     if (getSelectedEdition() !== editionId) selectEdition(editionId);
+    pendingCoach = "";
     headToHeadFirst = getCoachById(coachId).nome;
     headToHeadSecond = getCoachById(rivalId).nome;
     headToHeadLeague = "all";

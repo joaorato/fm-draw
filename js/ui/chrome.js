@@ -134,7 +134,7 @@ function toggleMute() {
     }
 }
 
-const TAB_HASHES = { home: "#home", draw: "#sorteio", coaches: "#treinadores", general: "#classificacao", past: "#ligas", summary: "#resumo" };
+const TAB_HASHES = { home: "#home", draw: "#sorteio", coaches: "#treinadores", general: "#classificacao", past: "#ligas", duel: "#frente-a-frente", summary: "#resumo" };
 const HASH_TO_TAB = Object.fromEntries(Object.entries(TAB_HASHES).map(([tab, hash]) => [hash, tab]));
 
 function toggleHomeMenu(open = document.getElementById("homeMenu").getAttribute("aria-expanded") !== "true") {
@@ -159,7 +159,7 @@ function setActiveTab(tab, pushState) {
     }
     toggleHomeMenu(false);
     document.getElementById("siteShell").classList.toggle("on-home", tab === "home");
-    document.getElementById("editionSelector").hidden = !["general", "summary"].includes(tab);
+    document.getElementById("editionSelector").hidden = !["general", "summary", "duel"].includes(tab);
     for (const key of Object.keys(TAB_HASHES)) {
         const button = document.getElementById(key + "TabBtn");
         document.getElementById(key + "View").classList.toggle("active", key === tab);

@@ -5,6 +5,7 @@ renderCoachCards();
 renderEditionHome();
 renderEditionHistory();
 restoreHeadToHead();
+headToHeadFirst = headToHeadSecond = "";
 renderHeadToHead();
 setupFormulaPopover();
 restoreMuteState();

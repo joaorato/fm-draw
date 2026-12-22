@@ -20,7 +20,11 @@ function getEditionFixtures(editionId, leagueId = "all", humanOnly = false) {
 }
 
 function buildCoachHeadToHead(editionId, first, second, leagueId = "all") {
-    const matches = getEditionFixtures(editionId, leagueId).filter((match) =>
+    return summarizeCoachMeetings(getEditionFixtures(editionId, leagueId), first, second);
+}
+
+function summarizeCoachMeetings(fixtures, first, second) {
+    const matches = fixtures.filter((match) =>
         (match.homeCoach === first && match.awayCoach === second)
         || (match.homeCoach === second && match.awayCoach === first));
     const totals = { matches: matches.length, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 };
@@ -117,4 +121,36 @@ function buildEditionRetrospective(editionId) {
         winningRuns: longestRuns("V"), losingRuns: longestRuns("D"), teamStats,
         titleDecisions: competitions.map(getHistoryTitleDecision).filter(Boolean)
     };
+}
+
+function getRivalries(edition, leagueId = "all") {
+    const fixtures = getEditionFixtures(edition, leagueId);
+    const pairs = [];
+    for (const [index, a] of coachProfiles.entries()) {
+        for (const b of coachProfiles.slice(index + 1)) {
+            const stats = summarizeCoachMeetings(fixtures, a.nome, b.nome);
+            const { matches, wins, losses, records } = stats;
+            if (!matches) continue;
+            const close = records.filter(({ fixture: f }) => Math.abs(f.homeGoals - f.awayGoals) <= 1).length;
+            const score = 50 * (1 - Math.abs(wins - losses) / matches)
+                + 30 * close / matches + 20 * Math.min(matches / 8, 1);
+            pairs.push({ ...stats, first: a.nome, second: b.nome, score });
+        }
+    }
+    return pairs.sort((a, b) => b.score - a.score || b.matches - a.matches);
+}
+
+// Use the same Monday UTC boundary for everyone. Prefer disjoint neighbours in the cycle.
+function featuredRivalry(pairs, now = Date.now()) {
+    const pool = pairs.filter(p => p.matches >= 4 && p.wins && p.losses).slice(0, 5);
+    if (!pool.length) return null;
+    const cycle = [pool.shift()];
+    while (pool.length) {
+        const last = cycle[cycle.length - 1];
+        const different = pool.findIndex(p => ![last.first, last.second].includes(p.first)
+            && ![last.first, last.second].includes(p.second));
+        cycle.push(pool.splice(Math.max(0, different), 1)[0]);
+    }
+    const week = Math.floor((now - Date.UTC(1970, 0, 5)) / 604800000);
+    return cycle[((week % cycle.length) + cycle.length) % cycle.length];
 }

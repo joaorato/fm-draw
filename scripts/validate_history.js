@@ -58,13 +58,13 @@ assert.match(elements.get("editionHistory").innerHTML, /Título assegurado/);
 assert.match(elements.get("headToHead").innerHTML, /Frente a frente/);
 assert.equal(run("headToHeadFirst"), "");
 assert.equal(run("headToHeadSecond"), "");
-assert.doesNotMatch(elements.get("headToHead").innerHTML, /class="h2h-scoreboard"/);
+assert.match(elements.get("headToHead").innerHTML, /Rivalidade em destaque/);
 run("updateHeadToHead('first', 'Gonçalo')");
-assert.doesNotMatch(elements.get("headToHead").innerHTML, /class="h2h-scoreboard"/);
+assert.match(elements.get("headToHead").innerHTML, /Rivalidade em destaque/);
 run("updateHeadToHead('second', 'Hugo'); headToHeadFirst = ''; headToHeadSecond = ''; restoreHeadToHead(); renderHeadToHead()");
 assert.equal(run("headToHeadFirst"), "Gonçalo");
 assert.equal(run("headToHeadSecond"), "Hugo");
-assert.match(elements.get("headToHead").innerHTML, /class="h2h-scoreboard"/);
+assert.match(elements.get("headToHead").innerHTML, /id="duelHero"/);
 savedPreferences.set("emg-head-to-head-coaches", "invalid json");
 run("restoreHeadToHead()");
 assert.equal(run("headToHeadFirst"), "");
@@ -136,11 +136,8 @@ assert.equal(elements.get("coachModal").hidden, true);
 assert.equal(run("headToHeadSecond"), "", "O atalho não escolhe um adversário automaticamente");
 run("updateHeadToHead('second', coachProfiles[0].nome)");
 const selectedPair = run("[headToHeadFirst, headToHeadSecond, headToHeadLeague].join('|')");
-const coachMenus = [...elements.get("headToHead").innerHTML.matchAll(/<select[^>]*>([\s\S]*?)<\/select>/g)];
-assert.equal((coachMenus[0][1].match(/<option/g) || []).length, 8);
-assert.equal((coachMenus[1][1].match(/<option/g) || []).length, 8);
-assert.ok(!coachMenus[0][1].includes(`value="${run("headToHeadSecond")}"`));
-assert.ok(!coachMenus[1][1].includes(`value="${run("headToHeadFirst")}"`));
+assert.equal(elements.get("headToHead").innerHTML.split('class="tile"').length - 1, run("coachProfiles.length"));
+assert.equal(elements.get("headToHead").innerHTML.split('aria-pressed="true"').length - 1, 2);
 run("updateHeadToHead('first', headToHeadSecond); updateHeadToHead('second', headToHeadFirst)");
 assert.equal(run("[headToHeadFirst, headToHeadSecond, headToHeadLeague].join('|')"), selectedPair);
 run("swapHeadToHead()");
@@ -302,7 +299,7 @@ for (const [first, second, league, expected] of [
     ["Gonçalo", "Nabais", "all", "8 jogos"]
 ]) {
     run(`headToHeadFirst = "${first}"; headToHeadSecond = "${second}"; headToHeadLeague = "${league}"; renderHeadToHead()`);
-    assert.ok(elements.get("headToHead").innerHTML.includes(`<span>${expected}</span>`), expected);
+    assert.ok(elements.get("headToHead").innerHTML.includes(`<small>${expected}</small>`), expected);
 }
 
 // Croatian dashboard: check the full feed, partial report coverage and filtered totals.
@@ -379,4 +376,29 @@ for (const [first, second, league, expected] of [
     }
     assert.equal(run("renderLeagueScorers")(cup).split('class="scorer-club"').length - 1, 20);
     console.log("Mundial: 104 calendar reports, 32 bracket links, coach filters and rankings — OK.");
+}
+
+// A featured rivalry is shared for the whole UTC week and never needs a fixed coach.
+{
+    const pairs = run("getRivalries('fm26')");
+    const select = run("featuredRivalry");
+    const monday = Date.UTC(2026, 0, 5);
+    const week = 7 * 86400000;
+    const pool = pairs.filter(p => p.wins && p.losses && p.matches >= 4).slice(0, 5);
+    assert.equal(pairs.length, 28);
+    assert.equal(select([], monday), null);
+    assert.equal(select([{matches: 3, wins: 1, losses: 1}, {matches: 8, wins: 8, losses: 0}], monday), null);
+    const featured = pool.map((_, i) => select(pairs, monday + i * week));
+    assert.deepEqual(new Set(featured), new Set(pool));
+    assert.equal(select(pairs, monday + week - 1), featured[0]);
+    assert.equal(select(pairs, monday + pool.length * week), featured[0]);
+    const reference = pairs.find(p => [p.first, p.second].includes("Cardoso") && [p.first, p.second].includes("Hugo"));
+    assert.equal(Math.round(reference.score), 84);
+    run("pickDuelCoach('Rato'); pickDuelCoach('Rato')");
+    assert.equal(run("pendingCoach"), "");
+    run("pickDuelCoach('Rato'); pickDuelCoach('Hugo')");
+    assert.equal(run("headToHeadFirst + '/' + headToHeadSecond"), "Rato/Hugo");
+    assert.equal(run("getRivalries('fm27').length"), 0);
+    assert.equal(run("HASH_TO_TAB['#frente-a-frente']"), "duel");
+    console.log("Frente a frente: weekly rotation, eligibility, direct route and portrait selection — OK.");
 }

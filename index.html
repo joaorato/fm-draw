@@ -41,6 +41,7 @@
             <button class="nav-btn" id="coachesTabBtn" onclick="setActiveTab('coaches')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.8" r="4.2"/><path d="M3 21v-2a6 6 0 0 1 5-6l4 5 4-5a6 6 0 0 1 5 6v2M12 18v3"/></svg>Treinadores</button>
             <button class="nav-btn" id="generalTabBtn" onclick="setActiveTab('general')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21V10h6v11m0 0V4h8v17m0 0v-8h6v8H2"/></svg>Classificação Geral</button>
             <button class="nav-btn" id="pastTabBtn" onclick="setActiveTab('past')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3H18V9C18 17 6 17 6 9ZM6 5H2V7Q2 11 7 11 M18 5H22V7Q22 11 17 11 M12 15V19 M7 21H17M10 19H14"/></svg>Ligas</button>
+            <button class="nav-btn" id="duelTabBtn" onclick="setActiveTab('duel')"><i aria-hidden="true">VS</i>Frente a frente</button>
             <button class="nav-btn" id="summaryTabBtn" onclick="setActiveTab('summary')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5"/></svg>Em números</button>
         </nav>
         <select id="homeEdition" aria-label="Edição" onchange="selectEdition(this.value)"></select>
@@ -73,14 +74,18 @@
         </footer>
     </section>
 
+    <section class="view" id="duelView">
+        <div id="headToHead" aria-label="Confrontos diretos"></div>
+        <dialog id="duelFixture" aria-label="Ficha do calendário"></dialog>
+    </section>
+
     <section class="view" id="summaryView">
         <div class="page-panel">
             <div class="panel-head">
                 <div><h2 class="panel-title" id="historyTitle">FM26 em números</h2><p class="panel-copy">Os recordes, as surpresas e os momentos que ficam.</p></div>
-                <button type="button" class="history-button history-feature-button" onclick="openHeadToHead()"><span class="history-feature-badge">Novo</span>Frente a frente ↓</button>
+                <button type="button" class="history-button history-feature-button" onclick="openHeadToHead()"><span class="history-feature-badge">Novo</span>Frente a frente →</button>
             </div>
             <div id="editionHistory"></div>
-            <section class="head-to-head" id="headToHead" aria-label="Confrontos diretos"></section>
         </div>
     </section>
 

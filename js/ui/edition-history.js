@@ -1,4 +1,6 @@
 let selectedEditionId = leagues[0]?.editionId || "all";
+let lastDuel = null;
+let pendingCoach = "";
 let headToHeadFirst = "";
 let headToHeadSecond = "";
 let headToHeadLeague = "all";
@@ -12,9 +14,12 @@ function restoreHeadToHead() {
         headToHeadFirst = coachProfiles.find((coach) => coach.id === saved?.first)?.nome || "";
         headToHeadSecond = coachProfiles.find((coach) => coach.id === saved?.second && coach.nome !== headToHeadFirst)?.nome || "";
     } catch (_) {}
+    lastDuel = headToHeadFirst && headToHeadSecond ? [headToHeadFirst, headToHeadSecond] : null;
 }
 
 function persistHeadToHead() {
+    if (!headToHeadFirst || !headToHeadSecond) return;
+    lastDuel = [headToHeadFirst, headToHeadSecond];
     try {
         localStorage.setItem(HEAD_TO_HEAD_STORAGE_KEY, JSON.stringify({
             first: getCoachByShortName(headToHeadFirst)?.id || "",
@@ -52,6 +57,7 @@ function renderEditionSelector() {
 function selectEdition(editionId) {
     if (!emgEditions.some((edition) => edition.id === editionId)) return;
     selectedEditionId = editionId;
+    pendingCoach = "";
     headToHeadLeague = "all";
     removeStandingsTooltip();
     // Não deixar um modal da edição anterior aberto por cima da seleção nova.
@@ -74,19 +80,38 @@ function historyMatchMarkup(match) {
     </button>`;
 }
 
+function openDuelFixture(button, league, fixture) {
+    const dialog = document.getElementById("duelFixture");
+    const coaches = [fixture.home, fixture.away].map(team => getLeagueTeamEntry(league, team)?.jogador);
+    dialog.innerHTML = `<form method="dialog"><h2>Ficha do calendário</h2><button autofocus>Fechar ×</button></form>
+        <p>${league.nome} · ${fixture.date} · ${fixture.competition}</p>
+        ${button.querySelector(".match").outerHTML}
+        <p>${coaches.map(escapeAttribute).join("　 /　 ")}</p>
+        ${fixture.note ? `<p>${escapeAttribute(fixture.note)}</p>` : ""}
+        <button type="button" class="link">Ver no calendário ↗</button>`;
+    dialog.querySelector(".link").onclick = () => {
+        dialog.close();
+        jumpToFixture(league, fixture);
+    };
+    dialog.showModal();
+}
+
+function jumpToFixture(league, fixture) {
+    openHistoryCompetition(league.id);
+    selectLeagueCalendarRound(league.id, league.fixtureGroupBy === "round" ? String(fixture.round) : fixture.month);
+    const rows = document.querySelectorAll(".league-calendar-card [data-fixture-key]");
+    const row = [...rows].find(item => item.dataset.fixtureKey === fixture.fixtureKey);
+    row?.scrollIntoView({ block: "center" });
+}
+
 function bindHistoryMatches(root) {
     root.querySelectorAll("[data-history-fixture]").forEach((button) => button.addEventListener("click", () => {
         const league = leagues.find((entry) => entry.id === button.dataset.historyLeague);
         const fixture = league?.fixtures.find((entry) => entry.fixtureKey === button.dataset.historyFixture);
         if (!fixture) return;
         if (fixture.report) openMatchReport(fixture.report.id);
-        else {
-            openHistoryCompetition(league.id);
-            selectLeagueCalendarRound(league.id, league.fixtureGroupBy === "round" ? String(fixture.round) : fixture.month);
-            const rows = document.querySelectorAll(".league-calendar-card [data-fixture-key]");
-            const row = [...rows].find((item) => item.dataset.fixtureKey === fixture.fixtureKey);
-            row?.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
+        else if (root.id === "headToHead") openDuelFixture(button, league, fixture);
+        else jumpToFixture(league, fixture);
     }));
     bindCoachLinks(root);
 }
@@ -231,58 +256,159 @@ function renderEditionHome() {
 }
 
 function openHeadToHead() {
-    if (getTabFromHash() !== "summary") setActiveTab("summary");
-    const target = document.getElementById("headToHead");
-    target?.querySelector("select")?.focus({ preventScroll: true });
-    target?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+    setActiveTab("duel");
+    document.querySelector("#headToHead select")?.focus({ preventScroll: true });
+}
+
+function selectDuel(first, second) {
+    if (!getCoachByShortName(first) || !getCoachByShortName(second) || first === second) return;
+    headToHeadFirst = first;
+    headToHeadSecond = second;
+    pendingCoach = "";
+    persistHeadToHead();
+    renderHeadToHead();
+    document.querySelector("#duelHero")?.focus();
+}
+
+function pickDuelCoach(name) {
+    if (!getCoachByShortName(name)) return;
+    if (pendingCoach && pendingCoach !== name) return selectDuel(pendingCoach, name);
+    pendingCoach = pendingCoach === name ? "" : name;
+    renderHeadToHead();
+    document.querySelector("#headToHead [data-coach-index='" + coachProfiles.findIndex(c => c.nome === name) + "']")?.focus({ preventScroll: true });
 }
 
 function updateHeadToHead(field, value) {
-    if (field === "first") {
-        if (value && (!getCoachByShortName(value) || value === headToHeadSecond)) return;
-        headToHeadFirst = value;
-    } else if (field === "second") {
-        if (value && (!getCoachByShortName(value) || value === headToHeadFirst)) return;
-        headToHeadSecond = value;
-    } else headToHeadLeague = value;
-    persistHeadToHead();
+    if (field === "league") {
+        headToHeadLeague = value;
+        pendingCoach = "";
+        renderHeadToHead();
+        document.querySelector("#headToHead select")?.focus({ preventScroll: true });
+        return;
+    }
+    const first = field === "first" ? value : headToHeadFirst;
+    const second = field === "second" ? value : headToHeadSecond;
+    if (first && second) return selectDuel(first, second);
+    if (!getCoachByShortName(value)) return;
+    headToHeadFirst = first;
+    headToHeadSecond = second;
+    pendingCoach = value;
     renderHeadToHead();
 }
 
 function swapHeadToHead() {
-    [headToHeadFirst, headToHeadSecond] = [headToHeadSecond, headToHeadFirst];
-    persistHeadToHead();
-    renderHeadToHead();
-    document.querySelector(".h2h-swap")?.focus();
+    if (!headToHeadFirst || !headToHeadSecond) return;
+    selectDuel(headToHeadSecond, headToHeadFirst);
 }
 
-function renderHeadToHeadPortrait(name, side) {
-    const coach = getCoachByShortName(name);
-    if (!coach) return "";
-    const media = resolveCoachMedia(coach);
-    const photo = media.cardPhoto;
-    if (!photo) return "";
-    return `<img class="h2h-portrait h2h-portrait-${side}" src="${escapeAttribute(photo)}" alt="" aria-hidden="true" loading="lazy">`;
+function duelGame(match, compact = false, latest = false) {
+    const { league, fixture: f } = match;
+    const flag = team => {
+        const logo = getLeagueTeamLogo(league, team);
+        return logo ? `<img alt="" src="${escapeAttribute(logo)}" loading="lazy">` : "";
+    };
+    const teams = `<span class="match"><span class="teams home">${escapeAttribute(f.home)}${flag(f.home)}</span>
+        <span class="result">${escapeAttribute(getFixtureScoreLabel(f))}</span>
+        <span class="teams away">${flag(f.away)}${escapeAttribute(f.away)}</span></span>`;
+    const meta = `<span class="meta"><b>${latest ? "Último · " : ""}${league.nome} · ${f.date}</b>
+        <span>${f.competition}${f.note ? " · " + escapeAttribute(f.note) : ""}</span></span>`;
+    return `<button type="button" class="${compact ? "matchBtn" : "record"}" data-history-league="${league.id}" data-history-fixture="${escapeAttribute(f.fixtureKey)}">
+        ${compact ? teams + meta : meta + teams}
+        <span class="link">${f.report ? "Ver relatório ↗" : "Ficha do jogo ↗"}</span></button>`;
+}
+
+function duelSuggestions(pairs, first, second) {
+    const pool = pairs.filter(p => !([first, second].includes(p.first) && [first, second].includes(p.second)));
+    const used = new Set();
+    const gap = p => Math.abs(p.wins - p.losses);
+    const rate = p => (p.goalsFor + p.goalsAgainst) / p.matches;
+    const types = [
+        ["Mais encontros", p => p.matches, p => p.matches + " " + historyNoun(p.matches, "jogo")],
+        ["Mais equilibrado", p => -gap(p), p => p.wins + " – " + p.losses + " em vitórias"],
+        ["Maior domínio", gap, p => gap(p) + " " + historyNoun(gap(p), "vitória") + " de diferença"],
+        ["Mais golos por jogo", rate, p => rate(p).toFixed(2).replace(".", ",") + " golos por jogo"]
+    ];
+    return types.map(([title, metric, describe]) => {
+        const sorted = pool.slice().sort((a, b) => metric(b) - metric(a) || b.matches - a.matches);
+        const pair = sorted.find(p => !used.has(p) && metric(p) === metric(sorted[0]));
+        if (!pair) return "";
+        used.add(pair);
+        return `<button type="button" data-pair="${pairs.indexOf(pair)}"><small>${title} ↗</small>
+            <span class="versus">${pair.first} <i>VS</i> ${pair.second}</span>${describe(pair)}</button>`;
+    }).join("");
 }
 
 function renderHeadToHead() {
     const root = document.getElementById("headToHead");
-    const editionLeagues = getEditionLeagues(selectedEditionId);
-    if (!editionLeagues.length) {
+    const leaguesInEdition = getEditionLeagues(selectedEditionId);
+    if (!leaguesInEdition.length) {
         root.innerHTML = renderEditionEmpty("Os confrontos do FM27 começam quando houver jogos registados.");
         return;
     }
-    const options = (selected, excluded) => `<option value=""${selected ? "" : " selected"}>Escolher treinador</option>` + [...coachProfiles].filter((coach) => coach.nome !== excluded).sort((a, b) => a.nome.localeCompare(b.nome, "pt")).map((coach) => `<option${selected === coach.nome ? " selected" : ""} value="${escapeAttribute(coach.nome)}">${escapeAttribute(coach.nome)}</option>`).join("");
-    const hasPair = Boolean(headToHeadFirst && headToHeadSecond);
-    const stats = hasPair ? buildCoachHeadToHead(selectedEditionId, headToHeadFirst, headToHeadSecond, headToHeadLeague) : null;
-    const max = Math.max(1, stats?.matches || 0);
+    const pairs = getRivalries(selectedEditionId, headToHeadLeague);
+    const custom = Boolean(headToHeadFirst && headToHeadSecond);
+    const featured = featuredRivalry(pairs);
+    const first = custom ? headToHeadFirst : featured?.first;
+    const second = custom ? headToHeadSecond : featured?.second;
+    const stats = custom ? buildCoachHeadToHead(selectedEditionId, first, second, headToHeadLeague) : featured;
+    const photo = name => escapeAttribute(resolveCoachMedia(getCoachByShortName(name)).cardPhoto || "");
+    const count = (n, noun) => n + " " + historyNoun(n, noun);
+    const score = (name, value, goals) => `<div class="score"><div class="name">${getCoachLinkMarkup(name)}</div>
+        <strong>${value}</strong><span>${historyNoun(value, "vitória")}</span><small>${count(goals, "golo")}</small></div>`;
+    const best = (name, games) => `<div class="card"><label>Maior vitória　/　${name}</label>
+        ${games.map(m => duelGame(m, true)).join("") || "Sem vitórias nesta seleção."}</div>`;
+    const gap = stats ? Math.abs(stats.wins - stats.losses) : 0;
+    const caption = !stats?.matches ? "Ainda não há confrontos registados nesta seleção."
+        : gap ? `<b>${stats.wins > stats.losses ? first : second}</b> leva ${count(gap, "vitória")} de vantagem.`
+        : stats.draws === stats.matches ? "Todos os jogos terminaram empatados." : "Igualdade em vitórias. Quem vai desempatar?";
+    const records = [...(stats?.records || [])].sort((a, b) => a.league === b.league
+        ? getFixtureDateSortValue(b.fixture) - getFixtureDateSortValue(a.fixture) || b.index - a.index
+        : leaguesInEdition.indexOf(a.league) - leaguesInEdition.indexOf(b.league));
+    const suggestions = duelSuggestions(pairs, first, second);
+    const saved = lastDuel && (first !== lastDuel[0] || second !== lastDuel[1]);
     root.innerHTML = `
-        <div class="history-heading panel-head"><div><span class="history-kicker">Rivalidades · ${getSelectedEditionName()}</span><h2>Frente a frente</h2><p>Escolhe dois treinadores e revisita os confrontos entre eles.</p></div><button type="button" class="history-button" onclick="document.getElementById('summaryView').scrollIntoView({ behavior: 'smooth', block: 'start' })">Voltar aos números ↑</button></div>
-        <div class="history-filters"><label>Treinador<select onchange="updateHeadToHead('first', this.value)">${options(headToHeadFirst, headToHeadSecond)}</select></label><button type="button" class="history-button h2h-swap" onclick="swapHeadToHead()" aria-label="Trocar lados dos treinadores" title="Trocar lados">⇄</button><label>Adversário<select onchange="updateHeadToHead('second', this.value)">${options(headToHeadSecond, headToHeadFirst)}</select></label><label>Competição<select onchange="updateHeadToHead('league', this.value)"><option value="all">Todas as competições</option>${editionLeagues.map((league) => `<option value="${league.id}"${headToHeadLeague === league.id ? " selected" : ""}>${escapeAttribute(league.nome)}</option>`).join("")}</select></label></div>
-        ${hasPair ? `<div class="h2h-scoreboard">${renderHeadToHeadPortrait(headToHeadFirst, "left")}${renderHeadToHeadPortrait(headToHeadSecond, "right")}<div>${getCoachLinkMarkup(headToHeadFirst)}<strong>${stats.wins}</strong><span>${historyNoun(stats.wins, "vitória")}</span><small>${stats.goalsFor} ${historyNoun(stats.goalsFor, "golo")}</small></div><div><span>${stats.matches} ${historyNoun(stats.matches, "jogo")}</span><strong>${stats.draws}</strong><span>${historyNoun(stats.draws, "empate")}</span></div><div>${getCoachLinkMarkup(headToHeadSecond)}<strong>${stats.losses}</strong><span>${historyNoun(stats.losses, "vitória")}</span><small>${stats.goalsAgainst} ${historyNoun(stats.goalsAgainst, "golo")}</small></div></div>
-        <div class="h2h-balance" aria-hidden="true"><span style="flex:${stats.wins / max}"></span><span style="flex:${stats.draws / max}"></span><span style="flex:${stats.losses / max}"></span></div>
-        <p class="history-note">Só contam confrontos registados entre os dois treinadores. Os desempates por penáltis mantêm o empate no registo V/E/D; o vencedor do desempate é indicado no jogo. A Escócia tem um calendário parcial.</p>
-        ${stats.matches ? `<div class="history-grid">${historyMatchGroup(`Maior vitória · ${escapeAttribute(headToHeadFirst)}`, stats.firstWins)}${historyMatchGroup(`Maior vitória · ${escapeAttribute(headToHeadSecond)}`, stats.secondWins)}</div><details class="history-card history-more" open><summary>Todos os confrontos · ${stats.matches}</summary><div class="history-match-list">${[...stats.records].sort((a, b) => a.league === b.league ? getFixtureDateSortValue(b.fixture) - getFixtureDateSortValue(a.fixture) || b.index - a.index : editionLeagues.indexOf(a.league) - editionLeagues.indexOf(b.league)).map(historyMatchMarkup).join("")}</div></details>` : `<div class="history-card"><p>Ainda não há confrontos registados entre estes treinadores nesta seleção.</p></div>`}` : `<div class="history-card"><p>Escolhe os dois treinadores para ver o frente a frente.</p></div>`}`;
+        <div class="toolbar"><h1>Frente a frente</h1>
+            <select aria-label="Competição" onchange="updateHeadToHead('league', this.value)">
+            <option value="all">Todas as competições</option>
+            ${leaguesInEdition.map(l => `<option value="${l.id}" ${l.id === headToHeadLeague ? "selected" : ""}>${l.nome}</option>`).join("")}</select>
+        </div>
+        ${stats ? `<section id="duelHero" tabindex="-1" aria-live="polite">
+            <img class="portrait" src="${photo(first)}" alt=""><img class="portrait right" src="${photo(second)}" alt="">
+            <div class="kicker">${custom ? "O teu duelo" : "Rivalidade em destaque"}</div>
+            <div class="duel">${score(first, stats.wins, stats.goalsFor)}
+                <div class="score mid"><i>VS</i><strong>${stats.draws}</strong><span>${historyNoun(stats.draws, "empate")}</span><small>${count(stats.matches, "jogo")}</small></div>
+                ${score(second, stats.losses, stats.goalsAgainst)}</div>
+            <div class="balance" aria-hidden="true">${[stats.wins, stats.draws, stats.losses].map(n => `<i style="flex:${n};${n ? "" : "display:none"}"></i>`).join("")}</div>
+            <div class="caption">${caption}</div>
+        </section>` : ""}
+        <section><div class="section"><h2>Escolhe o teu duelo</h2><div class="actions">
+            ${saved ? '<button type="button" onclick="selectDuel(...lastDuel)">Última dupla</button>' : ""}
+            ${stats ? '<button type="button" id="duelSwap">⇄　Trocar lados</button>' : ""}
+        </div></div>
+        <div id="duelFaces" style="--roster:${coachProfiles.length}">${coachProfiles.map((c, i) => {
+            const side = pendingCoach ? Number(c.nome === pendingCoach) : c.nome === first ? 1 : c.nome === second ? 2 : 0;
+            return `<button type="button" class="tile" data-coach-index="${i}" aria-pressed="${Boolean(side)}" ${side ? `data-side="${side}" style="--side:var(--${side === 1 ? "a" : "b"})"` : ""}>
+                <img alt="" src="${photo(c.nome)}"><b>${c.nome}</b></button>`;
+        }).join("")}</div>
+        <div class="hint"><span role="status">${pendingCoach ? pendingCoach + " selecionado. Escolhe o adversário." : "Seleciona dois retratos para comparar os treinadores."}</span>
+            ${pendingCoach ? '<button type="button" id="duelCancel">Cancelar</button>' : ""}</div></section>
+        ${records.length ? `<div class="pair">${best(first, stats.firstWins)}${best(second, stats.secondWins)}</div>
+            <div class="section"><h2>Histórico de jogos</h2><small>${count(stats.matches, "jogo")}</small></div>
+            <div class="history-list"><div class="head"><span>Competição</span><span>Resultado</span><span>Detalhes</span></div>
+            ${records.map((m, i) => duelGame(m, false, i === 0)).join("")}</div>` : ""}
+        ${suggestions ? `<div class="section"><h2>Explora as rivalidades</h2></div><div id="duelSuggest">${suggestions}</div>` : ""}
+        <p class="note">Só contam jogos registados entre treinadores EMG. O calendário escocês é parcial. Os desempates por penáltis contam como empates no balanço de vitórias, empates e derrotas.</p>`;
+    root.querySelectorAll("[data-coach-index]").forEach(button => {
+        button.onclick = () => pickDuelCoach(coachProfiles[button.dataset.coachIndex].nome);
+    });
+    root.querySelectorAll("[data-pair]").forEach(button => {
+        const pair = pairs[button.dataset.pair];
+        button.onclick = () => selectDuel(pair.first, pair.second);
+    });
+    const swap = root.querySelector("#duelSwap");
+    if (swap) swap.onclick = () => selectDuel(second, first);
+    const cancel = root.querySelector("#duelCancel");
+    if (cancel) cancel.onclick = () => pickDuelCoach(pendingCoach);
     bindHistoryMatches(root);
 }
 
