@@ -105,7 +105,7 @@ function scrollLeagueCalendarToGroup(groupKey) {
 }
 
 function renderLeagueCalendar(league) {
-    if (["croatia", "scotland"].includes(league.id)) return renderSeasonCalendar(league);
+    if (["croatia", "scotland", "mundial"].includes(league.id)) return renderSeasonCalendar(league);
     if (!league.fixtures?.length) return "";
     let groups = getLeagueCalendarGroups(league);
     let selectedRound = activeLeagueCalendarRound[league.id] || "all";
@@ -167,7 +167,7 @@ function renderLeagueCalendar(league) {
 
 // A period selection moves the viewport. Only the coach filter removes fixtures.
 function getSeasonCalendarGroups(league, coach) {
-    const groups = getLeagueCalendarGroups(league);
+    const groups = getLeagueCalendarGroups(league).filter(group => group.matches.length);
     if (!coach) return groups;
     const teams = new Set(league.tabela.filter(t => t.jogador === coach).map(t => t.equipa));
     return groups.map(group => ({
@@ -213,7 +213,7 @@ function renderSeasonCalendar(league, coach = "") {
             <div class="season-tools">
                 <div>
                     <button type="button" data-step="-1" aria-label="Período anterior" disabled>${leagueControlIcon("prev")}</button>
-                    <select class="season-round" aria-label="${league.fixtureGroupBy === "round" ? "Escolher jornada" : "Escolher mês"}" ${groups.length ? "" : "disabled"}>
+                    <select class="season-round" aria-label="${league.torneio ? "Escolher fase" : league.fixtureGroupBy === "round" ? "Escolher jornada" : "Escolher mês"}" ${groups.length ? "" : "disabled"}>
                         ${groups.map(g => `<option value="${escapeAttribute(g.key)}">${escapeAttribute(g.label)}</option>`).join("")}
                     </select>
                     <button type="button" data-step="1" aria-label="Período seguinte" ${groups.length > 1 ? "" : "disabled"}>${leagueControlIcon("next")}</button>
@@ -225,6 +225,7 @@ function renderSeasonCalendar(league, coach = "") {
                     </select>
                 </label>
             </div>
+            ${league.torneio ? `<p class="season-coverage">Escolhe a fase ou percorre os jogos. Seleciona um jogo para abrir o relatório.</p>` : ""}
             ${league.id === "scotland" ? `<p class="season-coverage">Calendário parcial · Apenas jogos registados. Sem relatórios disponíveis.</p>` : ""}
             <div class="league-calendar-scroll" tabindex="0" role="region" aria-label="Calendário de jogos">
                 ${groups.map(g => `<section data-calendar-group="${escapeAttribute(g.key)}">

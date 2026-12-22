@@ -242,9 +242,11 @@ function renderLeague(leagueId) {
     let league = leagues.find((l) => l.id === leagueId);
     let panel = document.getElementById("leaguePanel");
     const useSeasonLayout = ["croatia", "scotland"].includes(league.id);
+    panel.releaseTree?.();
+    panel.releaseTree = null;
     const sameLeague = panel.dataset.league === league.id;
     panel.dataset.league = league.id;
-    if (league.torneio) return renderTournament(league, panel);
+    if (league.torneio) return renderTournament(league, panel, sameLeague);
     let isLive = league.status === "live";
     // Uma liga concluída com cobertura completa dos jogos (a Croácia tem fixtures
     // e relatórios da época toda) mantém a coluna Form e os totais V/E/D

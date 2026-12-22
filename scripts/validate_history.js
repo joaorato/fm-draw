@@ -352,3 +352,31 @@ for (const [first, second, league, expected] of [
     assert.ok(!page.includes("data-report=") && !page.includes("season-market"));
     console.log("Escócia: " + league.fixtures.length + " jogos, classificação e duas tabelas completas — OK.");
 }
+
+// World Cup reports must be reachable from the matching game in both views.
+{
+    const cup = run('leagues.find(l => l.id === "mundial")');
+    const tree = run("renderWorldCupBracket")();
+    const calendar = run("renderLeagueCalendar")(cup);
+    const matches = tree.split('<button class="league-wc-match is-clickable').slice(1);
+    assert.equal(matches.length, 32);
+    assert.equal(cup.fixtures.length, 104);
+    assert.equal(calendar.split('data-report=').length - 1, 104);
+    for (const f of cup.fixtures) {
+        const card = calendar.split('data-fixture-key="' + f.fixtureKey + '"')[1]?.split('class="season-game"')[0];
+        assert.ok(card?.includes('data-report="' + f.report.id + '"'), f.fixtureKey);
+    }
+    for (const slot of run("worldCupBracket")) {
+        const f = run("getWorldCupFixtureByNumber")(slot.jogo);
+        const card = matches.find(m => m.includes("Jogo " + slot.jogo + " ·"));
+        assert.ok(card?.includes("openMatchReport('" + f.report.id + "')"), slot.jogo);
+    }
+    for (const t of cup.tabela.filter(t => t.jogador)) {
+        const filtered = run("renderSeasonCalendar")(cup, t.jogador);
+        const expected = cup.fixtures.filter(f => [f.home, f.away].includes(t.equipa));
+        assert.equal(filtered.split('data-report=').length - 1, expected.length);
+        for (const f of expected) assert.ok(filtered.includes('data-report="' + f.report.id + '"'));
+    }
+    assert.equal(run("renderLeagueScorers")(cup).split('class="scorer-club"').length - 1, 20);
+    console.log("Mundial: 104 calendar reports, 32 bracket links, coach filters and rankings — OK.");
+}

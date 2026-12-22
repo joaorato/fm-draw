@@ -9672,8 +9672,8 @@ button:disabled {
 }
 
 /* Season layout: use the same template for other leagues only after checking coverage. */
-#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"])),
-#leaguePanel:is([data-league="croatia"], [data-league="scotland"]) {
+#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"])),
+#leaguePanel:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"]) {
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -9681,16 +9681,16 @@ button:disabled {
     box-shadow: none;
     backdrop-filter: none;
 }
-#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"])) {
+#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"])) {
     width: min(1540px, 100%);
 }
-#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"])) > .panel-head { display: none; }
-#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"])) .league-main-select {
+#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"])) > .panel-head { display: none; }
+#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"])) .league-main-select {
     border-radius: 3px;
     font: 500 16px var(--nav-font);
 }
 
-#leaguePanel:is([data-league="croatia"], [data-league="scotland"]) {
+#leaguePanel:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"]) {
     margin-top: 16px;
     color: #f5f8ff;
     font-family: "Segoe UI", sans-serif;
@@ -10144,4 +10144,93 @@ button:disabled {
         .side-stat-head, .side-stat-row { grid-template-columns: 24px minmax(0, 1fr) 40px 26px 38px 44px; font-size: 12px; }
         .side-stat-row strong { font-size: 12px; }
     }
+}
+
+/* World Cup — one continuous view, with a scalable knockout bracket. */
+#leaguePanel[data-league="mundial"] {
+    --font: var(--nav-font);
+    --gold: #ffda80;
+    --cyan: var(--emg-accent);
+    --line: #28415e;
+    .league-wc, .league-wc-card { min-width: 0; }
+    .league-wc-card, .league-wc-group, .league-wc-player, .league-wc-row, .league-wc-third, .league-awards-tab {
+        padding: 0; border: 0; background: none; box-shadow: none; border-radius: 0;
+    }
+    .league-wc-head { padding: 22px 0 12px; border: 0; background: none; }
+    .league-wc-head strong, .league-wc-group-head strong { font: 500 23px/1.3 var(--font); text-transform: uppercase; letter-spacing: .025em; }
+    .league-wc-head strong::before { content: ""; display: inline-block; width: 4px; height: .8em; margin: 0 10px 0 3px; transform: skew(-16deg); background: var(--cyan); }
+    .league-wc-players, .league-wc-groups { padding: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,355px),1fr)); gap: 22px; }
+    .league-wc-players { grid-template-columns: repeat(auto-fit,minmax(min(100%,275px),1fr)); gap: 8px 26px; }
+    .league-wc-player { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .league-wc-player-points { margin-left: auto; font: 500 23px var(--font); color: var(--gold); }
+    .league-wc-team, .league-wc-match-side { display: flex; align-items: center; }
+    .league-wc-group-head { margin: 0; padding: 8px 0; }
+    .league-wc-row, .league-wc-third { gap: 0; margin: 0; font-size: 14px; }
+    .league-wc-row.header, .league-wc-third.header { font: 500 13px var(--font); background: #102747; }
+    .league-wc-thirds { padding: 0; }
+    .league-wc-third.header { position: sticky; top: 0; z-index: 1; }
+    @media (min-width: 761px) { .league-wc-thirds { overflow: visible; } }
+    .league-wc-row strong, .league-wc-third strong { background: linear-gradient(110deg,#184aaf,#0f3378); clip-path: polygon(13% 0,100% 0,87% 100%,0 100%); color: white; }
+    .league-wc-row:not(.header):hover, .league-wc-third:not(.header):hover { background: #21458466; }
+    .league-wc-player-copy,.league-wc-team-stack{display:grid}
+    .league-wc-player-team,.league-wc-team-name{font-weight:650}
+    .league-wc-player-points{margin-left:auto;font:500 23px var(--font);color:var(--gold)}
+    .league-wc-player-status,.league-wc-row-coach,.league-wc-group-head span{font-size:12px}
+    .league-wc-group-head strong{font-size:20px}
+    .league-wc-row,.league-wc-third{display:grid;grid-template-columns:8% 1fr repeat(4,7%) 10% 12%;align-items:center;text-align:center;border-bottom:1px solid var(--line);min-height:44px;font-variant-numeric:tabular-nums}
+    .league-wc-third{grid-template-columns:6% 1fr 14% repeat(4,9%) 16%;min-width:540px}
+    .league-wc-row strong,.league-wc-third strong{line-height:43px;min-width:0;font:500 18px/43px var(--font)}
+    .league-wc-row>:nth-child(2),.league-wc-third>:nth-child(2){text-align:left}
+    .cut-line{border-bottom:2px dashed #7ad8ffaa}
+    .league-wc-row.header,.league-wc-third.header{min-height:31px}
+    .league-wc-pos{font-size:16px}
+    .league-wc-team{font-size:13px}
+    .league-wc-flag{width:22px}
+    .league-wc-bracket{display:flex;width:1944px;gap:24px;padding-bottom:10px}
+    .league-wc-bracket-col{width:194px;flex:none;position:relative}
+    .league-wc-bracket-col:nth-child(5){width:200px}
+    .league-wc-bracket-title{text-align:center;color:#88cdfd;line-height:32px}
+    .league-wc-bracket-matches{display:flex;flex-direction:column;justify-content:space-around;height:944px;position:relative}
+    .league-wc-match{height:94px;position:relative;background:#0b1b38;border-top:1px solid #335883}
+    .league-wc-match-meta{display:block;color:#abc0de;font:11px/23px 'Segoe UI';text-align:center;white-space:nowrap;letter-spacing:-.25px}
+    .league-wc-match-side{padding-left:6px;min-height:35px;color:#b9c9e6;font-size:12px;position:relative}
+    .league-wc-match-side .league-wc-flag{width:19px;margin-right:5px}
+    .league-wc-match-name{line-height:1.04}
+    .league-wc-match-coach{margin:0 3px;font-size:10px}
+    .winner{background:linear-gradient(95deg,#13428f,#123067);font-weight:bold;color:white}
+    .league-wc-match-score{margin-left:auto;font:500 17px/35px var(--font);text-align:center;min-width:26px}
+    .winner .league-wc-match-score{background:#1b5acd;clip-path:polygon(20% 0,100% 0,100% 100%,0 100%)}
+    .league-wc-bracket-col:nth-child(1),.league-wc-bracket-col:nth-child(9){--step:59px}
+    .league-wc-bracket-col:nth-child(2),.league-wc-bracket-col:nth-child(8){--step:118px}
+    .league-wc-bracket-col:nth-child(3),.league-wc-bracket-col:nth-child(7){--step:236px}
+    .league-wc-bracket-col:is(:nth-child(-n+3),:nth-child(n+7)) .league-wc-match:after{content:'';position:absolute;left:100%;top:50%;width:11px;height:var(--step);border:solid #4879b2;border-width:1px 1px 0 0}
+    .league-wc-bracket-col:nth-child(n+7) .league-wc-match:after{left:auto;right:100%;transform:scaleX(-1)}
+    .league-wc-bracket-col:is(:nth-child(-n+3),:nth-child(n+7)) .league-wc-match:nth-child(even):after{top:auto;bottom:50%;border-width:0 1px 1px 0}
+    .league-wc-bracket-col:is(:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) .league-wc-match:before{content:'';position:absolute;top:50%;width:13px;right:100%;height:1px;background:#4879b2}
+    .league-wc-bracket-col:nth-child(n+6) .league-wc-match:before{left:100%}
+    .league-wc-final-head,.league-wc-third-place{position:absolute;width:100%;text-align:center}
+    .league-wc-final-head{bottom:calc(50% + 50px)}
+    .league-wc-third-place{top:calc(50% + 114px)}
+    .league-wc-champion{display:grid;justify-items:center;gap:4px;padding:24px 0;color:var(--gold);background:radial-gradient(ellipse,#c1963829,transparent 71%)}
+    .league-wc-champion-team{font:500 32px var(--font);text-transform:uppercase}
+    .league-wc-champion img{width:56px;height:56px;margin:6px}
+    .league-wc-champion-points{font:600 23px var(--font)}
+    .is-final-match{outline:2px solid var(--gold)}
+    .is-final-match:before{content:'';position:absolute;inset:50% -24px auto;height:1px;background:var(--gold);z-index:-1}
+    .is-final-match .winner{color:var(--gold)}
+    .league-wc-bracket-scroll { padding: 10px 0; overscroll-behavior-x: contain; scrollbar-color: #3979b9 #071326; }
+    .league-wc-bracket-col, .league-wc-bracket-matches { gap: 0; }
+    .league-wc-bracket-matches.is-final { display: flex; justify-content: center; }
+    .league-wc-match { border: 0; border-radius: 0; padding: 0; gap: 0; overflow: visible; grid-template-rows: 23px 35px 35px; }
+    .league-wc-match-meta { height: 23px; white-space: normal; line-height: 11px; display: grid; align-content: center; text-transform: none; }
+    .league-wc-match-side { gap: 2px; border-radius: 0; padding: 0; text-align: left; }
+    .league-wc-match-name { white-space: normal; line-height: 1.25; overflow-wrap: anywhere; }
+    .league-wc-match:is(:hover,:focus-visible) { outline: 2px solid var(--cyan); }
+    .league-wc-match::before, .league-wc-match::after { pointer-events: none; }
+    .league-wc-champion { border: 0; border-radius: 0; }
+    .wc-controls { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+    .wc-controls button { border-radius: 2px; border: 1px solid #335883; background: #102747; font: 500 15px var(--font); color: var(--cyan); padding: 9px 14px; text-transform: uppercase; cursor: pointer; }
+    .wc-controls button:hover { border-color: var(--cyan); }
+    .league-awards-tab { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); margin-bottom: 30px; gap: 16px; height: auto; max-height: none; }
+    .season-coverage { padding: 0 20px; color: #b6cbe4; font-size: 14px; }
 }

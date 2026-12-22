@@ -116,7 +116,7 @@ function renderLeagueScorerList(league, titulo, rows, unidade) {
         `;
     }
 
-    const full = league.id === "croatia";
+    const full = league.id === "croatia" || league.id === "mundial";
     const title = full && unidade === "golos" ? "Marcadores" : titulo;
     let visiveis = rows.slice(0, LEAGUE_SCORER_ROWS);
     let ultimo = visiveis[visiveis.length - 1];

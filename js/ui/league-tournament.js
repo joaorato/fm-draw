@@ -116,7 +116,7 @@ function renderWorldCupGroups() {
     return `
         <section class="league-wc-card">
             <div class="league-wc-head">
-                <strong>Fase de Grupos</strong>
+
                 <span>Passam os 2 primeiros de cada grupo e os 8 melhores terceiros</span>
             </div>
             <div class="league-wc-groups">${worldCupGroupTables.map(renderWorldCupGroup).join("")}</div>
@@ -219,7 +219,7 @@ function renderWorldCupBracketMatch(slot, extraClass = "") {
     let body = `${meta}${sides.map((side) => renderWorldCupBracketSide(side, Boolean(winner) && side.equipa === winner)).join("")}`;
 
     return fixture?.report
-        ? `<button class="league-wc-match is-clickable ${extraClass}" type="button" onclick="openMatchReport('${fixture.report.id}')" title="Ver estatísticas do jogo">${body}</button>`
+        ? `<button class="league-wc-match is-clickable ${extraClass}" type="button" onclick="openMatchReport('${fixture.report.id}')" aria-label="${escapeAttribute(fixture.home + " " + getFixtureScoreLabel(fixture) + " " + fixture.away + " · Abrir relatório")}" title="Abrir relatório">${body}</button>`
         : `<div class="league-wc-match ${fixture ? "" : "is-open"} ${extraClass}">${body}</div>`;
 }
 
@@ -270,7 +270,7 @@ function renderWorldCupBracketColumn(slots) {
     return `
         <div class="league-wc-bracket-col">
             <div class="league-wc-bracket-title">${ronda.curto}</div>
-            <div class="league-wc-bracket-matches">${slots.map(renderWorldCupBracketMatch).join("")}</div>
+            <div class="league-wc-bracket-matches">${slots.map(slot => renderWorldCupBracketMatch(slot)).join("")}</div>
         </div>
     `;
 }
@@ -307,11 +307,15 @@ function renderWorldCupBracket() {
 
     return `
         <section class="league-wc-card">
-            <div class="league-wc-head">
-                <strong>Quadro a eliminar</strong>
-                <span>Os jogos aparecem quando se sabe quem joga</span>
+            <div class="season-intro" id="worldKnockout">
+                <div><span>Mundial 2026　 /　 FM26</span><h2>Quadro a eliminar</h2></div>
+                <div class="wc-controls">
+                    <button type="button" data-tree="fit">Ver tudo</button>
+                    <button type="button" data-tree="center">Centrar final</button>
+                    <button type="button" data-tree="zoom">Ampliar</button>
+                </div>
             </div>
-            <div class="league-wc-bracket-scroll">
+            <div class="league-wc-bracket-scroll" tabindex="0" role="region" aria-label="Árvore do Mundial">
                 <div class="league-wc-bracket">${columns}</div>
             </div>
         </section>
@@ -320,23 +324,47 @@ function renderWorldCupBracket() {
 
 /* ---------- o painel ---------- */
 
-function renderTournament(league, panel) {
-    let calendarScrollTop = panel.querySelector(".league-calendar-scroll")?.scrollTop || 0;
+function bindTournamentTree(panel) {
+    const viewport = panel.querySelector(".league-wc-bracket-scroll");
+    if (!viewport) return;
+    const tree = viewport.firstElementChild;
+    const zoom = panel.querySelector('[data-tree="zoom"]');
+    let mode = "auto";
+    let scale = 1;
+    function resize() {
+        if (!viewport.clientWidth) return;
+        const fit = viewport.clientWidth / tree.offsetWidth;
+        if (mode === "auto") scale = viewport.clientWidth < 900 ? 1 : Math.min(1, fit);
+        if (mode === "fit") scale = fit;
+        tree.style.zoom = scale;
+        viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+        zoom.disabled = scale >= 1.7;
+    }
+    panel.querySelectorAll("[data-tree]").forEach(button => {
+        button.onclick = () => {
+            mode = button.dataset.tree;
+            if (mode === "zoom") scale = Math.min(1.7, scale + 0.22);
+            if (mode === "center") scale = 1;
+            resize();
+        };
+    });
+    const observer = new ResizeObserver(resize);
+    observer.observe(viewport);
+    resize();
+    return () => observer.disconnect();
+}
 
+function renderTournament(league, panel, sameLeague) {
+    const previousTop = sameLeague ? panel.querySelector(".league-calendar-scroll")?.scrollTop || 0 : 0;
     panel.innerHTML = `
-        <div class="panel-head">
-            <div>
-                <h2 class="panel-title">${league.nome}</h2>
-                <p class="panel-copy">${league.descricao}</p>
-            </div>
-        </div>
-        <div class="league-toolbar">
-            <div class="league-chip">
-                <img class="league-chip-logo" src="${league.logo}" alt="${league.logoAlt}">
-            </div>
-            ${league.statusLabel ? `<div class="league-chip league-status-chip ${league.status === "live" ? "live" : "completed"}">${league.statusLabel}</div>` : ""}
-            <div class="league-chip muted">${league.epoca}</div>
-            <div class="league-chip muted">${league.formula}</div>
+        <nav class="season-links" aria-label="Secções do Mundial">
+            <button type="button" onclick="jumpToSeasonSection('#worldGroups')">Grupos</button>
+            <button type="button" onclick="jumpToSeasonSection('#worldKnockout')">Eliminatórias</button>
+            <button type="button" onclick="jumpToSeasonSection('.season-calendar')">Calendário ↓</button>
+        </nav>
+        <div class="season-intro" id="worldGroups">
+            <div><span>${league.nome}　 /　 ${league.editionId.toUpperCase()} · ${league.statusLabel}</span><h2>Fase de grupos</h2></div>
+            <div class="season-meta">${league.formula}</div>
             ${renderLeagueXiTrigger(league)}
         </div>
         <div class="league-wc">
@@ -345,12 +373,17 @@ function renderTournament(league, panel) {
             ${renderWorldCupThirds()}
             ${renderWorldCupBracket()}
         </div>
-        ${renderLeagueLowerPanel(league)}
+        <div class="season-results">
+            ${renderLeagueScorers(league)}
+            <h3 class="bonuses-title">Méritos</h3>
+            ${renderLeagueAwardsTab(league)}
+            ${renderLeagueCalendar(league)}
+        </div>
     `;
-
     setupLeagueScorerTooltips(panel);
-    let calendarScroll = panel.querySelector(".league-calendar-scroll");
-    if (calendarScroll) calendarScroll.scrollTop = calendarScrollTop;
-    scheduleLeagueLiveAutoAdvance(league);
+    const calendar = panel.querySelector(".league-calendar-scroll");
+    if (calendar) calendar.scrollTop = previousTop;
+    bindSeasonCalendar(panel, league);
+    panel.releaseTree = bindTournamentTree(panel);
     bindCoachLinks(panel);
 }
