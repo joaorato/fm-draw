@@ -9672,8 +9672,8 @@ button:disabled {
 }
 
 /* Season layout: use the same template for other leagues only after checking coverage. */
-#pastView .page-panel:has([data-league="croatia"]),
-#leaguePanel[data-league="croatia"] {
+#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"])),
+#leaguePanel:is([data-league="croatia"], [data-league="scotland"]) {
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -9681,16 +9681,16 @@ button:disabled {
     box-shadow: none;
     backdrop-filter: none;
 }
-#pastView .page-panel:has([data-league="croatia"]) {
+#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"])) {
     width: min(1540px, 100%);
 }
-#pastView .page-panel:has([data-league="croatia"]) > .panel-head { display: none; }
-#pastView .page-panel:has([data-league="croatia"]) .league-main-select {
+#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"])) > .panel-head { display: none; }
+#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"])) .league-main-select {
     border-radius: 3px;
     font: 500 16px var(--nav-font);
 }
 
-#leaguePanel[data-league="croatia"] {
+#leaguePanel:is([data-league="croatia"], [data-league="scotland"]) {
     margin-top: 16px;
     color: #f5f8ff;
     font-family: "Segoe UI", sans-serif;
@@ -9754,7 +9754,7 @@ button:disabled {
         background: #091932;
         border-bottom: 1px solid var(--emg-divider);
     }
-    .standings-row.has-form {
+    .standings-row {
         grid-template-columns: 30px 22px minmax(145px, 1fr) 150px repeat(4, 25px) repeat(5, 32px) 50px 125px;
         gap: 4px;
         padding: 0 10px;
@@ -9796,6 +9796,7 @@ button:disabled {
         display: block;
         margin-block: 32px;
     }
+    .league-calendar-card.season-calendar { height: auto; max-height: none; }
     .season-calendar header, .season-tools, .season-tools > div,
     .season-tools label, .season-totals {
         display: flex;
@@ -10014,7 +10015,7 @@ button:disabled {
     }
     @media (min-width: 1260px) and (max-width: 1399px) {
         .league-season-layout { grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; }
-        .standings-row.has-form { column-gap: 2px; }
+        .standings-row { column-gap: 2px; }
     }
     @media (max-width: 1259px) {
         .league-season-layout { grid-template-columns: minmax(0, 1fr); }
@@ -10115,3 +10116,32 @@ button:disabled {
 }
 .season-records button:first-child { float: right; }
 .season-records > button:hover { color: white; }
+
+#leaguePanel[data-league="scotland"] {
+    .standings-row {
+        grid-template-columns: 30px 22px minmax(145px, 1fr) 150px repeat(4, 26px) repeat(5, 34px) 52px;
+    }
+    .season-coverage { margin: 0; padding: 8px 20px 14px; color: #b6cbe4; font: 14px/1.5 "Segoe UI", sans-serif; }
+    .season-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
+    .side-stat-table { display: block; overflow: visible; border: 0; border-radius: 0; box-shadow: none; background: none; }
+    .side-stat-head, .side-stat-row {
+        grid-template-columns: 40px minmax(0, 1fr) 64px 44px 62px 68px;
+        min-height: 44px;
+        font: 14px "Segoe UI", sans-serif;
+        font-variant-numeric: tabular-nums;
+        background: #091932;
+        border-bottom: 1px solid var(--emg-divider);
+    }
+    .side-stat-head { position: sticky; top: 0; z-index: 2; background: #102747; font: 500 14px var(--nav-font); }
+    .side-stat-row:hover { background: #102849; }
+    .side-stat-row strong { color: var(--emg-accent); font-size: 15px; }
+    .side-stat-logo { width: 24px; height: 24px; }
+    @media (max-width: 1050px) {
+        .standings-row { grid-template-columns: 26px 20px minmax(125px, 1fr) 96px repeat(4, 23px) repeat(5, 30px) 44px; }
+        .season-comparison { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+        .side-stat-head, .side-stat-row { grid-template-columns: 24px minmax(0, 1fr) 40px 26px 38px 44px; font-size: 12px; }
+        .side-stat-row strong { font-size: 12px; }
+    }
+}

@@ -105,7 +105,7 @@ function scrollLeagueCalendarToGroup(groupKey) {
 }
 
 function renderLeagueCalendar(league) {
-    if (league.id === "croatia") return renderSeasonCalendar(league);
+    if (["croatia", "scotland"].includes(league.id)) return renderSeasonCalendar(league);
     if (!league.fixtures?.length) return "";
     let groups = getLeagueCalendarGroups(league);
     let selectedRound = activeLeagueCalendarRound[league.id] || "all";
@@ -213,7 +213,7 @@ function renderSeasonCalendar(league, coach = "") {
             <div class="season-tools">
                 <div>
                     <button type="button" data-step="-1" aria-label="Período anterior" disabled>${leagueControlIcon("prev")}</button>
-                    <select class="season-round" aria-label="Escolher jornada" ${groups.length ? "" : "disabled"}>
+                    <select class="season-round" aria-label="${league.fixtureGroupBy === "round" ? "Escolher jornada" : "Escolher mês"}" ${groups.length ? "" : "disabled"}>
                         ${groups.map(g => `<option value="${escapeAttribute(g.key)}">${escapeAttribute(g.label)}</option>`).join("")}
                     </select>
                     <button type="button" data-step="1" aria-label="Período seguinte" ${groups.length > 1 ? "" : "disabled"}>${leagueControlIcon("next")}</button>
@@ -225,6 +225,7 @@ function renderSeasonCalendar(league, coach = "") {
                     </select>
                 </label>
             </div>
+            ${league.id === "scotland" ? `<p class="season-coverage">Calendário parcial · Apenas jogos registados. Sem relatórios disponíveis.</p>` : ""}
             <div class="league-calendar-scroll" tabindex="0" role="region" aria-label="Calendário de jogos">
                 ${groups.map(g => `<section data-calendar-group="${escapeAttribute(g.key)}">
                     <h3>${escapeAttribute(g.label)}</h3>

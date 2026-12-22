@@ -1,11 +1,12 @@
-function renderCroatiaHeader(league) {
+function renderSeasonHeader(league) {
+    const scottish = league.id === "scotland";
     const latest = league.livePages?.find(page => page.id === "noticias")?.news?.[0];
     const headline = latest ? escapeAttribute(latest.cardTitle || latest.title) : "";
     return `
         <nav class="season-links" aria-label="Secções da liga">
             <button type="button" onclick="jumpToSeasonSection('.league-calendar-card')">Calendário</button>
-            <button type="button" onclick="jumpToSeasonSection('.season-market')">Transferências</button>
-            <button type="button" onclick="jumpToSeasonSection('.season-press')">Notícias</button>
+            ${scottish ? `<button type="button" onclick="jumpToSeasonSection('.season-comparison')">Estatísticas</button>` : `<button type="button" onclick="jumpToSeasonSection('.season-market')">Transferências</button>`}
+            ${latest ? `<button type="button" onclick="jumpToSeasonSection('.season-press')">Notícias</button>` : ""}
         </nav>
         <div class="season-intro">
             <img src="${league.logo}" alt="${escapeAttribute(league.logoAlt)}">
@@ -19,10 +20,10 @@ function renderCroatiaHeader(league) {
         ${latest ? `<button type="button" class="season-headline" onclick="jumpToLeagueNews('${league.id}')">
             <b>Última hora</b><span>${headline}</span><span aria-hidden="true">↓</span>
         </button>` : ""}
-        <div class="league-toolbar">
+        ${scottish ? "" : `<div class="league-toolbar">
             ${renderLeagueRaceTrigger(league)}
             ${renderLeagueXiTrigger(league)}
-        </div>
+        </div>`}
     `;
 }
 
@@ -89,7 +90,7 @@ function bindSeasonRecords(panel, league) {
     });
 }
 
-function renderCroatiaSections(league) {
+function renderSeasonSections(league) {
     const news = league.livePages?.find(page => page.id === "noticias")?.news || [];
     const archive = news.map((item, index) => `
         <button type="button" onclick="openLeagueNewsArticle('${league.id}', ${index})">
@@ -99,7 +100,7 @@ function renderCroatiaSections(league) {
     return `
         <div class="season-results">
             ${renderLeagueCalendar(league)}
-            ${renderLeagueScorers(league)}
+            ${league.golos ? renderLeagueScorers(league) : renderLeagueSideStats(league)}
         </div>
         ${renderLeagueAwards(league)}
         ${renderLeagueTeamOfYear(league)}
@@ -178,6 +179,7 @@ function renderLeagueSideStats(league) {
 
         return `
             <article class="side-stat-table ${index === 0 ? "active" : ""}" data-side-stat-panel="${index}" data-side-stat-title="${stat.title}">
+                ${league.id === "scotland" ? `<h3 class="bonuses-title">${escapeAttribute(stat.title)}</h3>` : ""}
                 <div class="side-stat-head">
                     ${stat.columns.map((column) => `<span title="${column}">${column}</span>`).join("")}
                 </div>
@@ -186,6 +188,7 @@ function renderLeagueSideStats(league) {
         `;
     }).join("");
 
+    if (league.id === "scotland") return `<section class="season-comparison" aria-label="Estatísticas da liga">${panels}</section>`;
     return `
         <section class="league-side-stats">
             <div class="side-stats-head">
@@ -238,7 +241,8 @@ function setupLeagueSideStats(scope = document) {
 function renderLeague(leagueId) {
     let league = leagues.find((l) => l.id === leagueId);
     let panel = document.getElementById("leaguePanel");
-    const isCroatia = league.id === "croatia";
+    const useSeasonLayout = ["croatia", "scotland"].includes(league.id);
+    const sameLeague = panel.dataset.league === league.id;
     panel.dataset.league = league.id;
     if (league.torneio) return renderTournament(league, panel);
     let isLive = league.status === "live";
@@ -248,11 +252,11 @@ function renderLeague(leagueId) {
     let hasMatchRecords = league.tabela.some((entry) => entry.resultGroups || entry.formDetails?.length);
     let showForm = isLive || hasMatchRecords;
     let transferScrollTop = panel.querySelector(".league-transfers-scroll")?.scrollTop || 0;
-    let calendarScrollTop = panel.querySelector(".league-calendar-scroll")?.scrollTop || 0;
+    const calendarScrollTop = sameLeague ? panel.querySelector(".league-calendar-scroll")?.scrollTop || 0 : 0;
 
     let rows = "";
     league.tabela.forEach((entry) => {
-        let playerMarkup = entry.jogador && isCroatia
+        let playerMarkup = entry.jogador && useSeasonLayout
             ? `<div class="standings-player-cell" data-col="4">${renderStandingsCoach(entry.jogador)}</div>`
             : entry.jogador
             ? `<div class="standings-player-cell" data-col="4"><div class="standings-player">${getCoachLinkMarkup(entry.jogador, "standings-player-link")}</div></div>`
@@ -301,7 +305,7 @@ function renderLeague(leagueId) {
         </div>
     `).join("");
 
-    const header = isCroatia ? renderCroatiaHeader(league) : `
+    const header = useSeasonLayout ? renderSeasonHeader(league) : `
         <div class="panel-head">
             <div>
                 <h2 class="panel-title">${league.nome}</h2>
@@ -378,7 +382,7 @@ function renderLeague(leagueId) {
                         ${rows}
                     </div>
                 </div>
-                ${isCroatia ? '<section class="season-records" hidden></section>' : ""}
+                ${useSeasonLayout && hasMatchRecords ? '<section class="season-records" hidden></section>' : ""}
             </div>
             ${isLive ? "" : `<aside class="league-bonuses-column">
                 <div class="bonuses-section">
@@ -393,10 +397,10 @@ function renderLeague(leagueId) {
                     </div>
                 </div>
                 ${renderLeagueSideAwards(league)}
-                ${renderLeagueSideStats(league)}
+                ${useSeasonLayout ? "" : renderLeagueSideStats(league)}
             </aside>`}
         </div>
-        ${isCroatia ? renderCroatiaSections(league) : renderLeagueLowerPanel(league)}
+        ${useSeasonLayout ? renderSeasonSections(league) : renderLeagueLowerPanel(league)}
     `;
 
     setupLeagueSideStats(panel);
@@ -407,9 +411,9 @@ function renderLeague(leagueId) {
     if (transferScroll) transferScroll.scrollTop = transferScrollTop;
     let calendarScroll = panel.querySelector(".league-calendar-scroll");
     if (calendarScroll) calendarScroll.scrollTop = calendarScrollTop;
-    if (isCroatia) {
+    if (useSeasonLayout) {
         bindSeasonCalendar(panel, league);
-        bindSeasonRecords(panel, league);
+        if (hasMatchRecords) bindSeasonRecords(panel, league);
     }
     scheduleLeagueLiveAutoAdvance(league);
     bindCoachLinks(panel);

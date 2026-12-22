@@ -331,11 +331,24 @@ for (const [first, second, league, expected] of [
         assert.ok(gap.textContent.includes(second.equipa));
         assert.ok(first.pts === second.pts ? gap.textContent.includes("igualdade") : gap.textContent.startsWith((first.pts - second.pts) + " "));
     }
-    const dashboard = run("renderCroatiaSections")(league);
+    const dashboard = run("renderSeasonSections")(league);
     assert.ok(dashboard.indexOf("season-calendar") < dashboard.indexOf("league-scorers-grid"));
     assert.ok(dashboard.indexOf("league-scorers-grid") < dashboard.indexOf("season-market"));
     assert.ok(dashboard.indexOf("season-market") < dashboard.indexOf("season-press"));
     assert.equal(dashboard.split('class="scorer-club"').length - 1, 20);
     assert.equal(dashboard.split('class="league-transfer-row ').length - 1, league.transfers.length);
     console.log("Croácia: calendário, filtros, relatórios, ordem das secções e liderança em " + frames.length + " momentos — OK.");
+}
+
+{
+    const league = run('leagues.find(l => l.id === "scotland")');
+    const page = run("renderSeasonSections")(league);
+    assert.equal(league.tabela.length, 12);
+    assert.ok(league.tabela.every(t => t.j === 38));
+    assert.ok(page.includes("Escolher mês") && page.includes("Calendário parcial"));
+    assert.equal(page.split("data-calendar-group=").length - 1, league.fixtureMonths.length);
+    assert.equal(page.split('class="season-game"').length - 1, league.fixtures.length);
+    assert.equal(page.split('class="side-stat-row"').length - 1, 24);
+    assert.ok(!page.includes("data-report=") && !page.includes("season-market"));
+    console.log("Escócia: " + league.fixtures.length + " jogos, classificação e duas tabelas completas — OK.");
 }
