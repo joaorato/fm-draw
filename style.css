@@ -10,6 +10,11 @@
    declarações de cor do ficheiro. As cores usadas uma só vez ficam literais —
    já estão num sítio só. */
 :root {
+    --emg-surface: #07142c;
+    --emg-divider: #294361;
+    --emg-accent: #76dcff;
+    --emg-display: Impact, "Oswald", "Arial Narrow", sans-serif;
+
     /* neutros — 295 declarações, as duas cores mais usadas do ficheiro */
     --c-white: 255, 255, 255;
     --c-black: 0, 0, 0;
@@ -6854,17 +6859,183 @@ button:disabled {
 
 @media (min-width: 981px) {
     .shell:has(#generalView.active) { padding-bottom: 20px; }
-    #generalView .page-panel { margin-top: 16px; padding: 18px 22px; }
-    #generalView .panel-head { margin-bottom: 12px; }
-    #generalView .score-table { gap: clamp(6px, calc(1vh - 1px), 9px); }
-    #generalView .score-row { padding: clamp(6px, calc(4vh - 24px), 12px) 18px; border-radius: 12px; }
-    #generalView .score-row.header { padding-block: 8px; font-size: 12px; }
-    #generalView .score-rank { width: 30px; height: 30px; font-size: 14px; }
-    #generalView .score-points { padding: 5px 14px; font-size: 16px; }
-    #generalView .score-player { font-size: 16px; }
+
+
 }
 
 /* Modo com a época em curso: # · Inf · Jogador · Concluídas · Projeção · Total */
+/* C2: portraits and scores share the full height of each row. */
+#generalView .page-panel {
+    padding: 0;
+    background: var(--emg-surface);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+#generalView .panel-head {
+    padding: clamp(18px, 3vw, 36px);
+    margin: 0;
+    flex-wrap: wrap;
+    background:
+        repeating-linear-gradient(110deg, transparent 0 74px, #ffffff08 74px 75px),
+        linear-gradient(110deg, transparent 65%, #10307866 65% 72%, #174baf77 72% 79%, #1360fd99 79% 86%, transparent 86%),
+        radial-gradient(ellipse at 18% 0, #214b80, #091831 80%);
+    border-bottom: 1px solid var(--emg-divider);
+}
+
+#generalView .panel-title {
+    font: italic 400 clamp(26px, 4vw, 52px)/1.12 var(--emg-display);
+    letter-spacing: .01em;
+}
+
+#generalView .panel-copy {
+    color: var(--emg-accent);
+    font: 600 15px var(--nav-font);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin: 8px 0 0;
+}
+
+#generalView .formula-popover {
+    margin: 0;
+    width: 100%;
+    border-radius: 0;
+    background: #0c203e;
+}
+
+#generalView .score-mode-tabs,
+#generalView .score-mode-tab,
+.shell:has(#generalView.active) .edition-tabs,
+.shell:has(#generalView.active) .edition-tabs button {
+    border-radius: 3px;
+    font-family: var(--nav-font);
+    box-shadow: none;
+}
+
+#generalView .score-table {
+    --portrait-height: clamp(62px, 7.8vh, 86px);
+    gap: 0;
+}
+
+#generalView .score-row {
+    border: 0;
+    border-bottom: 1px solid var(--emg-divider);
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    background: linear-gradient(105deg, #102447, #07142c);
+    transform: none;
+}
+
+#generalView .score-row[data-rank="1"] {
+    background: linear-gradient(100deg, #98743455, transparent 80%);
+    box-shadow: inset 4px 0 var(--gold);
+}
+
+#generalView .score-row:not(.header):is(:hover, :focus-within) {
+    background-color: #163666;
+    box-shadow: inset 4px 0 var(--emg-accent), inset 0 0 0 1000px #60bdff0d;
+}
+
+#generalView .score-row.header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: #08182f;
+    padding-block: 12px;
+    text-align: center;
+    font: 600 14px var(--nav-font);
+    letter-spacing: .08em;
+}
+
+#generalView .score-row.header [data-col] { text-align: left; }
+#generalView .score-rank {
+    width: auto;
+    height: auto;
+    background: none;
+    border: 0;
+    font: italic 400 28px var(--emg-display);
+}
+#generalView [data-rank="1"] .score-rank { color: var(--gold); }
+#generalView [data-rank="2"] .score-rank { color: #e0e8f4; }
+#generalView [data-rank="3"] .score-rank { color: #ee996a; }
+#generalView .score-player {
+    font: 400 clamp(20px, 2.1vw, 29px)/1.15 var(--emg-display);
+    text-shadow: none;
+}
+#generalView .score-player-link {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 2vw, 26px);
+    text-transform: uppercase;
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+#generalView .score-player-link span:last-child { transform: skew(-6deg); }
+#generalView .score-portrait {
+    height: var(--portrait-height);
+    aspect-ratio: 1.65;
+    min-width: 0;
+    flex: none;
+    clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+    background: #102143;
+}
+#generalView .score-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    mask-image: linear-gradient(100deg, black 68%, #0008);
+}
+#generalView .score-points {
+    border-radius: 0;
+    border: 0;
+    background: none;
+    font-variant-numeric: tabular-nums;
+}
+#generalView .score-points:last-child {
+    align-self: stretch;
+    justify-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(110deg, #124dba, #103590);
+    clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%);
+    color: #f5f8ff;
+    font: italic 400 28px var(--emg-display);
+}
+#generalView [data-rank="1"] .score-points:last-child { color: var(--gold); }
+#generalView :is(button, .score-points):focus-visible {
+    outline: 2px solid var(--emg-accent);
+    outline-offset: -3px;
+}
+#generalView .score-points:last-child:focus-visible { background: #1956a2; }
+@media (min-width: 761px) and (max-width: 980px) {
+    #generalView .score-table.with-projection .score-row {
+        grid-template-columns: 42px 32px 1fr 100px 90px 108px;
+        gap: 6px;
+    }
+    #generalView .with-projection .score-portrait { aspect-ratio: 1.15; }
+}
+@media (max-width: 760px) {
+    #generalView .score-table { --portrait-height: 52px; }
+    #generalView .score-portrait { aspect-ratio: 1.1; }
+    #generalView .score-row:not(.header) { padding: 8px; }
+    #generalView .score-cell > .score-mobile-label { display: none; }
+    #generalView .score-points:last-child {
+        min-width: 0;
+        font-size: 22px;
+        clip-path: none;
+        justify-content: space-between;
+    }
+    #generalView .score-points:last-child .score-mobile-label {
+        font: 500 14px var(--nav-font);
+        color: white;
+    }
+}
+
 .score-table.general.with-projection .score-row {
     grid-template-columns: 74px 44px 1fr 128px 128px 140px;
 }

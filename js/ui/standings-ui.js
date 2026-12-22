@@ -304,6 +304,17 @@ function renderGeneralPointsCell(grupos, rotulo, total, extraClasses = "") {
     `;
 }
 
+function renderStandingsCoach(name) {
+    const coach = getCoachByShortName(name);
+    if (!coach) return escapeAttribute(name || "PC");
+    const photo = resolveCoachMedia(coach).cardPhoto;
+    const portrait = photo ? `<img src="${escapeAttribute(photo)}" alt="" decoding="async">` : "";
+    return `<button class="coach-link score-player-link" type="button" data-coach-id="${escapeAttribute(coach.id)}">
+        <span class="score-portrait" aria-hidden="true">${portrait}</span>
+        <span>${escapeAttribute(name)}</span>
+    </button>`;
+}
+
 function renderGeneralTable() {
     let scoreTable = document.getElementById("scoreTable");
     let editionLeagues = getEditionLeagues(getSelectedEdition());
@@ -343,10 +354,11 @@ function renderGeneralTable() {
     ordenados.forEach((entry) => {
         let row = document.createElement("div");
         row.className = "score-row";
+        row.dataset.rank = String(comProjecao ? entry.posTotal : entry.posConcluidas);
         let jogadorCell = `
             <div class="score-cell">
                 <span class="score-mobile-label">Jogador</span>
-                <span class="score-player">${getCoachLinkMarkup(entry.jogador, "score-player-link")}</span>
+                <span class="score-player">${renderStandingsCoach(entry.jogador)}</span>
             </div>
         `;
 

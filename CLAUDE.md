@@ -2,6 +2,10 @@
 
 Guidance for Claude Code (claude.ai/code) when working in this repository.
 
+## Shared FM-Draw guidance
+
+Read [the shared project guide](docs/emg.md) before changing the interface, statistics or import workflow. It distinguishes runtime behavior from planned changes and applies to both Claude Code and Codex.
+
 ## Project
 
 Static HTML/CSS/JS site for **Liga EMG**, a Football Manager competition between 8 friends: draw
