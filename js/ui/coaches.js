@@ -14,10 +14,10 @@ function getCoachMarkup(coach) {
         : `<div class="coach-card-placeholder">${initials}</div>`;
 
     return `
-        <div class="coach-card-glow"></div>
+        <span class="coach-cups" aria-label="Títulos">${coachTitles(coach) ? homeIcon("crown") + coachTitles(coach) : ""}</span>
         <div class="coach-card-media">${media}</div>
         <div class="coach-card-content">
-            <div class="coach-card-name">${coach.nome}</div>
+            <small>${coach.cargo}</small><div class="coach-card-name">${coach.nome}</div>
         </div>
     `;
 }
@@ -57,9 +57,12 @@ function getCoachIndex(id) {
 }
 
 function getRankedCoaches() {
-    const standings = buildGeneralStandings(leagues);
-    const positions = new Map(standings.map((entry) => [entry.jogador, entry.posTotal]));
-    return [...coachProfiles].sort((a, b) => (positions.get(a.nome) || Infinity) - (positions.get(b.nome) || Infinity));
+    if (coachOrder === "rank") {
+        const positions = new Map(buildGeneralStandings(leagues).map(row => [row.jogador, row.posTotal]));
+        return [...coachProfiles].sort((a,b) => (positions.get(a.nome) || Infinity) - (positions.get(b.nome) || Infinity));
+    }
+    return [...coachProfiles].sort((a, b) => (coachOrder === "titles" ? coachTitles(b) - coachTitles(a) : 0)
+        || a.nome.localeCompare(b.nome, "pt"));
 }
 
 function getAdjacentCoachId(id, direction) {
@@ -123,7 +126,7 @@ function renderCoachJourney(coach) {
             : `${team.pos}.º lugar${league.status === "completed" ? "" : " · Em curso"}`;
         return `<li><img src="${escapeAttribute(team.logo || league.logo)}" alt="" loading="lazy"><div><span>${escapeAttribute(league.nome)} · ${escapeAttribute((league.editionId || "").toUpperCase())}</span><strong>${escapeAttribute(team.equipa)}</strong><small>${escapeAttribute(result)}</small></div></li>`;
     });
-    return `<h4>Percurso EMG</h4><ol>${entries.join("")}</ol><button type="button" class="history-button coach-compare-button" onclick="compareCoach('${escapeAttribute(coach.id)}')">Comparar treinador ↗</button>`;
+    return `<h4>Percurso EMG</h4><ol>${entries.join("")}</ol>`;
 }
 
 function compareCoach(id) {
@@ -143,6 +146,7 @@ function setCoachStatsScope(scope) {
     renderCoachModal(getCoachById(selectedCoachId));
     setupCoachModalGallery();
     setupPalmaresFlagInteraction();
+    setCoachModalView(profilePage);
     requestAnimationFrame(() => fitNarrativeNames(document.getElementById("coachModal")));
 }
 
@@ -153,7 +157,11 @@ function getCoachPhotoPosition(coach, photoPath) {
 
 function renderCoachStatsMarkup(coach) {
     let stats = getCoachStats(coach);
-    let scopeMarkup = `<label class="coach-stats-scope"><span class="coach-stats-scope-label">Estatísticas</span><select onchange="setCoachStatsScope(this.value)">${["all", "fm26", "fm27"].map((id) => `<option value="${id}"${coachStatsScope === id ? " selected" : ""}>${id === "all" ? "Histórico EMG" : id.toUpperCase()}</option>`).join("")}</select></label>`;
+    const scopeMarkup = `<div class="career-head"><h3>Carreira EMG</h3>
+        <label class="coach-stats-scope">Edição
+            <select onchange="setCoachStatsScope(this.value)">${["all", "fm26", "fm27"].map(id =>
+                `<option value="${id}"${coachStatsScope === id ? " selected" : ""}>${id === "all" ? "Histórico EMG" : id.toUpperCase()}</option>`).join("")}</select>
+        </label></div>`;
     return scopeMarkup + (stats
         ? `
             <div class="coach-modal-stats-grid">
@@ -171,7 +179,7 @@ function renderCoachStatsMarkup(coach) {
 function renderCoachStatsWideMarkup(coach) {
     // As conquistas são globais: aparecem mesmo numa edição ainda sem jogos.
     if (coachStatsScope === "fm27") {
-        return `<div class="coach-modal-stats-empty">O palmarés, a narrativa e o legado desta edição começam com as primeiras competições.</div>${renderCoachAchievementsMarkup(coach)}`;
+        return `<div id="coachFames"></div><div class="coach-modal-stats-empty edition-empty">Sem jogos nesta edição.</div>${renderCoachAchievementsMarkup(coach)}`;
     }
     let stats = getCoachStats(coach);
     let extras = coachProfileExtras[coach.id];
@@ -189,7 +197,15 @@ function renderCoachStatsWideMarkup(coach) {
         return `<div class="coach-modal-stats-empty">Stats em breve</div>`;
     }
 
-    return `${trophyMarkup}${renderCoachCompetitionPicker(competitions)}${narrativeMarkup}${legacyMarkup}${identityMarkup}${renderCoachAchievementsMarkup(coach)}`;
+    return `${trophyMarkup}
+        <section class="profile-stories" data-story="narrativa">
+            ${renderCoachCompetitionPicker(competitions)}
+            <div class="profile-tools"><button aria-pressed="true" onclick="switchStory(this, 'narrativa')">Narrativa</button>
+            <button aria-pressed="false" onclick="switchStory(this, 'legado')">Legado</button></div>
+            ${narrativeMarkup}${legacyMarkup}
+        </section>
+        <div class="profile-identity"><div id="coachRadars"></div>${identityMarkup}</div>
+        <div id="coachFames"></div>${renderCoachAchievementsMarkup(coach)}`;
 }
 
 function renderCoachIdentityMarkup(coach) {
@@ -211,14 +227,14 @@ function renderCoachIdentityMarkup(coach) {
         <h4 class="coach-stats-section-title">Identidade</h4>
         <div class="coach-identity-grid">
             <article class="coach-identity-card">
-                <span class="coach-identity-label">A fama · pelos resultados</span>
+                <span class="coach-identity-label">Tendência · jogos publicados</span>
                 <details class="coach-identity-proof"><summary><strong>${fame ? fame.title : "Uma história por escrever"}</strong><span>Ver fundamento ↓</span></summary><p>O traço com maior desvio acima da média dos treinadores na mesma seleção, entre vitórias, jogos sem sofrer, golos marcados, empates e golos totais por jogo. Cada taxa usa os jogos registados de cada treinador; mínimo de 20 jogos. “Espetáculo garantido” exige também pelo menos 1,5 golos sofridos por jogo.</p></details>
                 <p>${fame ? fame.description : "Ainda faltam jogos para os números ganharem personalidade."}</p>
                 <strong class="coach-identity-evidence">${evidence}</strong>
                 ${(identity.strongest || identity.weakest) ? `<div class="coach-identity-rivals">${rivalry(identity.strongest, "Onde faz estragos")}${rivalry(identity.weakest, "Onde a coisa complica")}</div>` : ""}
             </article>
             <article class="coach-identity-card">
-                <span class="coach-identity-label">O estilo · assinatura do perfil</span>
+                <span class="coach-identity-label">Assinatura editorial</span>
                 <h5>${escapeAttribute(authored?.specialty?.value || "Identidade por definir")}</h5>
                 <p>${escapeAttribute(authored?.tactical?.value || "A assinatura tática ainda não foi definida.")}</p>
                 <span class="coach-identity-editorial">Descrição editorial · não inferida dos resultados</span>
@@ -248,6 +264,7 @@ function renderCoachTrophyCabinet(coach) {
     let defaultVisibleKeys = {
         escocia: ["league", "league-cup", "cup"]
     };
+    const wins = [];
     let flagsMarkup = Object.entries(palmaresCountries).map(([countryKey, country]) => {
         let disabled = !country.available;
         let counts = trophyCounts[countryKey] || {};
@@ -270,25 +287,35 @@ function renderCoachTrophyCabinet(coach) {
         let items = country.items
             .filter((t) => visibleKeys.includes(t.key))
             .map((t) => ({ ...t, count: counts[t.key] || 0, result: result || (t.key === "league" ? leagueResult : null) }));
+        for (const trophy of items.filter(t => t.count > 0)) {
+            const image = trophy.cabinetImage || trophy.icon;
+            const team = worldCupTeam || leagueTeam;
+            wins.push(`<button type="button" class="career-win" data-trophy-img="${escapeAttribute(image || "")}" data-trophy-label="${escapeAttribute(trophy.label)}"${image ? "" : " disabled"}>
+                <img src="${escapeAttribute(trophy.icon || country.flag)}" alt="">
+                <span><small>${country.label}${team ? " · " + team.equipa : ""}</small><strong>${trophy.label}</strong></span>
+                ${trophy.count > 1 ? "×" + trophy.count : ""}<span aria-hidden="true">↗</span></button>`);
+        }
         return `
-            <div class="coach-palmares-flag-item${disabled ? " coach-palmares-flag-item--disabled" : ""}"
+            <button type="button" ${disabled ? "disabled" : ""} class="coach-palmares-flag-item${disabled ? " coach-palmares-flag-item--disabled" : ""}"
                  data-country="${countryKey}"
                  data-available="${country.available}"
-                 data-trophies='${JSON.stringify(items)}'>
+                 data-trophies="${escapeAttribute(JSON.stringify(items))}">
                 <img class="coach-palmares-flag-img${country.flagFit === "contain" ? " coach-palmares-flag-img--contain" : ""}" src="${country.flag}" alt="${country.label}" loading="lazy">
                 <div class="coach-palmares-flag-label">${country.label}</div>
-                ${disabled ? `<div class="coach-palmares-coming-soon">Coming soon!</div>` : ""}
-            </div>
+                ${disabled ? `<div class="coach-palmares-coming-soon">Em breve</div>` : ""}
+            </button>
         `;
     }).join("");
 
     return `
         <div class="coach-stats-section">
             <div class="coach-stats-section-title">Palmarés</div>
+            ${wins.join("") || "<p>Ainda sem títulos conquistados.</p>"}
+            <details class="career-cabinet"><summary>Ver por competição</summary>
             <div class="coach-palmares-flags-rail">
                 ${flagsMarkup}
             </div>
-            <div class="coach-palmares-trophies-panel" id="palmaresTrophiesPanel"></div>
+            <div class="coach-palmares-trophies-panel" id="palmaresTrophiesPanel"></div></details>
         </div>
     `;
 }
@@ -330,6 +357,10 @@ function setupPalmaresFlagInteraction() {
     let flags = modal.querySelectorAll(".coach-palmares-flag-item:not(.coach-palmares-flag-item--disabled)");
     let panel = modal.querySelector("#palmaresTrophiesPanel");
     if (!panel) return;
+
+    modal.querySelectorAll(".career-win").forEach(win => {
+        win.onclick = () => openTrophyLightbox(win.dataset.trophyImg, win.dataset.trophyLabel);
+    });
 
     function expandFlag(flag) {
         modal.querySelectorAll(".coach-palmares-flag-item.active").forEach((f) => f.classList.remove("active"));
@@ -399,19 +430,9 @@ function closeTrophyLightbox() {
 
 function renderCoachCompetitionPicker(competitions) {
     if (!competitions.length) return "";
-    return `
-        <div class="coach-stats-section coach-stats-section--competicao">
-            <details class="coach-legacy-picker">
-                <summary class="coach-legacy-select" aria-label="Escolher competição">
-                    <span class="coach-legacy-picker-heading"><span class="coach-legacy-picker-label">Competição</span><span class="coach-legacy-picker-value">${escapeAttribute(competitions[0])}</span></span>
-                    <span class="coach-legacy-picker-arrow" aria-hidden="true">⌄</span>
-                </summary>
-                <div class="coach-legacy-menu" aria-label="Competições">
-                    ${competitions.map((competition, index) => `<button type="button" class="coach-legacy-option" data-competition-index="${index}" aria-pressed="${index === 0}"><span>${escapeAttribute(competition)}</span><span class="coach-legacy-option-check" aria-hidden="true">✓</span></button>`).join("")}
-                </div>
-            </details>
-        </div>
-    `;
+    return `<div class="profile-tools story-picker" role="group" aria-label="Competição">
+        ${competitions.map((competition, index) => `<button type="button" data-context="${escapeAttribute(competition)}" data-competition-index="${index}" aria-pressed="${index === 0}">${escapeAttribute(competition.split(" · ")[0])}</button>`).join("")}
+    </div><h3 class="story-heading">${escapeAttribute(competitions[0])}</h3>`;
 }
 
 function renderCoachInsightGrid(title, items, competitions = []) {
@@ -426,75 +447,6 @@ function renderCoachInsightGrid(title, items, competitions = []) {
             { label: "A recolher", value: "A recolher", meta: "Sem dados ainda" },
             { label: "A recolher", value: "A recolher", meta: "Sem dados ainda" }
         ]);
-
-    let renderLegacyStats = (statsText) => {
-        let stats = String(statsText || "")
-            .split("|")
-            .map((part) => part.trim())
-            .filter(Boolean);
-        if (!stats.length) return "";
-
-        let formatLegacyStat = (stat, index) => {
-            let cleaned = String(stat || "").trim();
-            let isRating = index === 0 && /^\d+([.,]\d+)?$/.test(cleaned);
-            if (isRating) {
-                return {
-                    className: "coach-legacy-stat-chip coach-legacy-stat-chip--rating",
-                    label: "Média",
-                    value: cleaned,
-                    secondary: ""
-                };
-            }
-
-            let goalsMatch = cleaned.match(/^(\d+)\s*G$/i);
-            if (goalsMatch) {
-                return {
-                    className: "coach-legacy-stat-chip",
-                    label: "Golos",
-                    value: goalsMatch[1],
-                    secondary: ""
-                };
-            }
-
-            let assistsMatch = cleaned.match(/^(\d+)\s*A$/i);
-            if (assistsMatch) {
-                return {
-                    className: "coach-legacy-stat-chip",
-                    label: "Assist.",
-                    value: assistsMatch[1],
-                    secondary: ""
-                };
-            }
-
-            let gamesMatch = cleaned.match(/^(\d+)(?:\((\d+)\))?\s*J$/i);
-            if (gamesMatch) {
-                return {
-                    className: "coach-legacy-stat-chip coach-legacy-stat-chip--games",
-                    label: "Jogos",
-                    value: gamesMatch[1],
-                    secondary: gamesMatch[2] ? `(${gamesMatch[2]})` : ""
-                };
-            }
-
-            return {
-                className: "coach-legacy-stat-chip",
-                label: "",
-                value: cleaned,
-                secondary: ""
-            };
-        };
-
-        return `
-            <div class="coach-legacy-stats">
-                ${stats.map((stat, index) => {
-                    let parsed = formatLegacyStat(stat, index);
-                    let label = parsed.label ? `<span class="coach-legacy-stat-prefix">${parsed.label}</span>` : "";
-                    let secondary = parsed.secondary ? `<span class="coach-legacy-stat-secondary">${parsed.secondary}</span>` : "";
-                    return `<span class="${parsed.className}">${label}<span class="coach-legacy-stat-value">${parsed.value}</span>${secondary}</span>`;
-                }).join("")}
-            </div>
-        `;
-    };
 
     let renderNarrativeTarget = (teamName) => {
         let name = String(teamName || "").trim();
@@ -551,32 +503,26 @@ function renderCoachInsightGrid(title, items, competitions = []) {
         return valueLines.map((line) => `<div class="coach-insight-line">${line}</div>`).join("");
     };
 
-    let renderLegacyContent = (item) => {
-        let lines = String(item.value || "").split("\n").filter(Boolean);
-        let blocks = lines.map((line) => {
-            let parts = line.split(" - ");
-            let name = parts.shift() || "";
-            let inlineStats = parts.length ? parts.join(" - ") : "";
-            return `
-                <div class="coach-legacy-player-block">
-                    <div class="coach-insight-line"><span class="coach-insight-player">${name}</span></div>
-                    ${inlineStats ? renderLegacyStats(inlineStats) : ""}
-                </div>
-            `;
-        }).join("");
-
-        let hasInlineStats = lines.some((line) => line.includes(" - "));
-        let footerStats = !hasInlineStats && String(item.meta || "").includes("|")
-            ? renderLegacyStats(item.meta)
-            : "";
-        let note = String(item.meta || "").includes("|") ? "" : String(item.meta || "").replace(/\n/g, "<br>");
-
-        return `
-            ${item.context ? `<div class="coach-legacy-context">${item.context}</div>` : ""}
-            <div class="coach-insight-value coach-insight-value--legacy">${blocks}</div>
-            ${footerStats}
-            ${note ? `<div class="coach-insight-meta coach-insight-meta--legacy-note">${note}</div>` : ""}
-        `;
+    const renderLegacyContent = item => {
+        const inline = String(item.value).includes(" - ");
+        const rows = String(item.value || "").split("\n").filter(Boolean).map(line => {
+            const [name, ...parts] = line.split(" - ");
+            const row = { Jogador: name };
+            const stats = parts.join(" - ") || (!inline ? item.meta : "") || "";
+            for (const token of stats.split("|").map(s => s.trim()).filter(Boolean)) {
+                const match = token.match(/^(\d+(?:\(\d+\))?)([GAJ])$/);
+                if (match) row[{ G: "Golos", A: "Assist.", J: "Jogos" }[match[2]]] = match[1];
+                else if (/^\d+[.,]\d+$/.test(token)) row["Média"] = token;
+                else if (inline) row.Outros = [row.Outros, token].filter(Boolean).join(" · ");
+            }
+            return row;
+        });
+        const keys = ["Jogador", "Média", "Golos", "Assist.", "Jogos", "Outros"].filter(key => rows.some(row => row[key]));
+        const context = inline || !String(item.meta).includes("|") ? item.meta : "";
+        return `<table class="legacy-table">
+            <thead><tr>${keys.map(k => `<th scope="col">${k}</th>`).join("")}</tr></thead>
+            <tbody>${rows.map(row => `<tr>${keys.map(k => `<td>${escapeAttribute(row[k] ?? "—")}</td>`).join("")}</tr>`).join("")}</tbody>
+        </table>${context ? `<details><summary>Ver contexto</summary>${escapeAttribute(context)}</details>` : ""}`;
     };
 
     let hasCompetitionPicker = sectionSlug === "legado" || sectionSlug === "narrativa";
@@ -641,30 +587,28 @@ function formatCoachDescription(text) {
 }
 
 function setCoachModalView(view) {
-    let presentationTab = document.getElementById("coachModalTabPresentation");
-    let statsTab = document.getElementById("coachModalTabStats");
-    let presentationPanel = document.getElementById("coachModalPresentation");
-    let statsPanel = document.getElementById("coachModalStats");
-    let statsWide = document.getElementById("coachModalStatsWide");
-    let isStats = view === "stats";
-    const journey = document.getElementById("coachModalJourney");
-    if (journey) journey.hidden = isStats;
-
-    presentationTab?.classList.toggle("active", !isStats);
-    presentationTab?.setAttribute("aria-selected", isStats ? "false" : "true");
-    statsTab?.classList.toggle("active", isStats);
-    statsTab?.setAttribute("aria-selected", isStats ? "true" : "false");
-
-    presentationPanel?.classList.toggle("active", !isStats);
-    if (presentationPanel) presentationPanel.hidden = isStats;
-    statsPanel?.classList.toggle("active", isStats);
-    if (statsPanel) statsPanel.hidden = !isStats;
-    statsWide?.classList.toggle("active", isStats);
-    if (statsWide) statsWide.hidden = !isStats;
-
-    if (isStats) {
-        requestAnimationFrame(() => fitNarrativeNames(document.getElementById("coachModal")));
+    profilePage = view;
+    const modal = document.getElementById("coachModal");
+    modal.dataset.page = view;
+    modal.querySelectorAll("[data-view]").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.view === view);
+        tab.setAttribute("aria-selected", String(tab.dataset.view === view));
+    });
+    for (const [id, show] of Object.entries({
+        coachModalPresentation: view === "presentation",
+        coachModalStats: view === "stats",
+        coachModalStatsWide: view !== "presentation"
+    })) {
+        const panel = document.getElementById(id);
+        panel.hidden = !show;
+        panel.classList.toggle("active", show);
     }
+    document.getElementById("coachModalJourney").hidden = view !== "presentation";
+    const radars = document.getElementById("coachRadars");
+    if (view === "identity" && radars && !radars.innerHTML) changeRadar("");
+    const fames = document.getElementById("coachFames");
+    if (view === "fames" && fames) fames.innerHTML = renderFameCollection(getCoachById(selectedCoachId));
+    if (view === "stories") requestAnimationFrame(() => fitNarrativeNames(modal));
 }
 
 function fitNarrativeNames(scope = document) {
@@ -693,7 +637,10 @@ function fitNarrativeNames(scope = document) {
 function renderCoachModal(coach) {
     let initials = coach.nome.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
     let mediaAssets = resolveCoachMedia(coach);
-    let images = mediaAssets.profilePhotos;
+    const backstage = mediaAssets.profilePhotos.find(src => src.endsWith("/hugo_profile.webp"));
+    const images = mediaAssets.profilePhotos.filter(src => src !== backstage);
+    document.getElementById("coachCount").textContent = "Treinador　" + String(getCoachIndex(coach.id) + 1).padStart(2, "0") + " / " + String(coachProfiles.length).padStart(2, "0");
+    document.getElementById("coachTag").textContent = "Liga EMG　 /　 " + coach.nome;
     let imagePositions = Object.fromEntries(images.map((image) => [image, getCoachPhotoPosition(coach, image)]));
     let media = images.length
         ? `
@@ -706,7 +653,9 @@ function renderCoachModal(coach) {
         : `<div class="coach-card-placeholder">${initials}</div>`;
 
     let mediaEl = document.getElementById("coachModalMedia");
-    mediaEl.innerHTML = media;
+    mediaEl.innerHTML = media + '<span class="photo-count"></span>' + (backstage ? '<button class="backstage">Bastidores ↗</button>' : "");
+    if (backstage) mediaEl.querySelector(".backstage")?.addEventListener("click", () => openPhotoLightbox(backstage, coach.nome));
+    if (images.length) frameCoachPhoto(mediaEl, images[0], 0, images.length);
     mediaEl.dataset.images = JSON.stringify(images);
     mediaEl.dataset.imagePositions = JSON.stringify(imagePositions);
     document.getElementById("coachModalJourney").innerHTML = renderCoachJourney(coach);
@@ -724,29 +673,14 @@ function renderCoachModal(coach) {
     if (statsWideEl) {
         statsWideEl.innerHTML = renderCoachStatsWideMarkup(coach);
         bindCoachLinks(statsWideEl);
-        statsWideEl.querySelectorAll(".coach-legacy-picker").forEach((picker) => {
-            picker.querySelectorAll(".coach-legacy-option").forEach((option) => {
-                option.addEventListener("click", () => {
-                    statsWideEl.querySelectorAll(".coach-legacy-performance").forEach((performance) => {
-                        performance.hidden = performance.dataset.competitionIndex !== option.dataset.competitionIndex;
-                    });
-                    picker.querySelector(".coach-legacy-picker-value").textContent = option.firstElementChild.textContent;
-                    picker.querySelectorAll(".coach-legacy-option").forEach((entry) => entry.setAttribute("aria-pressed", String(entry === option)));
-                    picker.open = false;
-                    picker.querySelector("summary").focus();
-                    requestAnimationFrame(() => fitNarrativeNames(statsWideEl));
+        statsWideEl.querySelectorAll(".story-picker button").forEach(option => {
+            option.addEventListener("click", () => {
+                statsWideEl.querySelectorAll(".coach-legacy-performance").forEach(performance => {
+                    performance.hidden = performance.dataset.competitionIndex !== option.dataset.competitionIndex;
                 });
-            });
-            picker.addEventListener("focusout", () => {
-                requestAnimationFrame(() => {
-                    if (!picker.contains(document.activeElement)) picker.open = false;
-                });
-            });
-            picker.addEventListener("keydown", (event) => {
-                if (event.key !== "Escape" || !picker.open) return;
-                event.stopPropagation();
-                picker.open = false;
-                picker.querySelector("summary").focus();
+                statsWideEl.querySelector(".story-heading").textContent = option.dataset.context;
+                statsWideEl.querySelectorAll(".story-picker button").forEach(entry => entry.setAttribute("aria-pressed", String(entry === option)));
+                requestAnimationFrame(() => fitNarrativeNames(statsWideEl));
             });
         });
     }
@@ -754,12 +688,19 @@ function renderCoachModal(coach) {
 }
 
 function openCoachModal(id, preserveTab) {
-    let currentView = preserveTab && document.getElementById("coachModalTabStats")?.classList.contains("active") ? "stats" : "presentation";
+    const currentView = preserveTab ? profilePage : "presentation";
     let coach = getCoachById(id);
     coachStatsScope = "all";
     // Ao passar de treinador com as setas, a mesma conquista fica aberta para
     // se comparar; abrir o perfil de novo começa fechado.
-    if (!preserveTab) activeCoachAchievement = null;
+    if (!preserveTab) {
+        activeCoachAchievement = null;
+        fameScope = "croacia";
+        fameLevel = -1;
+        showAllFames = false;
+    }
+    const dialog = document.querySelector(".coach-modal-dialog");
+    if (dialog) dialog.scrollTop = 0;
     selectCoach(id);
     renderCoachModal(coach);
     setCoachModalView(currentView);
@@ -789,8 +730,7 @@ function setupCoachModal() {
     closeBtn?.addEventListener("click", closeCoachModal);
     backdrop?.addEventListener("click", closeCoachModal);
 
-    presentationTab?.addEventListener("click", () => setCoachModalView("presentation"));
-    statsTab?.addEventListener("click", () => setCoachModalView("stats"));
+    modal.querySelectorAll("[data-view]").forEach(tab => tab.addEventListener("click", () => setCoachModalView(tab.dataset.view)));
     prevCoachBtn?.addEventListener("click", () => openCoachModal(getAdjacentCoachId(selectedCoachId, -1), true));
     nextCoachBtn?.addEventListener("click", () => openCoachModal(getAdjacentCoachId(selectedCoachId, 1), true));
 
@@ -947,6 +887,7 @@ function setupCoachModalGallery() {
             gallery.dataset.photoIndex = String(nextIndex);
         }
         image.src = images[nextIndex];
+        frameCoachPhoto(mediaEl, images[nextIndex], nextIndex, images.length);
         image.style.objectPosition = imagePositions[images[nextIndex]] || "center";
     }
 
@@ -1024,6 +965,10 @@ function renderCoachCards() {
         });
     });
 
+    rail.onscroll = () => {
+        document.getElementById("coachProgress").value = (rail.scrollLeft + rail.clientWidth) / (rail.scrollWidth || 1);
+    };
+    requestAnimationFrame(rail.onscroll);
     setupCoachRailDrag();
     setupCoachModal();
     setupPhotoLightbox();

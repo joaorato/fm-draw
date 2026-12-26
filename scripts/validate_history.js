@@ -117,6 +117,32 @@ for (const tab of ["home", "general", "summary", "coaches", "draw", "past"]) {
     assert.equal(elements.get("editionSelector").hidden, ["home", "coaches", "draw", "past"].includes(tab), tab);
 }
 run("setActiveTab('home', false)");
+assert.equal(run("getRankedCoaches()[0].nome"), "Cardoso");
+run("coachOrder = 'titles'");
+assert.ok(run("getRankedCoaches().every((c,i,a) => !i || coachTitles(a[i-1]) >= coachTitles(c))"));
+assert.ok(run("coachFameCatalog.every(r => !r.id.startsWith('secretas-') || Object.keys(r.earned).length)"));
+assert.ok(run("renderProfileRadar(coachProfiles[0]).includes('radar-mean')"));
+assert.ok(run("!renderProfileRadar(coachProfiles[0], coachProfiles[1].nome).includes('radar-mean')"));
+const radarCheck = run(`(() => {
+    const league = leagues.find(l => l.id === "croatia");
+    const baseline = buildTeamRadars(league);
+    coachProfiles.push({ id: "test", nome: "Novo" });
+    try {
+        const team = { equipa: "Test XI", jogador: "Novo", prevista: 11 };
+        const sample = { ...league, tabela: [...league.tabela, team], fixtures: [...league.fixtures] };
+        const before = buildTeamRadars(sample);
+        sample.fixtures.push({ ...league.fixtures.find(league.golos.isLeagueMatch), home: "Test PC",
+            away: team.equipa, homeGoals: 1, awayGoals: 0, report: null });
+        const after = buildTeamRadars(sample);
+        return [JSON.stringify(before) === JSON.stringify(baseline), before.rows.length, after.rows.length,
+            after.rows.at(-1).values[9], after.rows.at(-1).values[0], after.means[0] === before.means[0],
+            ...["Rato", "Gonçalo"].map(name => before.rows.find(r => r.team.jogador === name).values[11])];
+    } finally {
+        coachProfiles.pop();
+    }
+})()`);
+assert.deepEqual([...radarCheck], [true, 8, 9, 0, null, true, -3, 5]);
+run("coachOrder = 'rank'");
 assert.equal(run("getRankedCoaches().map(coach => coach.nome).join('|')"), run("buildGeneralStandings(leagues).map(entry => entry.jogador).join('|')"));
 assert.equal(run("getAdjacentCoachId(getRankedCoaches()[0].id, 1)"), run("getRankedCoaches()[1].id"));
 

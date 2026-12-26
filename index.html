@@ -162,15 +162,16 @@
                 <div class="panel-head coaches-head">
                     <div>
                         <h2 class="panel-title">Treinadores</h2>
-                        <p class="panel-copy">Um roster mais à EMG: arrasta os cards, escolhe o teu manager favorito e abre a ficha de apresentação de cada um.</p>
+                        <div class="profile-tools"><button data-coach-sort="alpha" aria-pressed="true" onclick="sortCoachGallery('alpha')">A — Z</button><button data-coach-sort="titles" aria-pressed="false" onclick="sortCoachGallery('titles')">Por títulos</button><button data-coach-sort="rank" aria-pressed="false" onclick="sortCoachGallery('rank')">Classificação</button></div>
                     </div>
                 </div>
             </div>
 
             <div class="coaches-stage">
-                <div class="coach-drag-note">Click & drag para navegar pelos treinadores</div>
+
                 <div class="coaches-rail-shell">
-                    <div class="coaches-rail" id="coachesRail" aria-label="Cards dos treinadores"></div>
+                    <div class="coaches-rail" id="coachesRail" aria-label="Treinadores"></div>
+                    <div class="rail-controls"><button aria-label="Anterior" onclick="stepCoachGallery(-1)">‹</button><progress id="coachProgress" max="1" value="0"></progress><span>Arrasta para explorar</span><button aria-label="Seguinte" onclick="stepCoachGallery(1)">›</button></div>
                 </div>
             </div>
         </div>
@@ -180,22 +181,25 @@
     <div class="coach-modal" id="coachModal" hidden>
         <div class="coach-modal-backdrop" id="coachModalBackdrop"></div>
         <div class="coach-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="coachModalName">
+            <div class="profile-bar"><span id="coachCount"></span>
             <button class="coach-modal-nav prev" id="coachModalPrevCoach" type="button" aria-label="Treinador anterior">‹</button>
             <button class="coach-modal-nav next" id="coachModalNextCoach" type="button" aria-label="Treinador seguinte">›</button>
-            <button class="coach-modal-close" id="coachModalClose" type="button" aria-label="Fechar apresentação">×</button>
+            <button class="coach-modal-close" id="coachModalClose" type="button" aria-label="Fechar perfil">Fechar　×</button></div>
             <div class="coach-modal-sidebar">
                 <div class="coach-modal-media" id="coachModalMedia"></div>
-                <div class="coach-journey" id="coachModalJourney"></div>
+                <div class="profile-bio"><small id="coachTag"></small><h3 class="coach-modal-name" id="coachModalName"></h3><div class="coach-modal-role" id="coachModalRole"></div><button class="history-button" onclick="compareCoach(selectedCoachId)">VS　 Frente a frente　 →</button></div>
             </div>
             <div class="coach-modal-content">
                 <div class="coach-modal-tabs" id="coachModalTabs" role="tablist" aria-label="Conteudo do treinador">
                     <button class="coach-modal-tab active" id="coachModalTabPresentation" type="button" role="tab" aria-selected="true" data-view="presentation">Apresentação</button>
+                    <button class="coach-modal-tab" role="tab" data-view="identity">Identidade</button>
+                    <button class="coach-modal-tab" role="tab" data-view="fames">Famas</button>
                     <button class="coach-modal-tab" id="coachModalTabStats" type="button" role="tab" aria-selected="false" data-view="stats">Stats</button>
+                    <button class="coach-modal-tab" role="tab" data-view="achievements">Conquistas</button>
+                    <button class="coach-modal-tab" role="tab" data-view="stories">Narrativa e legado</button>
                 </div>
                 <div class="coach-modal-panel active" id="coachModalPresentation" role="tabpanel">
-                    <div class="coach-modal-kicker">Apresentação</div>
-                    <h3 class="coach-modal-name" id="coachModalName"></h3>
-                    <div class="coach-modal-role" id="coachModalRole"></div>
+                    <div class="coach-journey" id="coachModalJourney"></div>
                     <div class="coach-modal-description" id="coachModalDescription"></div>
                     <div class="coach-modal-highlight" id="coachModalHighlight"></div>
                 </div>
@@ -321,9 +325,11 @@
 <script src="js/data/coach-stats.js"></script>
 <script src="js/data/edition-history.js"></script>
 <script src="js/data/coach-identity.js"></script>
+<script src="js/data/coach-profile.js"></script>
 <script src="js/data/coach-achievements.js"></script>
 <script src="js/ui/shared.js"></script>
 <script src="js/ui/chrome.js"></script>
+<script src="js/ui/coach-profile.js"></script>
 <script src="js/ui/coaches.js"></script>
 <script src="js/ui/coach-achievements.js"></script>
 <script src="js/ui/standings-ui.js"></script>
