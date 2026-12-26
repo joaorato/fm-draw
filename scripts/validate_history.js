@@ -143,6 +143,67 @@ const radarCheck = run(`(() => {
 })()`);
 assert.deepEqual([...radarCheck], [true, 8, 9, 0, null, true, -3, 5]);
 run("coachOrder = 'rank'");
+const profileChecks = run(`(() => {
+    const original = fameScope;
+    const failures = [];
+    let count = 0;
+    for (const coach of coachProfiles) {
+        for (const scope of ["croacia", "escocia", "mundial", "secretas", "dinamarca"]) {
+            fameScope = scope;
+            const html = renderFameCollection(coach);
+            for (const rule of coachFameCatalog.filter(r => r.id.startsWith(scope + "-"))) {
+                const expected = rule.earned[coach.id];
+                const actual = publicFameRules.find(r => r.id === rule.id).earned[coach.id];
+                if (String(expected) !== String(actual)) failures.push(rule.id + "/" + coach.id);
+                if (expected === undefined) continue;
+                count++;
+                const card = html.split('data-fame-id="' + rule.id + '"')[1]?.split("</article>")[0];
+                if (!card?.includes("<b>" + escapeAttribute(String(expected)) + "</b>")) failures.push(rule.id + "/markup");
+            }
+        }
+    }
+    fameScope = original;
+    return { count, failures };
+})()`);
+assert.deepEqual([...profileChecks.failures], []);
+assert.equal(profileChecks.count, 92);
+console.log("Famas: 92 awards verified in the eight coach profiles.");
+const danishCheck = run(`(() => {
+    const coach = coachProfiles[0];
+    const seasons = [4,2,1].map((pos,i) => ({
+        seasonNumber: i+1, status: "completed", golos: { isLeagueMatch: () => true },
+        fixtures: [], tabela: [{equipa:"A", jogador:coach.nome, pos, j:12, d:1}, {equipa:"B"}, {equipa:"C"}, {equipa:"D"}]
+    }));
+    const saga = () => danishFameProgress(seasons, coach).awards.some(a => a.key === "a-saga-de-ragnar");
+    const won = saga();
+    seasons[2].status = "live";
+    const early = saga();
+    seasons[2].status = "completed";
+    seasons[2].tabela[0].equipa = "E";
+    return [won, early, saga()];
+})()`);
+assert.deepEqual([...danishCheck], [true,false,false]);
+const publicationCheck = run(`(() => {
+    const publishedAt = "2026-07-20T12:00:00Z";
+    const start = Date.parse(publishedAt);
+    const records = [
+        ["secretas-o-trauma-nacional", "painatal"],
+        ["secretas-nove-para-a-historia", "chico"],
+        ["mundial-o-conquistador", "chico"],
+        ["mundial-o-diplomata", "nabais"]
+    ].map(([ruleId, coachId], id) => ({ ruleId, coachId, id: String(id), edition: "fm26", publishedAt }));
+    const count = hours => activeFameNews("fm26", start + hours * 3600000, [...records, records[0]]).length;
+    return [count(-1), count(0), count(72), count(168), activeFameNews("fm27", start, records).length];
+})()`);
+assert.deepEqual([...publicationCheck], [0, 3, 2, 0, 0]);
+for (const [id, scope] of [["croatia", "croacia"], ["scotland", "escocia"]]) {
+    const awards = run(`evaluateTableFames(leagues.find(l => l.id === "${id}"))`);
+    const expected = run(`coachFameCatalog.filter(r => r.id.startsWith("${scope}-") &&
+        ["a-epoca-perfeita", "sem-direito-a-replica", "o-golpe-de-estado", "o-ultimo-reduto",
+        "cem-anos-de-perdao", "o-museu-dos-horrores", "contra-as-previsoes", "queda-livre"]
+        .includes(r.id.slice("${scope}-".length))).flatMap(r => Object.keys(r.earned).map(c => r.id + "/" + c))`);
+    assert.deepEqual(awards.map(a => scope + "-" + a.key + "/" + a.coachId).sort(), expected.sort());
+}
 assert.equal(run("getRankedCoaches().map(coach => coach.nome).join('|')"), run("buildGeneralStandings(leagues).map(entry => entry.jogador).join('|')"));
 assert.equal(run("getAdjacentCoachId(getRankedCoaches()[0].id, 1)"), run("getRankedCoaches()[1].id"));
 

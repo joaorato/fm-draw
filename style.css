@@ -9441,6 +9441,19 @@ button:disabled {
         radial-gradient(ellipse at 38% 36%, #143971, #091b41 52%, #040c20 85%);
 }
 .home-cover .home-width { position: relative; }
+.fame-news { display:flex; align-items:center; background:#0d1e39; margin-block:18px; }
+.fame-news-slide { display:flex; flex:1; align-items:center; gap:clamp(12px,3vw,42px); text-align:left; color:white;
+    background:linear-gradient(110deg,#142c50,#0d1e39); border:0; border-top:1px solid var(--tone); padding:0; cursor:pointer; }
+.fame-news-slide[hidden] { display:none; }
+.fame-news-slide.level-1 { --tone:#6cddff; }
+.fame-news-slide.level-2 { --tone:#ffda80; }
+.fame-news-slide img { width:20%; height:124px; object-fit:cover; object-position:center 18%; mask-image:linear-gradient(90deg,transparent,black 25% 72%,transparent); }
+.fame-news-slide small { color:var(--tone); font:500 16px var(--nav-font); letter-spacing:.1em; text-transform:uppercase; }
+.fame-news-slide.level-2 small { text-shadow:0 0 12px #ffc55c66; }
+.fame-news-slide strong { display:block; font:italic 400 clamp(22px,2.4vw,36px)/1.2 var(--emg-display); text-transform:uppercase; margin-top:8px; }
+.fame-news-nav { display:flex; align-items:center; gap:8px; padding:12px; }
+.fame-news-nav button { border:0; color:#81dfff; background:transparent; font-size:26px; cursor:pointer; padding:8px; }
+@media(max-width:680px) { .fame-news { flex-direction:column; } .fame-news-slide { width:100%; } }
 .home-portrait {
     position: absolute;
     top: -3%;

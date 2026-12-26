@@ -188,6 +188,40 @@ function homeHighlights(recap) {
     return second ? [first, second] : [first];
 }
 
+function renderFameNews() {
+    const slides = activeFameNews(selectedEditionId);
+    if (!slides.length) return "";
+    return `<section class="home-width fame-news" aria-label="Famas descobertas">
+        ${slides.map(({coach, rule}, index) => `<button type="button" class="fame-news-slide level-${rule.level}"
+            ${index ? "hidden" : ""} onclick="openFameNews('${coach.id}', '${rule.id}')">
+            <img src="${escapeAttribute(resolveCoachMedia(coach).cardPhoto)}" alt="">
+            <span><small>${rule.level === 2 ? "◆◆◆　Fama lendária" : "◆◆　Fama rara"} descoberta</small>
+            <strong>${escapeAttribute(coach.nome)} · ${escapeAttribute(rule.name)}</strong></span>
+        </button>`).join("")}
+        ${slides.length > 1 ? `<div class="fame-news-nav">
+            <button type="button" aria-label="Notícia anterior" onclick="stepFameNews(-1)">‹</button>
+            <span aria-live="polite">1 / ${slides.length}</span>
+            <button type="button" aria-label="Notícia seguinte" onclick="stepFameNews(1)">›</button>
+        </div>` : ""}
+    </section>`;
+}
+
+function stepFameNews(direction) {
+    const slides = [...document.querySelectorAll(".fame-news-slide")];
+    const current = slides.findIndex(slide => !slide.hidden);
+    const next = (current + direction + slides.length) % slides.length;
+    slides[current].hidden = true;
+    slides[next].hidden = false;
+    document.querySelector(".fame-news-nav span").textContent = `${next + 1} / ${slides.length}`;
+}
+
+function openFameNews(coachId, ruleId) {
+    openCoachModal(coachId);
+    fameScope = ruleId.split("-")[0];
+    setCoachModalView("fames");
+    document.querySelector(`#coachFames [data-fame-id="${ruleId}"]`)?.scrollIntoView({ block: "nearest" });
+}
+
 function renderEditionHome() {
     const root = document.getElementById("editionHome");
     const editionLeagues = getEditionLeagues(selectedEditionId);
@@ -241,6 +275,7 @@ function renderEditionHome() {
                 </div>
             </div>
         </section>
+        ${renderFameNews()}
         <div class="home-width home-recap">
             <section>
                 <div class="home-heading home-honours"><h2>${homeIcon("shield")}${live ? "Competições" : "Campeões por competição"}</h2></div>

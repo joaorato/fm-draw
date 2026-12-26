@@ -99,6 +99,54 @@ const coachFameCatalog = [
     {"id":"mundial-o-diplomata","name":"O diplomata","level":0,"description":"Empatar pelo menos duas vezes na fase de grupos.","earned":{"nabais":"Estados Unidos"}},
     {"id":"mundial-a-medalha-de-chocolate","name":"A medalha de chocolate","level":0,"description":"Terminar em quarto lugar.","earned":{"rato":"Alemanha"}}
 ];
+// Only approved discoveries belong here. Historical awards are never announcements.
+const publishedFames = [];
+
+function activeFameNews(edition, now = Date.now(), records = publishedFames) {
+    const active = new Map();
+    for (const record of records) {
+        const rule = publicFameRules.find(item => item.id === record.ruleId);
+        const published = Date.parse(record.publishedAt);
+        const hours = rule?.level === 2 ? 168 : rule?.level === 1 ? 72 : 0;
+        if (!record.id || record.edition !== edition || record.revoked ||
+            !Number.isFinite(published) || published > now || now >= published + hours * 3600000 ||
+            !Object.hasOwn(rule.earned, record.coachId)) continue;
+        const coach = coachProfiles.find(item => item.id === record.coachId);
+        if (coach) active.set(record.id, { record, coach, rule, published });
+    }
+    return [...active.values()].sort((a, b) => b.published - a.published ||
+        b.rule.level - a.rule.level || a.record.id.localeCompare(b.record.id));
+}
+
+function evaluateTableFames(league) {
+    const table = league.tabela;
+    const runnerUp = table.find(row => row.pos === 2);
+    const results = [];
+    for (const team of table) {
+        const coach = coachProfiles.find(item => item.nome === team.jogador);
+        if (!coach || !(team.j > 0)) continue;
+        const champion = team.pos === 1;
+        const change = team.prevista - team.pos;
+        const matches = {
+            "a-epoca-perfeita": champion && team.d === 0,
+            "sem-direito-a-replica": champion && team.pts - runnerUp?.pts >= 10 && team.gm / team.j >= 2.6,
+            "o-golpe-de-estado": champion && team.prevista > table.length / 2,
+            "o-ultimo-reduto": team.pos <= 3 && team.gs * 2 <= team.j,
+            "cem-anos-de-perdao": team.gm >= 100 && team.gm - team.gs >= 60,
+            "o-museu-dos-horrores": team.pos === table.length && team.gs >= 100 && team.d * 4 >= team.j * 3,
+            "contra-as-previsoes": change >= 4,
+            "queda-livre": change <= -4
+        };
+        for (const [key, earned] of Object.entries(matches)) {
+            if (!earned) continue;
+            const evidence = key === "contra-as-previsoes" || key === "queda-livre" ? String(change)
+                : `${team.equipa} · ${team.pos}.º · ${team.pts} pts · ${team.gm}–${team.gs} · ${team.d} derrotas em ${team.j}`;
+            results.push({ key, coachId: coach.id, evidence, provisional: league.status !== "completed" });
+        }
+    }
+    return results;
+}
+
 const coachPhotoFrames = {
     "assets/treinadores/goncalo/zepjobes_taca.webp": [
         125,

@@ -87,8 +87,8 @@ function changeRadar(name) {
 
 function fameCard(rule, coach, main = false) {
     const evidence = rule.earned[coach.id];
-    const others = coachProfiles.filter(c => c.id !== coach.id && rule.earned[c.id]);
-    return `<article class="profile-fame level-${rule.level}${main ? " main" : ""}">
+    const others = coachProfiles.filter(c => c.id !== coach.id && Object.hasOwn(rule.earned, c.id));
+    return `<article data-fame-id="${rule.id}" class="profile-fame level-${rule.level}${main ? " main" : ""}">
         ${main ? "<small>Fama principal</small>" : ""}
         <span class="fame-seal"><i aria-hidden="true">${"◆".repeat(rule.level + 1)}</i> ${["Normal", "Rara", "Lendária"][rule.level]}</span>
         <h3>${rule.name}</h3><p>${rule.description}</p>
@@ -99,7 +99,7 @@ function fameCard(rule, coach, main = false) {
 }
 
 function profileFames(scope) {
-    return coachFameCatalog.filter(rule => rule.id.startsWith(scope + "-"))
+    return publicFameRules.filter(rule => rule.id.startsWith(scope + "-"))
         .sort((a,b) => b.level - a.level || Object.keys(a.earned).length - Object.keys(b.earned).length);
 }
 
@@ -107,15 +107,18 @@ function renderFameCollection(coach) {
     const controls = (items, value, field) => items.map(([id, label]) => `<button type="button" aria-pressed="${id === value}" onclick="filterFame('${field}','${id}')">${label}</button>`).join("");
     const list = profileFames(fameScope);
     const earned = list.filter(rule => rule.earned[coach.id] !== undefined);
+    const sample = rule => Math.max(0, ...calculatedFames.filter(a => a.ruleId === rule.id && a.coachId === coach.id).map(a => a.sample));
+    earned.sort((a,b) => b.level - a.level || Object.keys(a.earned).length - Object.keys(b.earned).length || sample(b) - sample(a));
     const future = fameScope === "dinamarca";
     const global = fameScope === "secretas";
     const catalog = showAllFames || future || global;
     const visible = (catalog ? list : earned).filter(rule => fameLevel < 0 || rule.level === fameLevel);
-    const saga = future ? list.find(rule => rule.name === "A Saga de Ragnar") : null;
+    const saga = future ? list.find(rule => rule.id === "dinamarca-a-saga-de-ragnar") : null;
+    const progress = future ? danishFameProgress(leagues.filter(l => l.countryId === "dinamarca"), coach).saga : [];
     return `<div class="profile-tools">${controls([["croacia","Liga Croata"],["escocia","Liga Escocesa"],["mundial","Mundial 2026"],["dinamarca","Dinamarca"],["secretas","Secretas"]], fameScope, "scope")}</div>
-        ${saga && fameLevel < 0 ? `<div class="saga">${fameCard(saga, coach)}<div class="saga-steps">${["Metade inferior", "Pódio", "Campeão"].map((goal,i) => `<div><small>Época ${i+1} · Por disputar</small><h3>${goal}</h3></div>`).join("")}</div></div>` : ""}
-        ${global ? "<p>Descobertas globais · 10 famas por descobrir</p>" : ""}
-        ${fameLevel >= 0 ? (visible.length ? "" : "<p>Sem famas deste nível.</p>") : earned.length ? fameCard(earned[0], coach, true) : future ? "" : "<p>Sem famas atribuídas neste âmbito.</p>"}
+        ${saga && fameLevel < 0 ? `<div class="saga">${fameCard(saga, coach)}<div class="saga-steps">${["Metade inferior", "Pódio", "Campeão"].map((goal,i) => `<div><small>Época ${i+1} · ${progress[i]}</small><h3>${goal}</h3></div>`).join("")}</div></div>` : ""}
+        ${global ? `<p>Descobertas globais · ${18 - list.length} famas por descobrir</p>` : ""}
+        ${fameLevel >= 0 ? (visible.length ? "" : "<p>Sem famas deste nível.</p>") : earned.length && earned[0] !== saga ? fameCard(earned[0], coach, true) : future ? "" : "<p>Sem famas atribuídas neste âmbito.</p>"}
         <div class="profile-tools">
             ${global || future ? "" : controls([["won","Coleção · " + earned.length],["all","Catálogo · " + list.length]],showAllFames ? "all" : "won","list")}
             ${controls([[-1,"Todas"],[0,"Normal"],[1,"Rara"],[2,"Lendária"]], fameLevel, "level")}

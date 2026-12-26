@@ -12,6 +12,16 @@ const root = path.resolve(__dirname, "..");
 
 const EXPORTADOS = [
     "leagues",
+    "evaluateTableFames",
+    "fameMatches",
+    "leagueFameMetrics",
+    "worldFameMetrics",
+    "coachProfiles",
+    "calculatedFames",
+    "publicFameRules",
+    "danishFameProgress",
+    "coachFameCatalog",
+    "publishedFames",
     "buildSquadIndex",
     "readGoalEvent",
     "splitScorerAndAssist",
