@@ -249,6 +249,27 @@ assert.equal(penalty.goalsFor, 1);
 run("leagues.pop()");
 
 const recap = run("buildEditionRetrospective('fm26')");
+const overview = run("numberOverview(buildEditionRetrospective('fm26'))");
+assert.equal(overview.groups.flat().length, recap.matches.length);
+assert.equal(new Set(overview.groups.flat().map(m => m.fixture)).size, recap.matches.length);
+assert.ok(overview.groups.every((group,i) => group.every(m => Math.min(7,m.fixture.homeGoals + m.fixture.awayGoals) === i)));
+const highlights = run("numberHighlights(buildEditionRetrospective('fm26'))");
+assert.equal(highlights.stats.length, 8);
+assert.ok(highlights.stats.every(row => row.games.length === 36));
+assert.equal(highlights.leaders("clean").length, 2);
+assert.equal(highlights.leaders("five")[0].team.jogador, "Nabais");
+assert.equal(highlights.leaders("zeros")[0].zeros.length, 4);
+assert.equal(highlights.leaders("difference")[0].difference, 3);
+assert.equal(highlights.leaders("share")[0].share, .75);
+assert.equal(run("numberHighlights(buildEditionRetrospective('fm27'))"), null);
+const recordMarkup = run("numberRecords(buildEditionRetrospective('fm26'))");
+assert.equal(recordMarkup.match(/<details>/g).length, 7);
+for (const row of highlights.stats) {
+    for (const match of row.games.filter(m => recordMarkup.includes(m.fixture.fixtureKey))) {
+        assert.ok(match.fixture.report);
+    }
+}
+console.log("Em números: goal distribution, tied records and four curiosities verified.");
 assert.equal(recap.matches.length, run("leagues.reduce((sum, league) => sum + league.fixtures.filter(f => Number.isFinite(f.homeGoals) && Number.isFinite(f.awayGoals)).length, 0)"));
 assert.ok(recap.winningRuns.every((entry) => entry.league.id !== "scotland"));
 assert.ok(recap.losingRuns.every((entry) => entry.league.id !== "scotland"));
