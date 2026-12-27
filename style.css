@@ -5643,6 +5643,291 @@ button.league-fixture-score {
     box-shadow: 0 0 10px rgba(78, 184, 255, 0.12);
 }
 
+/* Match reports: retain the original layout and pitch geometry. */
+.match-report-dialog {
+    background: #061125;
+    border-radius: 0;
+    border-color: #244464;
+}
+
+.match-report-hero {
+    background:
+        repeating-linear-gradient(110deg, transparent 0 69px, #ffffff08 70px 71px),
+        radial-gradient(ellipse at 50% 0, #255c9a88, transparent 78%),
+        #091e40;
+    border-color: #335174;
+}
+
+.match-report-league {
+    color: #79ddff;
+    letter-spacing: 2px;
+}
+
+.match-report-score {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    font: 400 clamp(36px, 4vw, 64px)/1.1 Impact, "Arial Narrow", sans-serif;
+    transform: skew(-5deg);
+}
+
+.match-report-team strong {
+    font: 400 clamp(22px, 2.4vw, 36px)/1.2 Impact, "Arial Narrow", sans-serif;
+    transform: skew(-5deg);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.match-report-meta span {
+    border: none;
+    background: none;
+    color: #bfd1e8;
+}
+
+.match-report-meta .match-report-mvp,
+.match-report-meta .match-report-mvp b {
+    color: #ffda80;
+}
+
+.match-report-card,
+.match-report-tactic-card {
+    border-radius: 0;
+    border-color: transparent;
+    border-top-color: #335276;
+    background: #091932;
+    box-shadow: none;
+}
+
+.match-report-pitch {
+    border-radius: 0;
+}
+
+.match-report-card h3 {
+    color: #f3f8ff;
+    font: 600 18px "Segoe UI", sans-serif;
+    letter-spacing: normal;
+    text-align: center;
+    text-transform: none;
+}
+
+.match-report-goal-minute,
+.match-report-tactic-head strong {
+    color: #79ddff;
+}
+
+.match-report-stat-label {
+    color: #c7daee;
+    font: 600 13px "Segoe UI", sans-serif;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.match-report-bars i,
+.match-report-bars::before {
+    border-radius: 0;
+}
+
+.match-report-bars .home {
+    background: #d7e5f7;
+}
+
+.match-report-bars .away {
+    background: #62d5ff;
+}
+
+#matchReportModal {
+    color:#f5f8ff;
+    .match-report-team strong, .match-report-score, .match-report-tactic-head span,
+    .match-report-stat-row, .report-shots, .match-report-player-badge b,
+    .match-report-player-badge em, .match-report-close { color:#f5f8ff; }
+    .match-report-player-badge { margin-top:3px; border:0; border-radius:0; }
+    .match-report-player-badge b { background:#35682e; }
+    .match-report-hero { padding:16px 54px 14px; }
+    .match-report-scoreline { margin:8px auto; }
+    .match-report-meta { margin-top:8px; }
+    .match-report-meta span { padding:3px 8px; }
+    .match-report-team strong, .match-report-score { font-weight:600; }
+    .match-report-hero:has(+ .report-full) {
+        padding:14px 52px 17px;
+        background:repeating-linear-gradient(110deg, transparent 0 70px,#ffffff08 71px 72px),
+            radial-gradient(ellipse at 42% 0,#214885,transparent 78%),#091b38;
+    }
+    .match-report-hero:has(+ .report-full) .match-report-scoreline { gap:1.3vw; margin:7px auto; }
+    .match-report-hero:has(+ .report-full) .match-report-score { padding:0; font-size:clamp(38px,3.8vw,76px); }
+    .match-report-hero:has(+ .report-full) .match-report-team strong { font-size:clamp(25px,2.4vw,47px); }
+    .match-report-hero:has(+ .report-full) .match-report-team-logo { width:clamp(35px,4vw,74px); height:clamp(35px,4vw,74px); }
+    .match-report-hero:has(+ .report-full) .match-report-meta span { font-size:clamp(12px,.86vw,18px); font-weight:400; }
+    .match-report-hero:has(+ .report-full) .match-report-meta span + span { border-left:1px solid #ffffff47; padding-left:12px; }
+    .match-report-hero:has(+ .report-full) .match-report-mvp b { background:none; border:none; font-weight:700; }
+    .match-report-dialog:has(.report-full) { width:min(2100px,100%); }
+    .match-report-pitch {
+        background-color:#0b2836;
+        background-image:linear-gradient(#8bd7db55,#8bd7db55),linear-gradient(#8bd7db55,#8bd7db55),
+            linear-gradient(#8bd7db55,#8bd7db55),linear-gradient(#8bd7db55,#8bd7db55),
+            linear-gradient(#8bd7db55,#8bd7db55),linear-gradient(#8bd7db55,#8bd7db55);
+        background-size:54% 1px,54% 1px,1px 14%,1px 14%,1px 14%,1px 14%;
+        background-position:center 14%,center 86%,23% top,77% top,23% bottom,77% bottom;
+        background-repeat:no-repeat;
+        border:1px solid #477580;
+    }
+    .match-report-pitch::before { background:#8bd7db55; }
+    .match-report-pitch::after { border:1px solid #8bd7db55; }
+    .report-full .match-report-pitch { min-height:clamp(420px,27vw,500px); }
+    .report-full .match-report-card h3 { margin:0 0 12px; padding:0; }
+    .report-full .match-report-stat-label { min-height:0; }
+    .report-full .match-report-tactic-card { min-width:0; }
+    .report-full .match-report-player-node { gap:2px; }
+    @media(max-width:600px) { .match-report-hero { padding:48px 12px 12px; } }
+    .match-report-dialog, .match-report-close, .match-report-events-grid > div,
+    .match-report-goal-minute, .match-report-tactic-head strong, .match-report-meta span,
+    .match-report-player-badge b, .match-report-player-badge em { border-radius:0; box-shadow:none; }
+    .match-report-close { background:#0a1c37; border:1px solid #335174; }
+    .match-report-team strong, .match-report-score { font-family:var(--emg-display); letter-spacing:.025em; }
+    .match-report-team span, .match-report-meta span, .match-report-stat-row, .match-report-goal {
+        font-family:"Segoe UI",sans-serif;
+    }
+    .match-report-events-grid > div { background:#07162e; padding:10px; }
+    .match-report-player-name { font:600 12px/1.2 "Segoe UI",sans-serif; }
+    .match-report-shirt {
+        border:0;
+        border-radius:0;
+        box-shadow:none;
+        clip-path:polygon(25% 0,75% 0,100% 23%,85% 53%,75% 45%,75% 100%,25% 100%,25% 45%,15% 53%,0 23%);
+    }
+    .match-report-bars::before { border:0; background:#172a46; }
+    .match-report-bars i { height:8px; box-shadow:none; }
+    .report-full {
+        grid-template-columns:22.5% minmax(0,1fr) 22.5%;
+        grid-template-areas:"home stats away" "left lower right";
+        gap:14px;
+        align-items:stretch;
+        --home:#83b7ff;
+        --away:#ff627d;
+    }
+    .report-full .match-report-tactic-card-home { grid-area:home; }
+    .report-full .match-report-tactic-card-away { grid-area:away; }
+    .report-full .match-report-data { grid-area:stats; padding:12px; display:flex; flex-direction:column; }
+    .report-full .match-report-tactic-card { align-self:stretch; display:flex; flex-direction:column; }
+    .report-full .match-report-pitch { flex:1; }
+    .report-full .report-metrics { flex:1; align-content:space-evenly; }
+    .report-full .match-report-card { min-width:0; overflow-wrap:anywhere; }
+    .report-full .report-chart { justify-content:center; gap:10px; }
+    .report-full .report-chart svg { display:block; height:auto; }
+    .report-full .report-timeline .match-report-goal { font-size:12px; gap:5px; }
+    .report-full .report-timeline .match-report-goal-main { min-width:0; }
+    .report-full .report-lower > section { padding:10px; }
+    .report-full .match-report-pitch {
+        aspect-ratio:auto; min-height:clamp(550px,32vw,690px); padding:10px 4px; margin-top:14px;
+        background:radial-gradient(circle closest-side,transparent 25%,#ffffff18 26%,transparent 27%),
+            linear-gradient(transparent 49.8%,#ffffff20 50%,transparent 50.2%),
+            repeating-linear-gradient(#ffffff03 0 43px,transparent 43px 86px),linear-gradient(#0b353f,#092337);
+    }
+    .report-full .match-report-pitch::before, .report-full .match-report-pitch::after { display:none; }
+    .report-full .match-report-pitch-row { min-height:0; }
+    .report-full .match-report-pitch-row { gap:3px; }
+    .report-full .match-report-player-node { min-width:0; flex:1; }
+    .report-full .match-report-player-name { max-width:100%; overflow-wrap:anywhere; white-space:normal; }
+    .report-full .match-report-shirt { width:41px; height:30px; }
+    .report-full .match-report-player-name { font-size:clamp(11px,.76vw,15px); }
+    .report-full .match-report-player-badge { margin-top:2px; }
+    .report-full .match-report-player-badge :is(b,em) { font:600 11px "Segoe UI"; padding:2px 4px; }
+    .report-full .match-report-player-badge b { background:#515b68; }
+    .report-full .match-report-player-badge b[data-rating="good"] { background:#637707; }
+    .report-full .match-report-player-badge b[data-rating="great"] { background:#137b22; }
+    .report-full .match-report-card, .report-full .match-report-tactic-card { background:#08162b; border-top:1px solid #335276; min-width:0; }
+    .report-full summary { cursor:pointer; font:600 clamp(14px,1.05vw,21px) "Segoe UI"; letter-spacing:-.25px; list-style:none; }
+    .report-full summary::after { content:"+"; float:right; color:#79ddff; }
+    .report-full details[open] > summary::after { content:"⌄"; }
+    .report-full summary small { color:#79ddff; margin-left:6px; }
+    .report-full .match-report-tactic-card:not([open]), .report-full .report-chart:not([open]) { display:block; }
+    .report-full .report-chart[open] { display:block; }
+    .report-full .report-chart .report-legend { font-size:clamp(10px,.72vw,14px); margin:10px 0; }
+    .report-full .report-chart svg { aspect-ratio:1.55; margin:8px auto 4px; }
+    .report-full .report-chart small { font-size:clamp(11px,.75vw,14px); }
+    .report-full .report-chart .plot-labels { display:flex; justify-content:space-between; color:#b7cce3; font-size:11px; }
+    .report-full .report-chart .plot-labels span:first-child { color:var(--home); }
+    .report-full .report-chart .plot-labels span:last-child { color:var(--away); }
+    .report-full .report-event .match-report-goal { font:500 clamp(12px,.85vw,16px)/1.35 "Segoe UI"; }
+    .report-full .report-event .match-report-goal-main em { font:400 clamp(11px,.74vw,14px) "Segoe UI"; }
+    .report-full .report-event .match-report-goal i { background:none; box-shadow:none; border:0; }
+    .report-full .report-event .match-report-goal-minute { background:none; border:none; }
+    .report-full .report-result { font-size:clamp(12px,.9vw,17px); }
+    .report-full .report-shots div { font-size:clamp(14px,.9vw,18px); }
+    .report-full .report-legend img { width:22px; height:22px; vertical-align:middle; object-fit:contain; margin-inline:5px; }
+    @media(min-width:1151px) {
+        .report-full { grid-template-rows:minmax(min-content,59fr) minmax(min-content,41fr); }
+        .report-full .match-report-tactic-card { align-self:start; }
+        .report-full .report-map-home, .report-full .report-map-away { align-self:stretch; }
+    }
+    .report-full .report-result { color:#79ddff; display:block; text-align:center; font-size:14px; margin:14px 0; }
+    .report-full .report-shots summary { margin-bottom:12px; }
+    .report-full .report-shots div { padding:7px 0; font:16px "Segoe UI"; }
+    .report-full .report-lower > details { padding:clamp(8px,.75vw,16px); }
+    .report-full .report-lower { gap:clamp(8px,.72vw,15px); }
+    .report-full .report-metrics { grid-template-rows:repeat(5,1fr); grid-auto-flow:column; margin:7px 0; gap:8px 1vw; }
+    .report-full .match-report-data { padding:1vw 1.4vw; }
+    .report-full .match-report-stat { align-self:center; padding:0; }
+    .report-full .match-report-stat-label { font:400 clamp(12px,.9vw,17px) "Segoe UI"; color:#b7cce3; margin-bottom:9px; }
+    .report-full .match-report-stat-row { grid-template-columns:2.8em minmax(0,1fr) 2.8em; gap:3px; font:500 clamp(12px,.9vw,17px) "Segoe UI"; font-variant-numeric:tabular-nums; }
+    .report-full .match-report-bars { gap:4px; }
+    .report-full .match-report-bars::before { display:none; }
+    .report-full .match-report-bars .home { background:var(--home); }
+    .report-full .match-report-bars .away { background:var(--away); }
+    .report-full .report-legend { font:600 clamp(14px,1.12vw,22px) "Segoe UI"; }
+    .report-full .report-expand, .report-stats-dialog button { color:#79ddff; background:none; border:none; font:600 15px "Segoe UI"; cursor:pointer; padding:4px 12px; }
+    .report-stats-dialog { width:min(600px,94%); max-height:90vh; background:#08162b; color:white; border:1px solid #335276; padding:22px; }
+    .report-stats-dialog form { text-align:right; }
+    .report-stats-dialog .match-report-stat { margin:12px 0; }
+    .report-stats-dialog::backdrop { background:#030513de; }
+    .report-legend { display:flex; justify-content:space-between; gap:12px; font:600 16px "Segoe UI"; margin-bottom:12px; }
+    .report-legend span:first-child { color:var(--home); }
+    .report-legend span:last-child { color:var(--away); text-align:right; }
+    .report-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 14px; }
+    .report-metrics .match-report-stat { padding:5px 0; border-top:0; }
+    .report-metrics .match-report-stat-label { min-height:2.4em; display:grid; align-items:end; line-height:1.2; }
+    .report-metrics .match-report-stat-row { grid-template-columns:32px minmax(0,1fr) 32px; gap:5px; font-size:12px; }
+    .report-lower { grid-area:lower; display:grid; grid-template-columns:repeat(var(--panels),minmax(0,1fr)); gap:12px; }
+    .report-map-home { grid-area:left; }
+    .report-map-away { grid-area:right; }
+    .report-lower > section, .report-shots { padding:14px; }
+    .report-shots { height:100%; }
+    .report-shots div { display:flex; gap:12px; padding:8px 0; border-bottom:1px solid #223857; }
+    .report-shots b { width:32px; text-align:right; color:#79ddff; }
+    .report-chart { display:flex; flex-direction:column; justify-content:space-between; }
+    .report-chart svg { width:100%; overflow:visible; }
+    .report-chart .axis { stroke:#57728f; fill:none; }
+    .report-chart .home { fill:var(--home); }
+    .report-chart .away { fill:var(--away); }
+    .report-chart path:is(.home,.away) { fill:none; stroke-width:2; stroke:var(--home); }
+    .report-chart path.away { stroke:var(--away); }
+    .report-chart small { display:block; color:#bfd1e8; text-align:center; margin-top:8px; }
+    .report-event { padding:6px 0; border-bottom:1px solid #223857; }
+    .report-event.away .match-report-goal-minute { color:var(--away); }
+    .report-event.home .match-report-goal-minute { color:var(--home); }
+    @media(min-width:1151px) and (max-width:1300px) {
+        .report-full { gap:9px; padding:10px; }
+        .report-full .report-lower, .report-full .report-metrics { gap:6px; }
+        .report-full .report-lower > section { padding:6px; }
+        .report-full .match-report-card h3 { font-size:15px; }
+        .report-full .match-report-stat-label { font-size:12px; }
+        .report-full .match-report-player-name { font-size:10px; }
+        .report-full .match-report-tactic-card { padding:6px; }
+    }
+    @media(max-width:1150px) {
+        .report-full { grid-template-columns:1fr 1fr; grid-template-areas:"home away" "stats stats" "lower lower" "left right"; }
+        .report-full .match-report-pitch { min-height:570px; }
+        .report-lower { grid-template-columns:repeat(var(--panels),minmax(0,1fr)); }
+    }
+    @media(max-width:720px) {
+        .report-full { grid-template-columns:1fr; grid-template-areas:"home" "away" "stats" "lower" "left" "right"; }
+        .report-lower { grid-template-columns:1fr; }
+        .report-full .report-metrics { grid-template-columns:1fr; grid-template-rows:none; grid-auto-flow:row; }
+        .report-full .match-report-pitch { min-height:440px; }
+        .match-report-player-name { font-size:10px; }
+    }
+}
+
+
 .league-table-wrap {
     overflow-x: auto;
     padding-bottom: 0;

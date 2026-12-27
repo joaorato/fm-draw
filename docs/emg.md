@@ -38,6 +38,8 @@ The proposed catalog includes 36 regular league rules, six league legends, 26 Wo
 
 ## Report intake and verification
 
+New imports use layout "full" and js/ui/report-full.js. Archived reports keep the original markup. The builder validates reviewed charts, optional shotMap and shirtColors. Keep review files outside the public tree. The longest bar reaches 95% of its half and the other is proportional. A zero value has no fill.
+
 Follow the actual .claude/skills/fm-match-report/SKILL.md. Preserve historical report structure. New layout: centered score, large flanking formations first, centered compact statistics with proportionate bars, momentum/events/xG aligned with shot maps below. Never invent old data. Where supported, report_crop.py --charts creates review data only. Verify against original. Approximate dominant shirt colors independently for outfield and goalkeeper, omit uncertain values. Ignore sponsors. Normalized graph coordinates are not exact minutes or xG. Use printed totals. Never publish source crops or review JSON.
 - After an authorized import verify fixtureKey and fixture.report, run node scripts/report_lint.js --all and node scripts/validate_goals.js. Confirm no unresolved or ambiguous splits and no score disagreements. Verify attribution separately. Leave imports uncommitted for review.
 - Run node --check on changed JS, node scripts/build_assets.js --verify for changed asset paths. Check the relevant data and interactions. Follow repo browser permissions. Test no-report fallbacks, ties, duplicate imports, dropdown navigation and unchanged historic scores. Report what was tested and what remains unverified.

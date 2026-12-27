@@ -96,7 +96,67 @@ function jogadorJs(jogador) {
     return `reportPlayer(${args.join(", ")})`;
 }
 
+function validateShirtColors(colors) {
+    if (colors === undefined) return;
+    const validKeys = (obj, allowed) => obj && typeof obj === "object"
+        && !Array.isArray(obj) && Object.keys(obj).length > 0
+        && Object.keys(obj).every(key => allowed.includes(key));
+    if (!validKeys(colors, ["home", "away"]) || Object.values(colors).some(side =>
+        !validKeys(side, ["primary", "secondary", "keeper"])
+        || Object.values(side).some(color => typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)))) {
+        throw new Error("Invalid shirtColors: expected home/away with #RRGGBB values.");
+    }
+}
+
+function validateReportExtras(t) {
+    const charts = t.charts;
+    const unit = n => Number.isFinite(n) && n >= 0 && n <= 1;
+    const points = list => Array.isArray(list) && list.every(pair =>
+        Array.isArray(pair) && pair.length === 2 && pair.every(unit));
+    if (charts !== undefined) {
+        if (!charts || charts.reviewed !== true || Object.keys(charts).some(key =>
+            !["reviewed", "momentum", "xgPlot", "goalIcons"].includes(key))) {
+            throw new Error("Use only reviewed chart geometry.");
+        }
+        if (charts.momentum !== undefined && (!Array.isArray(charts.momentum) || charts.momentum.length !== 18 ||
+            !charts.momentum.every(n => n === null || Number.isFinite(n) && Math.abs(n) <= 1))) {
+            throw new Error("Invalid momentum columns.");
+        }
+        if (charts.xgPlot !== undefined && (!charts.xgPlot || !["home","away"].every(side => {
+            const list = charts.xgPlot[side];
+            return points(list) && list.length >= 2 && list.every(([x,y],i) =>
+                !i || x > list[i-1][0] && y >= list[i-1][1]);
+        }))) throw new Error("Invalid normalized xG traces.");
+        if (charts.goalIcons !== undefined && (!charts.xgPlot || !points(charts.goalIcons) ||
+            charts.goalIcons.length !== Number(t.score.home) + Number(t.score.away))) {
+            throw new Error("Check goal markers against the score.");
+        }
+    }
+    if (t.shotMap !== undefined) {
+        const map = t.shotMap;
+        if (!map || !Object.keys(map).length || Object.keys(map).some(side =>
+            !["home","away"].includes(side) || !map[side] || !Object.keys(map[side]).length ||
+            Object.entries(map[side]).some(([key,value]) => !["target","saved","missed","blocked"].includes(key)
+                || !Number.isInteger(value) || value < 0))) throw new Error("Invalid shot map.");
+        for (const [side, shots] of Object.entries(map)) {
+            const index = side === "home" ? 1 : 2;
+            const value = label => Number(t.stats.find(row => row[0] === label)?.[index]);
+            if (shots.target !== undefined && shots.target !== value("Remates à Baliza")) {
+                throw new Error("Shots on target disagree with match stats.");
+            }
+            if ([shots.target,shots.missed,shots.blocked].every(Number.isInteger) &&
+                shots.target + shots.missed + shots.blocked !== value("Remates")) {
+                throw new Error("Shot map disagrees with total shots.");
+            }
+        }
+    }
+}
+
 function relatorioJs(t, fixtureKey) {
+    validateShirtColors(t.shirtColors);
+    validateReportExtras(t);
+    const extras = ["layout","shirtColors","charts","shotMap"].filter(key => t[key] !== undefined)
+        .map(key => key + ": " + JSON.stringify(t[key]) + ",\n        ").join("");
     let lado = (side) => {
         let l = t.lineups[side];
         let linhas = l.rows.map((linha) => `                [${linha.map(jogadorJs).join(", ")}]`).join(",\n");
@@ -113,7 +173,7 @@ function relatorioJs(t, fixtureKey) {
         playerOfMatch: ${jsString(t.playerOfMatch.name)},
         rating: ${jsString(t.playerOfMatch.rating)},
         coaches: { home: ${jsString(t.coaches.home)}, away: ${jsString(t.coaches.away)} },
-        formations: {
+        ${extras}formations: {
             home: ${lado("home")},
             away: ${lado("away")}
         },
@@ -474,6 +534,17 @@ function escrever(t, fixtureKey, ficheiroPadrao, destinoPedido) {
     return { ficheiro: destino, novo: true };
 }
 
+function prepareReportLayout(t, archived) {
+    if (!archived) {
+        t.layout = "full";
+        return;
+    }
+    t.layout = archived.layout;
+    for (const key of ["shirtColors","charts","shotMap"]) {
+        if (archived.layout !== "full" || t[key] === undefined) t[key] = archived[key];
+    }
+}
+
 function main() {
     let caminho = process.argv[2];
     if (!caminho) {
@@ -504,6 +575,10 @@ function main() {
     let fixtureKey = fixture?.fixtureKey || null;
     let ficheiroPadrao = ficheiroRelatorios(liga);
 
+    // Never backfill archived reports or drop saved colours on correction.
+    prepareReportLayout(t, fixture?.report);
+    validateShirtColors(t.shirtColors);
+    validateReportExtras(t);
     let { erros, avisos } = validar(t, dados, fixture);
 
     console.log(`fixtureKey: ${fixtureKey || "(não consegui construir — verifica a data)"}`);
@@ -538,4 +613,5 @@ function main() {
     }
 }
 
-main();
+if (require.main === module) main();
+module.exports = { prepareReportLayout, relatorioJs };

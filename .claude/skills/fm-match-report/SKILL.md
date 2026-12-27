@@ -75,6 +75,43 @@ Quando o pedido é só uma parte do relatório — corrigir os onzes, por exempl
 JSON vai completo à mesma, porque o `--write` reescreve o relatório todo, mas
 tudo o que ele leva sai do print e não do que estava gravado.
 
+## Chart review for new screenshots
+
+Run the standard crop command with --charts for the full-width post-match
+layout. Inspect charts-review.json in the output directory. Review the
+original image before accepting any shirtColors. Check warnings, bar signs,
+step shapes and goal icon count. The 18 momentum values use signed relative
+heights. xgPlot and goalIcons contain normalized plot coordinates from the
+bottom left, never exact minutes or xG values. Use the printed xG totals.
+Do not infer missing values or copy the review file into published reports.
+Use the normal manual workflow when the layout is unsupported.
+
+## Reviewed data for new reports
+
+The builder sets layout to "full" on first import. Preserve the existing layout on correction. Copy only verified fields into the transcription. For charts use a charts object with reviewed set to true and the accepted momentum, xgPlot and optional goalIcons fields. Omit uncertain traces and use null for unreadable momentum columns. Never include warnings or reviewRequired. Include shotMap with home and away objects containing only observed integer fields target, saved, missed and blocked. Saved shots are part of shots on target. Check target + missed + blocked against total shots. Omit missing panels. Recheck saved geometry when correcting scores.
+
+## Shirt colours for new reports
+
+Read the original colour screenshot before cropping. For each side, compare
+several outfield shirts and read the goalkeeper separately. Ignore logos,
+sponsors, numbers, shadows and patterns. Use approximate dominant RGB colours
+in six-digit hex. Include a clearly visible secondary colour when useful.
+Never infer colours from the crest, chart bars or home/away designation.
+Omit uncertain fields, sides or the whole object. Do not backfill older games.
+For example, add this optional top-level field to the transcription:
+
+```json
+"shirtColors": {
+    "home": { "primary": "#86A6E5", "keeper": "#08793D" },
+    "away": { "primary": "#F8F8F8", "secondary": "#C61930", "keeper": "#273E7C" }
+}
+```
+
+Use a builder that supports shirtColors. Otherwise flag the missing support.
+On correction, retain saved colours. Verify the generated diff before reporting
+success. When visible, include "Passes Progressivos" after "Cantos" in stats
+in addition to the standard metrics. Never estimate exact chart series.
+
 ## O JSON
 
 Exemplo da Liga Croata (as equipas e os treinadores de cada competição estão nas referências):

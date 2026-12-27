@@ -34,9 +34,9 @@ function renderMatchReportStats(report) {
     return report.stats.map((stat) => {
         let homeValue = getReportStatNumber(stat.home);
         let awayValue = getReportStatNumber(stat.away);
-        let total = homeValue + awayValue || 1;
-        let homeWidth = Math.max(4, (homeValue / total) * 100);
-        let awayWidth = Math.max(4, (awayValue / total) * 100);
+        const maximum = Math.max(homeValue, awayValue, 0) || 1;
+        const homeWidth = Math.max(0, homeValue / maximum * 95);
+        const awayWidth = Math.max(0, awayValue / maximum * 95);
         return `
             <div class="match-report-stat">
                 <div class="match-report-stat-label">${stat.label}</div>
@@ -345,7 +345,7 @@ function getReportFormation(report, side) {
     let formation = report.formations?.[side];
     if (!formation) return { name: "Sem dados", players: [] };
     if (typeof formation === "string") {
-        let fallbackFormation = getFallbackDetailedFormation(report, side);
+        let fallbackFormation = report.layout === "full" ? null : getFallbackDetailedFormation(report, side);
         if (fallbackFormation) {
             return {
                 name: formation || inferThreeCenterBackFormationName(fallbackFormation) || fallbackFormation.name || "Sem dados",
@@ -368,7 +368,7 @@ function getReportFormation(report, side) {
     };
 }
 
-function renderFormationPlayer(player, scorers = new Set()) {
+function renderFormationPlayer(player, scorers = new Set(), kit) {
     if (!player) return "";
     if (typeof player === "string") {
         player = { pos: player };
@@ -385,12 +385,16 @@ function renderFormationPlayer(player, scorers = new Set()) {
         return `<span class="match-report-player-node is-placeholder"><span class="match-report-player-pos-only">${position}</span></span>`;
     }
 
+    const color = /^(GR|GRC|GK)$/i.test(position) ? kit?.keeper : kit?.primary;
+    const shirt = /^#[0-9a-f]{6}$/i.test(color) ? color : "";
+    const ink = shirt && parseInt(shirt.slice(1,3),16) * .299 + parseInt(shirt.slice(3,5),16) * .587 +
+        parseInt(shirt.slice(5),16) * .114 > 145 ? "#071328" : "#fff";
     return `
         <span class="match-report-player-node" title="${[number ? `#${number}` : "", name, position, rating].filter(Boolean).join(" · ")}">
             ${hasGoal ? `<span class="match-report-player-goal" aria-hidden="true">⚽</span>` : ""}
-            <span class="match-report-shirt">${number}</span>
+            <span class="match-report-shirt"${shirt ? ` style="background:${shirt};color:${ink}"` : ""}>${number}</span>
             <span class="match-report-player-badge">
-                ${rating ? `<b>${rating}</b>` : ""}
+                ${rating ? `<b data-rating="${getReportStatNumber(rating) >= 8 ? "great" : getReportStatNumber(rating) >= 7 ? "good" : "neutral"}">${rating}</b>` : ""}
                 ${position ? `<em>${position}</em>` : ""}
             </span>
             ${name ? `<span class="match-report-player-name">${name}</span>` : ""}
@@ -415,7 +419,7 @@ function renderFormationPitch(report, side) {
                 let extremos = !alas && frontThree && isFrontThreeWingerRow(rows, index);
                 return `
                 <div class="match-report-pitch-row match-report-pitch-row-${index + 1}${alas ? " match-report-pitch-row-alas" : ""}${extremos ? " match-report-pitch-row-extremos" : ""}" style="--row-count:${row.length}; --row-index:${index + 1}; --total-rows:${totalRows};">
-                    ${row.map((player) => renderFormationPlayer(player, scorers)).join("")}
+                    ${row.map((player) => renderFormationPlayer(player, scorers, report.layout === "full" ? report.shirtColors?.[side] : null)).join("")}
                 </div>
                 `;
             }).join("")}
@@ -441,6 +445,12 @@ function renderFormationTeamHeader(report, side) {
 
 function renderMatchReportTacticCard(report, side) {
     if (!report.formations) return "";
+    if (report.layout === "full") {
+        return `<details open class="match-report-tactic-card match-report-tactic-card-${side}">
+            <summary>Formação · ${escapeAttribute(report.fixture[side])} <small>${escapeAttribute(getReportFormation(report, side).name)}</small></summary>
+            ${renderFormationPitch(report, side)}
+        </details>`;
+    }
     return `
         <section class="match-report-tactic-card match-report-tactic-card-${side}" aria-label="Formação ${side === "home" ? "da equipa da casa" : "da equipa visitante"}">
             ${renderFormationTeamHeader(report, side)}
@@ -479,7 +489,7 @@ function openMatchReport(reportId) {
                     <span class="match-report-mvp">&#9733; ${report.playerOfMatch} <b>${report.rating}</b></span>
                 </div>
             </header>
-            <div class="match-report-body">
+            ${report.layout === "full" ? renderFullMatchReport(report) : `<div class="match-report-body">
                 ${renderMatchReportTacticCard(report, "home")}
                 <div class="match-report-center">
                     <section class="match-report-card match-report-events">
@@ -495,7 +505,7 @@ function openMatchReport(reportId) {
                     </section>
                 </div>
                 ${renderMatchReportTacticCard(report, "away")}
-            </div>
+            </div>`}
         </article>
     `;
     document.body.appendChild(modal);

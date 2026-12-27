@@ -12,7 +12,7 @@ function node() {
         innerHTML: "", textContent: "", hidden: true, dataset: {}, style: {}, children: [],
         classList: { add: (...items) => items.forEach((item) => classes.add(item)), remove: (...items) => items.forEach((item) => classes.delete(item)), contains: (item) => classes.has(item), toggle: (item, active) => active ? classes.add(item) : classes.delete(item) },
         setAttribute() {}, addEventListener() {}, querySelectorAll: () => [], querySelector: () => null,
-        appendChild(child) { this.children.push(child); }, pause() {}, scrollIntoView() {}
+        appendChild(child) { this.children.push(child); }, pause() {}, scrollIntoView() {}, remove() {}
     };
 }
 const elements = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => [match[1], node()]));
@@ -383,6 +383,46 @@ for (const league of run("getEditionLeagues('fm26')")) {
     }
 }
 assert.equal(reports.size, run("croatiaMatchReports.length + worldCupMatchReports.length"));
+const reportLayouts = run(`(() => {
+    const body = document.body;
+    const original = body.appendChild;
+    let markup;
+    body.appendChild = modal => { markup = modal.innerHTML; };
+    const failures = [];
+    try {
+        for (const league of leagues) {
+            for (const {report} of league.fixtures) {
+                if (!report || report.layout === "full") continue;
+                openMatchReport(report.id);
+                if (markup.includes("report-full") || !markup.includes("match-report-center") ||
+                    markup.indexOf("Eventos do jogo") > markup.indexOf("Dados do jogo") ||
+                    !markup.includes(getFixtureScoreLabel(report.fixture))) failures.push(report.id);
+                closeOverlay(overlayStack.at(-1).el);
+            }
+        }
+    } finally {
+        body.appendChild = original;
+    }
+    return failures;
+})()`);
+assert.deepEqual([...reportLayouts], []);
+const fullReport = run(`(() => {
+    const original = worldCupFixtures.find(f => f.round === "final").report;
+    const report = { ...original, layout:"full", shirtColors:{home:{primary:"#FFFFFF",keeper:"#008030"}} };
+    const basic = renderFullMatchReport(report);
+    report.charts = {momentum:Array(18).fill(.5), xgPlot:{home:[[.1,.2],[.4,.7]],away:[[.2,.1],[.5,.4]]}};
+    report.shotMap = {home:{target:7},away:{target:14}};
+    return [basic,renderFullMatchReport(report)];
+})()`);
+assert.doesNotMatch(fullReport[0], /report-chart|report-shots/);
+assert.match(fullReport[1], /Ímpeto de jogo/);
+assert.match(fullReport[1], /Histórico de xG/);
+assert.match(fullReport[1], /#FFFFFF/);
+assert.match(fullReport[1], /#008030/);
+assert.equal(fullReport[1].match(/class="match-report-shirt"/g).length, 22);
+assert.equal(fullReport[1].match(/Mapa de remates/g).length, 2);
+assert.equal(fullReport[1].split("<dialog")[0].match(/class="match-report-stat"/g).length, run("worldCupFixtures.find(f => f.round === 'final').report.stats.length"));
+assert.match(run("renderMatchReportStats({stats:[{label:'Test',home:0,away:4}]})"), /width:0%.*\s+.*width:95%/);
 assert.equal(run("worldCupThirdPlaced.filter(row => row.apurado).length"), 8);
 assert.ok(run("worldCupGroupTables.every(g => g.concluido && g.rows.every(r => r.j === 3 && r.pts === r.v * 3 + r.e))"));
 for (const coach of run("coachProfiles")) {

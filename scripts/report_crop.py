@@ -113,6 +113,7 @@ def main():
     parser.add_argument("--out", default=None, help="Pasta de destino (por omissão, ao lado da imagem).")
     parser.add_argument("--box", default=None, help="Recorte à medida: x0,y0,x1,y1 em pixéis.")
     parser.add_argument("--scale", type=int, default=None, help="Fator de ampliação.")
+    parser.add_argument("--charts", action="store_true", help="Extract approximate chart geometry for review.")
     args = parser.parse_args()
 
     imagem = Image.open(args.screenshot).convert("RGB")
@@ -120,6 +121,12 @@ def main():
 
     destino = args.out or os.path.join(os.path.dirname(os.path.abspath(args.screenshot)), "crops")
     os.makedirs(destino, exist_ok=True)
+
+    if args.charts:
+        from report_charts import write_chart_review
+        review = os.path.join(destino, "charts-review.json")
+        write_chart_review(imagem, review)
+        print(f"Review approximate chart data: {review}")
 
     if args.box:
         try:
