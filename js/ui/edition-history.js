@@ -41,15 +41,7 @@ function renderEditionEmpty(copy) {
 }
 
 function renderEditionSelector() {
-    document.getElementById("homeEdition").innerHTML = emgEditions.map((edition) =>
-        `<option value="${edition.id}" ${edition.id === selectedEditionId ? "selected" : ""}>${escapeAttribute(edition.nome)}</option>`
-    ).join("");
-    document.getElementById("editionSelector").innerHTML = `
-        <span class="edition-caption">Edição</span>
-        <div class="edition-tabs" role="group" aria-label="Edição do Football Manager">
-            ${emgEditions.map((edition) => `<button type="button" onclick="selectEdition('${edition.id}')" aria-pressed="${edition.id === selectedEditionId}">${edition.nome}</button>`).join("")}
-        </div>
-        <span class="edition-status">${emgEditions.find((edition) => edition.id === selectedEditionId).estado}</span>`;
+    document.getElementById("editionSelector").innerHTML = editionMenu("siteEdition", selectedEditionId, "selectEdition");
     document.getElementById("generalEditionLabel").textContent = `Pontos · ${getSelectedEditionName()}`;
 }
 
@@ -205,7 +197,7 @@ function fameNewsContext(rule, coach, record) {
     return `<span class="fame-news-context">${matches.length === 1 ? `<span>${escapeAttribute(matches[0])}</span>` : ""}${escapeAttribute(evidence)}</span>`;
 }
 function renderFameNews(now = Date.now()) {
-    const slides = activeFameNews(selectedEditionId, now);
+    const slides = activeFameNews("all", now);
     if (!slides.length) return "";
     const items = slides.map(({coach, rule, record}, index) => {
         const media = resolveCoachMedia(coach);
@@ -324,14 +316,14 @@ function openFameNews(coachId, ruleId) {
 function renderEditionHome() {
     if (fameNewsTimer) clearInterval(fameNewsTimer);
     const root = document.getElementById("editionHome");
-    const editionLeagues = getEditionLeagues(selectedEditionId);
+    const editionLeagues = getEditionLeagues("all");
     const standings = buildGeneralStandings(editionLeagues);
     if (!standings.length) {
-        root.innerHTML = `<div class="edition-empty"><span class="history-kicker">${escapeAttribute(getSelectedEditionName())}</span>
+        root.innerHTML = `<div class="edition-empty"><span class="history-kicker">Histórico EMG</span>
             <h1>O próximo capítulo está por escrever</h1>
             <p>À espera do primeiro sorteio. Os pontos de cada edição começam do zero.</p>
             <button type="button" class="home-primary" onclick="setActiveTab('draw')">Sorteios ${homeIcon("arrow")}</button>
-            <button type="button" class="history-button" onclick="selectEdition('fm26')">Revisitar o FM26</button></div>`;
+            </div>`;
         return;
     }
     const live = editionLeagues.find((league) => league.status === "live");
@@ -340,8 +332,8 @@ function renderEditionHome() {
     const media = coach && resolveCoachMedia(coach);
     const portrait = media?.profilePhotos.find((file) => file.endsWith("/" + coach.assetFolder + "_profile.webp"))
         || media?.profilePhotos[0] || media?.cardPhoto;
-    const label = selectedEditionId === "all" ? "Líder histórico" : live ? "Líder provisório" : "Campeão da Liga EMG";
-    const recap = buildEditionRetrospective(selectedEditionId);
+    const label = "Líder histórico";
+    const recap = buildEditionRetrospective("all");
     const matches = live ? recap.humanMatches.filter((match) => match.league === live)
         .sort((a, b) => getFixtureDateSortValue(b.fixture) - getFixtureDateSortValue(a.fixture)).slice(0, 2)
         : homeHighlights(recap);
@@ -362,12 +354,12 @@ function renderEditionHome() {
             <div class="home-width">
                 ${portrait ? `<img class="home-portrait" alt="" src="${escapeAttribute(portrait)}">` : ""}
                 <div class="home-story">
-                    <div class="home-kicker">${homeIcon("crown")} ${label} <span>${escapeAttribute(getSelectedEditionName())}</span></div>
+                    <div class="home-kicker">${homeIcon("crown")} ${label} <span>Histórico EMG</span></div>
                     <h1>${getCoachLinkMarkup(leader.jogador)} <strong>${formatPoints(leader.total)} <small>pts</small></strong></h1>
                     <p>${live ? "Classificação provisória com os pontos em projeção." : "Uns levam os títulos. Outros levam as desculpas."}</p>
                     <div class="home-actions">
-                        <button class="home-primary" type="button" onclick="setActiveTab('general')">Ver classificação ${homeIcon("arrow")}</button>
-                        <button class="home-duel" type="button" onclick="openHeadToHead()" aria-controls="headToHead" title="Compara os resultados de dois treinadores">
+                        <button class="home-primary" type="button" onclick="selectEdition('all'); setActiveTab('general')">Ver classificação ${homeIcon("arrow")}</button>
+                        <button class="home-duel" type="button" onclick="selectEdition('all'); openHeadToHead()" aria-controls="headToHead" title="Compara os resultados de dois treinadores">
                             <span aria-hidden="true">VS</span> Frente a frente ${homeIcon("arrow")}
                         </button>
                     </div>
@@ -393,7 +385,7 @@ function renderEditionHome() {
 
 function openHeadToHead() {
     setActiveTab("duel");
-    document.querySelector("#headToHead select")?.focus({ preventScroll: true });
+    document.querySelector("#duelLeague .league-main-select")?.focus({ preventScroll: true });
 }
 
 function selectDuel(first, second) {
@@ -414,12 +406,16 @@ function pickDuelCoach(name) {
     document.querySelector("#headToHead [data-coach-index='" + coachProfiles.findIndex(c => c.nome === name) + "']")?.focus({ preventScroll: true });
 }
 
+function selectDuelLeague(id) {
+    updateHeadToHead("league", id);
+}
+
 function updateHeadToHead(field, value) {
     if (field === "league") {
         headToHeadLeague = value;
         pendingCoach = "";
         renderHeadToHead();
-        document.querySelector("#headToHead select")?.focus({ preventScroll: true });
+        document.querySelector("#duelLeague .league-main-select")?.focus({ preventScroll: true });
         return;
     }
     const first = field === "first" ? value : headToHeadFirst;
@@ -504,9 +500,9 @@ function renderHeadToHead() {
     const saved = lastDuel && (first !== lastDuel[0] || second !== lastDuel[1]);
     root.innerHTML = `
         <div class="toolbar"><h1>Frente a frente</h1>
-            <select aria-label="Competição" onchange="updateHeadToHead('league', this.value)">
-            <option value="all">Todas as competições</option>
-            ${leaguesInEdition.map(l => `<option value="${l.id}" ${l.id === headToHeadLeague ? "selected" : ""}>${l.nome}</option>`).join("")}</select>
+            ${competitionMenu("duelLeague", "Competição", headToHeadLeague, [
+                { id: "all", nome: "Todas as competições" }, ...leaguesInEdition
+            ], "selectDuelLeague")}
         </div>
         ${stats ? `<section id="duelHero" tabindex="-1" aria-live="polite">
             <img class="portrait" src="${photo(first)}" alt=""><img class="portrait right" src="${photo(second)}" alt="">

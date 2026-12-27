@@ -324,15 +324,15 @@ function renderLeagueLiveCards(league) {
                         `).join("")}
                     </div>
                     <button class="league-news-arrow" type="button" onclick="event.stopPropagation(); stepLeagueNews('${league.id}', 1)" aria-label="Notícia seguinte">›</button>
+                    <button type="button" class="press-play" onclick="event.stopPropagation(); toggleNewsPlayback(this, '${league.id}')" aria-label="${pausedLeagueLivePages.has(league.id) ? "Reproduzir" : "Pausar"} carrossel">${pausedLeagueLivePages.has(league.id) ? "▶" : "Ⅱ"}</button>
+                    <span class="press-count">${String(activeNewsIndex + 1).padStart(2, "0")} / ${String(newsItems.length).padStart(2, "0")}</span>
                 </div>
             `
             : "";
 
         return `
             <section class="league-side-card league-live-panel-card" data-league-live-panel="${league.id}">
-                <div class="league-side-head centered">
-                    <strong>Notícias</strong>
-                </div>
+
                 <article class="league-live-page is-news${liveNewsClass}" style="${visual.style}" data-live-page="noticias" onclick="openLeagueNewsArticle('${league.id}', ${activeNewsIndex})" onkeydown="if(event.target === this && (event.key === 'Enter' || event.key === ' ')){ event.preventDefault(); this.click(); }" role="button" tabindex="0" aria-label="Abrir notícia completa">
                     <div class="league-live-page-content">
                         <div class="league-live-page-kicker">
@@ -403,6 +403,44 @@ function selectLeagueLivePage(leagueId, pageId) {
     setLeagueLivePage(leagueId, pageId);
 }
 
+function toggleNewsPlayback(button, id) {
+    const resume = pausedLeagueLivePages.has(id);
+    if (resume) {
+        pausedLeagueLivePages.delete(id);
+        scheduleLeagueLiveAutoAdvance(leagues.find(item => item.id === id));
+    } else {
+        pausedLeagueLivePages.add(id);
+        stopLeagueLiveAutoAdvance();
+    }
+    button.textContent = resume ? "Ⅱ" : "▶";
+    button.setAttribute("aria-label", resume ? "Pausar carrossel" : "Reproduzir carrossel");
+}
+
+function openSeasonArchive(id) {
+    const league = leagues.find(item => item.id === id);
+    const news = league?.livePages?.find(page => page.id === "noticias")?.news;
+    if (!news?.length) return;
+    const modal = document.createElement("div");
+    modal.className = "press-archive";
+    modal.innerHTML = `<section role="dialog" aria-modal="true" aria-labelledby="archiveHeading">
+        <div class="press-header">
+            <h2 id="archiveHeading">Arquivo <span>/　${escapeAttribute(league.nome)} · ${news.length} notícias</span></h2>
+            <button type="button">Fechar　×</button>
+        </div>
+        <div class="season-archive">${news.map((item, index) => {
+            const visual = getLeagueNewsVisual(item);
+            return `<button type="button" onclick="openLeagueNewsArticle('${id}', ${index})">
+                <img loading="lazy" alt="" src="${escapeAttribute(visual.image)}" style="${visual.style}" class="${visual.cardClass}">
+                <span>${String(index + 1).padStart(2, "0")}</span>${escapeAttribute(item.title || item.cardTitle)}
+            </button>`;
+        }).join("")}</div></section>`;
+    const close = () => closeOverlay(modal);
+    modal.querySelector("button").onclick = close;
+    modal.onclick = event => { if (event.target === modal) close(); };
+    document.body.appendChild(modal);
+    openOverlay(modal, { onEscape: close });
+}
+
 function selectLeagueNews(leagueId, index) {
     let league = leagues.find((entry) => entry.id === leagueId);
     let newsPage = league?.livePages?.find((page) => page.id === "noticias");
@@ -450,35 +488,10 @@ function openLeagueNewsArticle(leagueId, index) {
 
     let { article, index: activeIndex, total } = newsData;
     let visual = getLeagueNewsVisual(article);
-    let copyBlocks = Array.isArray(article.copy) ? article.copy : [article.copy].filter(Boolean);
-    let articleModifiers = [
-        visual.articleClass,
-        copyBlocks.length > 4 ? "is-long-read" : ""
-    ].filter(Boolean).join(" ");
-    let articleClass = `league-news-article-dialog${articleModifiers ? ` ${articleModifiers}` : ""}`;
     let articleTitle = article.articleTitle || article.title;
     let title = article.highlight
         ? articleTitle.replace(article.highlight, `<span>${article.highlight}</span>`)
         : articleTitle;
-    let introCopyMarkup = renderLeagueNewsCopy(copyBlocks.slice(0, 1));
-    let sideCopyMarkup = renderLeagueNewsCopy(copyBlocks.slice(1));
-    let quoteMarkup = article.quote
-        ? `
-            <aside class="league-news-article-quote">
-                <span>“</span>
-                <p>${article.quote}</p>
-                ${article.quoteBy ? `<strong>— ${article.quoteBy}</strong>` : ""}
-            </aside>
-        `
-        : "";
-    let sideMarkup = sideCopyMarkup || quoteMarkup
-        ? `
-            <div class="league-news-article-side">
-                ${sideCopyMarkup ? `<div class="league-news-article-side-text">${sideCopyMarkup}</div>` : ""}
-                ${quoteMarkup}
-            </div>
-        `
-        : "";
     let articleDots = total > 1
         ? `
             <div class="league-news-article-dots" aria-label="Indicador de notícias">
@@ -516,25 +529,20 @@ function openLeagueNewsArticle(leagueId, index) {
     modal.className = "league-news-article-modal";
     modal.innerHTML = `
         <div class="league-news-article-backdrop" onclick="closeLeagueNewsArticle()"></div>
-        <article class="${articleClass}" style="${visual.style}" role="dialog" aria-modal="true" aria-label="Notícia">
-            <button class="league-news-article-close" type="button" onclick="closeLeagueNewsArticle()" aria-label="Fechar notícia">×</button>
+        <article class="league-news-article-dialog" style="${visual.style}" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+            <div class="press-header">
+                <span>${escapeAttribute(article.eyebrow || "Sala de imprensa")}</span>
+                <button class="league-news-article-close" type="button" onclick="closeLeagueNewsArticle()">Fechar　×</button>
+            </div>
+            <img class="press-cover ${visual.articleClass}" src="${escapeAttribute(visual.image)}" alt="">
             <section class="league-news-article-body">
-                <div class="league-news-article-copy">
-                    <div class="league-live-page-kicker">
-                        <span class="league-live-status-dot"></span>
-                        <span>${article.eyebrow || "Sala de imprensa"}</span>
-                    </div>
-                    <h2 class="league-news-article-title">${title}</h2>
-                    <div class="league-news-article-divider"></div>
-                    <div class="league-news-article-text">
-                        ${introCopyMarkup}
-                    </div>
-                </div>
-                ${sideMarkup}
+                <h2 id="storyTitle" class="league-news-article-title">${title}</h2>
+                ${renderLeagueNewsCopy(article.copy)}
+                ${article.quote ? `<blockquote>${article.quote}${article.quoteBy ? `<small>${article.quoteBy}</small>` : ""}</blockquote>` : ""}
             </section>
             ${articleDots}
+            ${articleArrows}
         </article>
-        ${articleArrows}
     `;
 
     document.body.appendChild(modal);
@@ -545,6 +553,9 @@ function closeLeagueNewsArticle() {
     let modal = document.getElementById("leagueNewsArticleModal");
     if (!modal) return;
     closeOverlay(modal);
+    if (document.querySelector("#pastView.active [data-league-live-panel]")) {
+        refreshLeagueLowerPanel(activeLeagueId);
+    }
 }
 
 function stepLeagueLivePage(leagueId, direction = 1) {
@@ -587,7 +598,7 @@ function scheduleLeagueLiveAutoAdvance(league) {
 
     leagueLiveAutoTimer = setTimeout(() => {
         if (league.id !== activeLeagueId || !document.getElementById("pastView").classList.contains("active")) return;
-        if (document.hidden || document.activeElement?.closest(".league-live-panel-card")) {
+        if (document.hidden || overlayStack.length || document.activeElement?.closest(".league-live-panel-card") && !document.activeElement.matches(".press-play")) {
             scheduleLeagueLiveAutoAdvance(league);
             return;
         }

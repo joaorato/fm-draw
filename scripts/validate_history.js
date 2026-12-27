@@ -38,7 +38,7 @@ assert.equal(run("buildGeneralStandings(getEditionLeagues('fm27')).length"), 0);
 assert.equal(run("buildGeneralStandings(getEditionLeagues('fm26'))[0].jogador"), "Gonçalo");
 assert.equal(run("buildGeneralStandings(getEditionLeagues('fm26'))[0].total"), 42);
 const cover = elements.get("editionHome").innerHTML;
-assert.match(cover, /Campeão da Liga EMG/);
+assert.match(cover, /Líder histórico/);
 assert.match(cover, /goncalo_profile.webp/);
 assert.match(cover, /\+42 /);
 assert.match(cover, /NK Lokomotiva/);
@@ -48,7 +48,7 @@ assert.match(cover, /3-9/);
 assert.match(cover, /7-1/);
 assert.equal((cover.match(/class="home-competition"/g) || []).length, 3);
 run("leagues.find(l => l.id === 'croatia').status = 'live'; renderEditionHome()");
-assert.match(elements.get("editionHome").innerHTML, /Líder provisório/);
+assert.match(elements.get("editionHome").innerHTML, /Líder histórico/);
 assert.match(elements.get("editionHome").innerHTML, /Últimos jogos/);
 assert.match(elements.get("editionHome").innerHTML, /openLeagueNewsArticle/);
 run("leagues.find(l => l.id === 'croatia').status = 'completed'");
@@ -85,7 +85,9 @@ run("selectEdition('fm27')");
 run("setActiveTab('past', false)");
 assert.ok(timers.size > 0, "O seletor global não desativa as notícias em Ligas");
 run("setActiveTab('home', false)");
-for (const id of ["editionHome", "editionHistory", "headToHead", "scoreTable"]) {
+assert.match(elements.get("editionHome").innerHTML, /Líder histórico/);
+assert.match(elements.get("editionHome").innerHTML, /\+42 /);
+for (const id of ["editionHistory", "headToHead", "scoreTable"]) {
     assert.match(elements.get(id).innerHTML, /próximo capítulo/, id);
 }
 // Ligas e sorteios têm seletores próprios e não herdam um filtro invisível.
@@ -101,8 +103,8 @@ const career = run("JSON.stringify(getCoachStats(coachProfiles[0]))");
 run("setCoachStatsScope('fm26')");
 assert.equal(run("JSON.stringify(getCoachStats(coachProfiles[0]))"), career);
 const scopes = run("renderCoachStatsMarkup(coachProfiles[0])");
-assert.equal((scopes.match(/<select /g) || []).length, 1);
-assert.equal((scopes.match(/<option /g) || []).length, 3);
+assert.equal((scopes.match(/id="careerEdition"/g) || []).length, 1);
+assert.equal((scopes.match(/data-value="/g) || []).length, 3);
 run("openCoachModal(coachProfiles[1].id, true)");
 assert.equal(run("coachStatsScope"), "all", "Cada treinador abre no histórico");
 run("setCoachStatsScope('fm27'); closeCoachModal(); openCoachModal(coachProfiles[1].id)");
@@ -246,7 +248,7 @@ assert.equal(run("headToHeadSecond"), "", "O atalho não escolhe um adversário 
 run("updateHeadToHead('second', coachProfiles[0].nome)");
 const selectedPair = run("[headToHeadFirst, headToHeadSecond, headToHeadLeague].join('|')");
 assert.equal(elements.get("headToHead").innerHTML.split('class="tile"').length - 1, run("coachProfiles.length"));
-assert.equal(elements.get("headToHead").innerHTML.split('aria-pressed="true"').length - 1, 2);
+assert.equal(elements.get("headToHead").innerHTML.match(/class="tile"[^>]*aria-pressed="true"/g)?.length, 2);
 run("updateHeadToHead('first', headToHeadSecond); updateHeadToHead('second', headToHeadFirst)");
 assert.equal(run("[headToHeadFirst, headToHeadSecond, headToHeadLeague].join('|')"), selectedPair);
 run("swapHeadToHead()");

@@ -92,11 +92,7 @@ function bindSeasonRecords(panel, league) {
 
 function renderSeasonSections(league) {
     const news = league.livePages?.find(page => page.id === "noticias")?.news || [];
-    const archive = news.map((item, index) => `
-        <button type="button" onclick="openLeagueNewsArticle('${league.id}', ${index})">
-            ${escapeAttribute(item.title || item.cardTitle)}
-        </button>
-    `).join("");
+
     return `
         <div class="season-results">
             ${renderLeagueCalendar(league)}
@@ -109,13 +105,13 @@ function renderSeasonSections(league) {
                 <summary>Transferências <span>${league.transfers.length} movimentos</span></summary>
                 ${renderLeagueTransfers(league)}
             </details>` : ""}
-        ${archive ? `
+        ${news.length ? `
             <section class="season-press">
+                <div class="press-header">
+                    <h2>Notícias <span>/　${escapeAttribute(league.nome)}</span></h2>
+                    <button type="button" onclick="openSeasonArchive('${league.id}')">Ver todas as notícias　↗</button>
+                </div>
                 ${renderLeagueLiveCards(league)}
-                <details>
-                    <summary>Ver todas as notícias <span>${news.length} artigos</span></summary>
-                    <div class="season-archive">${archive}</div>
-                </details>
             </section>` : ""}
     `;
 }
@@ -149,7 +145,12 @@ function refreshLeagueLowerPanel(leagueId, options = {}) {
         return;
     }
 
+    const focusIndex = [...livePanel.querySelectorAll("[tabindex='0'], button")].indexOf(document.activeElement);
     livePanel.outerHTML = renderLeagueLiveCards(league);
+    if (focusIndex >= 0) {
+        const updated = panel.querySelector(`[data-league-live-panel="${leagueId}"]`);
+        updated?.querySelectorAll("[tabindex='0'], button")[focusIndex]?.focus({ preventScroll: true });
+    }
     if (options.restartAuto) scheduleLeagueLiveAutoAdvance(league);
 }
 

@@ -133,7 +133,7 @@ function activeFameNews(edition, now = Date.now(), records = publishedFames) {
         const rule = publicFameRules.find(item => item.id === record.ruleId);
         const published = Date.parse(record.publishedAt);
         const hours = rule?.level === 2 ? 168 : rule?.level === 1 ? 72 : 0;
-        if (!record.id || record.edition !== edition || record.revoked ||
+        if (!record.id || (edition !== "all" && record.edition !== edition) || record.revoked ||
             !Number.isFinite(published) || published > now || now >= published + hours * 3600000 ||
             !Object.hasOwn(rule.earned, record.coachId)) continue;
         const coach = coachProfiles.find(item => item.id === record.coachId);

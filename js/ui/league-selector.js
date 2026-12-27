@@ -53,7 +53,27 @@ function closeMainLeagueMenu() {
 // aparece antes deste no documento, por isso um querySelector solto apanhava o
 // dropdown errado.
 function toggleMainLeagueMenu() {
-    let menu = document.querySelector("#leagueSelector .league-main-select-wrap");
+    toggleCompetitionMenu(document.querySelector("#leagueSelector .league-main-select-wrap"));
+}
+
+function editionMenu(id, value, action) {
+    return competitionMenu(id, "Edição", value, emgEditions, action);
+}
+
+function competitionMenu(id, label, value, choices, action) {
+    const current = choices.find(item => item.id === value) || choices[0];
+    return `<div class="league-main-select-wrap" id="${id}">
+        <button type="button" class="league-main-select" aria-expanded="false"
+            aria-label="${label} · ${escapeAttribute(current.nome)}" onclick="toggleCompetitionMenu(this.parentElement)">${escapeAttribute(current.nome)}</button>
+        <div class="league-main-menu">
+            ${choices.map(item => `<button type="button" class="league-main-option ${current === item ? "active" : ""}"
+                aria-pressed="${current === item}" data-value="${escapeAttribute(item.id)}"
+                onclick="closeMainLeagueMenu(); ${action}(this.dataset.value); document.querySelector('#${id} .league-main-select')?.focus({preventScroll:true})">${escapeAttribute(item.nome)}</button>`).join("")}
+        </div>
+    </div>`;
+}
+
+function toggleCompetitionMenu(menu) {
     if (!menu) return;
     let willOpen = !menu.classList.contains("open");
     closeMainLeagueMenu();

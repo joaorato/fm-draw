@@ -158,10 +158,7 @@ function getCoachPhotoPosition(coach, photoPath) {
 function renderCoachStatsMarkup(coach) {
     let stats = getCoachStats(coach);
     const scopeMarkup = `<div class="career-head"><h3>Carreira EMG</h3>
-        <label class="coach-stats-scope">Edição
-            <select onchange="setCoachStatsScope(this.value)">${["all", "fm26", "fm27"].map(id =>
-                `<option value="${id}"${coachStatsScope === id ? " selected" : ""}>${id === "all" ? "Histórico EMG" : id.toUpperCase()}</option>`).join("")}</select>
-        </label></div>`;
+        <div class="coach-stats-scope">Edição ${editionMenu("careerEdition", coachStatsScope, "setCoachStatsScope")}</div></div>`;
     return scopeMarkup + (stats
         ? `
             <div class="coach-modal-stats-grid">

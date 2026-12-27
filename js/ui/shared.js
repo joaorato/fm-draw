@@ -57,7 +57,7 @@ function closeOverlay(el, { show } = {}) {
 document.addEventListener("keydown", (event) => {
     const top = overlayStack.at(-1);
     if (event.key === "Escape") {
-        if (top) top.onEscape?.();
+        if (top && !document.querySelector(".league-main-select-wrap.open")) top.onEscape?.();
         else {
             const trigger = document.querySelector(".league-main-select-wrap.open .league-main-select");
             closeMainLeagueMenu();

@@ -51,7 +51,7 @@ const croatiaLivePages = [
                             type: "photo",
                             cardPosition: "60% 36%",
                             cardSize: "cover",
-                            articlePosition: "62% 38%",
+                            articlePosition: "62% 26%",
                             articleSize: "cover",
                             readability: "strong"
                         },
@@ -104,7 +104,7 @@ const croatiaLivePages = [
                             type: "photo",
                             cardPosition: "24% 32%",
                             cardSize: "cover",
-                            articlePosition: "58% 38%",
+                            articlePosition: "58% 16%",
                             articleSize: "cover",
                             readability: "strong"
                         },
@@ -240,7 +240,7 @@ const croatiaLivePages = [
                             type: "photo",
                             cardPosition: "34% 20%",
                             cardSize: "cover",
-                            articlePosition: "50% 20%",
+                            articlePosition: "50% 15%",
                             articleSize: "cover",
                             readability: "strong"
                         },
@@ -371,9 +371,9 @@ const croatiaLivePages = [
                         image: "assets/treinadores/goncalo/zepjobes_noticia.webp",
                         visual: {
                             type: "photo",
-                            cardPosition: "8% 36%",
+                            cardPosition: "8% 0%",
                             cardSize: "cover",
-                            articlePosition: "50% 38%",
+                            articlePosition: "50% 0%",
                             articleSize: "cover",
                             readability: "strong"
                         },
@@ -436,7 +436,7 @@ const croatiaLivePages = [
                             type: "photo",
                             cardPosition: "50% 50%",
                             cardSize: "cover",
-                            articlePosition: "54% 38%",
+                            articlePosition: "54% 49%",
                             articleSize: "cover",
                             readability: "strong"
                         },
@@ -477,9 +477,9 @@ const croatiaLivePages = [
                         image: "assets/treinadores/rato/rato_profile7.webp",
                         visual: {
                             type: "photo",
-                            cardPosition: "50% 38%",
+                            cardPosition: "50% 12%",
                             cardSize: "cover",
-                            articlePosition: "50% 42%",
+                            articlePosition: "50% 14%",
                             articleSize: "cover",
                             readability: "strong"
                         },
@@ -530,7 +530,7 @@ const croatiaLivePages = [
                             type: "photo",
                             cardPosition: "48% 42%",
                             cardSize: "cover",
-                            articlePosition: "52% 44%",
+                            articlePosition: "52% 26%",
                             articleSize: "cover",
                             readability: "strong"
                         },
@@ -571,9 +571,9 @@ const croatiaLivePages = [
                         image: "assets/treinadores/chico/chico_profile4.webp",
                         visual: {
                             type: "photo",
-                            cardPosition: "55% 40%",
+                            cardPosition: "55% 23%",
                             cardSize: "cover",
-                            articlePosition: "55% 38%",
+                            articlePosition: "55% 22%",
                             articleSize: "cover",
                             readability: "strong"
                         },
@@ -606,9 +606,9 @@ const croatiaLivePages = [
                         image: "assets/treinadores/painatal/painatal_news2.webp",
                         visual: {
                             type: "photo",
-                            cardPosition: "58% 42%",
+                            cardPosition: "58% 8%",
                             cardSize: "cover",
-                            articlePosition: "60% center",
+                            articlePosition: "60% 8%",
                             articleSize: "cover"
                         },
                         quote: "O problema não é jogar até aos 96. O problema é nunca sabermos quando acaba.",
@@ -659,9 +659,9 @@ const croatiaLivePages = [
                         image: "assets/treinadores/hugo/hugo_profile3.webp",
                         visual: {
                             type: "portrait",
-                            cardPosition: "72% 42%",
+                            cardPosition: "72% 25%",
                             cardSize: "cover",
-                            articlePosition: "68% 42%",
+                            articlePosition: "68% 31%",
                             articleSize: "cover"
                         },
                         quote: "Hoje em dia o futebol evolui muito rápido. Temos de estudar constantemente.",

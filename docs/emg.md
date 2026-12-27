@@ -12,6 +12,9 @@ The following sections describe product requirements, including future work. The
 
 Desktop review notes
 
+- Home always uses the combined EMG history and includes eligible announcements from every edition. Keep the edition control off Home. Its standings and duel shortcuts open historical data. Use the same navy background and navigation geometry on every route.
+- Reuse the league menu styling and keyboard behaviour for editions, career and duel competitions. Keep the league news archive outside the refreshed carousel. Check cardPosition and articlePosition independently at 1280 and 1920 px, keeping faces visible and logos contained.
+
 - Keep Croatian and Scottish standings at full panel width. Place bonuses and merits underneath. Keep header cells aligned with the diagonal points column. The calendar retains independent scrolling.
 - Keep the main fame tied to its competition badge. Preserve zero as valid evidence. Home announcements show the published evidence and include match context only for an unambiguous fixture. Do not publish sample announcements for visual testing.
 - The league and draw menus share keyboard behaviour. Closed options must stay out of the tab order. Escape returns focus to the trigger.
