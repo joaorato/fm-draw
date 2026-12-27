@@ -188,7 +188,7 @@ function homeHighlights(recap) {
 }
 
 function fameNewsContext(rule, coach, record) {
-    const evidence = String(rule.earned[coach.id] ?? "");
+    const evidence = String(record?.evidence ?? rule.earned[coach.id] ?? "");
     const score = evidence.replace(/[–—]/g, "-");
     const matches = [];
     for (const league of leagues) {
@@ -204,34 +204,114 @@ function fameNewsContext(rule, coach, record) {
     }
     return `<span class="fame-news-context">${matches.length === 1 ? `<span>${escapeAttribute(matches[0])}</span>` : ""}${escapeAttribute(evidence)}</span>`;
 }
-
-function renderFameNews() {
-    const slides = activeFameNews(selectedEditionId);
+function renderFameNews(now = Date.now()) {
+    const slides = activeFameNews(selectedEditionId, now);
     if (!slides.length) return "";
-    return `<section class="home-width fame-news" aria-label="Famas descobertas">
-        ${slides.map(({coach, rule, record}, index) => `<button type="button" class="fame-news-slide level-${rule.level}"
-            ${index ? "hidden" : ""} onclick="openFameNews('${coach.id}', '${rule.id}')">
-            <img src="${escapeAttribute(resolveCoachMedia(coach).cardPhoto)}" alt="">
-            <span><small>${rule.level === 2 ? "◆◆◆　Fama lendária" : "◆◆　Fama rara"} descoberta</small>
-            <strong>${escapeAttribute(coach.nome)} e ${escapeAttribute(rule.name)}</strong></span>
+    const items = slides.map(({coach, rule, record}, index) => {
+        const media = resolveCoachMedia(coach);
+        const portrait = media.profilePhotos.find(file => file.endsWith("/" + coach.assetFolder + "_profile.webp")) || media.cardPhoto;
+        const diamonds = rule.level === 2 ? "◆◆◆" : "◆◆";
+        const title = record.title || rule.name;
+        const paragraphs = record.paragraphs || [rule.description];
+        const article = paragraphs.map(text => {
+            const parts = text.split(title).map(escapeAttribute);
+            return `<p>${parts.join("<b>" + escapeAttribute(title) + "</b>")}</p>`;
+        }).join("");
+        return `<button type="button" class="fame-news-slide level-${rule.level}" aria-haspopup="dialog"
+            aria-controls="fameStory${index}" ${index ? "hidden" : ""}>
+            <span class="fame-photo" data-coach="${escapeAttribute(coach.id)}"><img src="${escapeAttribute(portrait)}" alt=""></span>
+            <span><small>${diamonds}　${rule.level === 2 ? "Lendária" : "Rara"} · ${escapeAttribute(coach.nome)}</small>
+            <strong>${escapeAttribute(title)}</strong></span>
             ${fameNewsContext(rule, coach, record)}
-            <span class="fame-news-link">Ver descoberta　→</span>
-        </button>`).join("")}
+            <span class="fame-news-link">Ler notícia →</span>
+        </button>
+        <dialog id="fameStory${index}" class="fame-story level-${rule.level}" aria-labelledby="fameHeadline${index}">
+            <form method="dialog"><button aria-label="Fechar notícia" autofocus>×</button></form>
+            <small>${diamonds}　${escapeAttribute(record.dateline || rule.name)}</small>
+            <h2 id="fameHeadline${index}">${escapeAttribute(record.headline || title)}</h2>
+            <p><b>${escapeAttribute(record.evidence ?? rule.earned[coach.id])}</b></p>
+            ${article}
+            <button type="button" data-coach="${escapeAttribute(coach.id)}" data-rule="${escapeAttribute(rule.id)}">Ver a descoberta no perfil de ${escapeAttribute(coach.nome)} →</button>
+        </dialog>`;
+    });
+    return `<section class="home-width fame-news" aria-label="Famas descobertas">
+        ${items.join("")}
         ${slides.length > 1 ? `<div class="fame-news-nav">
-            <button type="button" aria-label="Notícia anterior" onclick="stepFameNews(-1)">‹</button>
-            <span aria-live="polite">1 / ${slides.length}</span>
-            <button type="button" aria-label="Notícia seguinte" onclick="stepFameNews(1)">›</button>
+            <button type="button" aria-label="Notícia anterior" data-step="-1">‹</button>
+            <span>01 / ${String(slides.length).padStart(2, "0")}</span>
+            <button type="button" aria-label="Notícia seguinte" data-step="1">›</button>
+            <button type="button" aria-label="Pausar notícias" data-pause>Ⅱ</button>
         </div>` : ""}
     </section>`;
 }
 
-function stepFameNews(direction) {
-    const slides = [...document.querySelectorAll(".fame-news-slide")];
-    const current = slides.findIndex(slide => !slide.hidden);
-    const next = (current + direction + slides.length) % slides.length;
-    slides[current].hidden = true;
-    slides[next].hidden = false;
-    document.querySelector(".fame-news-nav span").textContent = `${next + 1} / ${slides.length}`;
+let fameNewsTimer;
+function bindFameNews(root) {
+    const box = root.querySelector(".fame-news");
+    if (!box) return;
+    const slides = [...box.querySelectorAll(".fame-news-slide")];
+    const pause = box.querySelector("[data-pause]");
+    let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let startX = null;
+    let dragged = false;
+    function step(direction) {
+        const current = slides.findIndex(slide => !slide.hidden);
+        const next = (current + direction + slides.length) % slides.length;
+        slides[current].hidden = true;
+        slides[next].hidden = false;
+        box.querySelector(".fame-news-nav span").textContent =
+            [next + 1, slides.length].map(value => String(value).padStart(2, "0")).join(" / ");
+    }
+    slides.forEach(button => {
+        const dialog = document.getElementById(button.getAttribute("aria-controls"));
+        const link = dialog.querySelector("[data-rule]");
+        link.onclick = () => {
+            dialog.close();
+            openFameNews(link.dataset.coach, link.dataset.rule);
+        };
+        dialog.onclick = event => {
+            if (event.target !== dialog) return;
+            const rect = dialog.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right ||
+                event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        };
+        button.onclick = event => {
+            if (!dragged || !event.detail) dialog.showModal();
+        };
+        if (!pause) return;
+        button.onpointerdown = event => {
+            if (!event.isPrimary || event.button !== 0) return;
+            dragged = false;
+            startX = event.clientX;
+            button.setPointerCapture(event.pointerId);
+        };
+        button.onpointercancel = () => { startX = null; };
+        button.onpointerup = event => {
+            if (startX === null) return;
+            const distance = event.clientX - startX;
+            startX = null;
+            dragged = Math.abs(distance) > 36;
+            if (dragged) step(distance < 0 ? 1 : -1);
+        };
+    });
+    if (!pause) return;
+    box.querySelectorAll("[data-step]").forEach(button => {
+        button.onclick = () => step(Number(button.dataset.step));
+    });
+    function updatePause() {
+        pause.textContent = paused ? "▷" : "Ⅱ";
+        pause.setAttribute("aria-label", paused ? "Retomar notícias" : "Pausar notícias");
+    }
+    pause.onclick = event => {
+        paused = !paused;
+        updatePause();
+        if (!paused && event.detail) pause.blur();
+    };
+    updatePause();
+    fameNewsTimer = setInterval(() => {
+        if (!paused && !document.hidden && box.offsetWidth && startX === null &&
+            !box.matches(":hover,:focus-within") && !box.querySelector("dialog[open]")) step(1);
+    }, 8000);
 }
 
 function openFameNews(coachId, ruleId) {
@@ -242,6 +322,7 @@ function openFameNews(coachId, ruleId) {
 }
 
 function renderEditionHome() {
+    if (fameNewsTimer) clearInterval(fameNewsTimer);
     const root = document.getElementById("editionHome");
     const editionLeagues = getEditionLeagues(selectedEditionId);
     const standings = buildGeneralStandings(editionLeagues);
@@ -306,6 +387,7 @@ function renderEditionHome() {
                 ${matches.map(homeMatch).join("") || "<p>A aguardar os primeiros resultados.</p>"}
             </section>
         </div>`;
+    bindFameNews(root);
     bindHistoryMatches(root);
 }
 

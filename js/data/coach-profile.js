@@ -99,8 +99,33 @@ const coachFameCatalog = [
     {"id":"mundial-o-diplomata","name":"O diplomata","level":0,"description":"Empatar pelo menos duas vezes na fase de grupos.","earned":{"nabais":"Estados Unidos"}},
     {"id":"mundial-a-medalha-de-chocolate","name":"A medalha de chocolate","level":0,"description":"Terminar em quarto lugar.","earned":{"rato":"Alemanha"}}
 ];
-// Only approved discoveries belong here. Historical awards are never announcements.
-const publishedFames = [];
+// Explicitly approved articles only. Match dates and publication dates are independent.
+const publishedFames = [
+    {
+        id: JSON.stringify(["secretas-o-trauma-nacional", "painatal", "fm26", "mundial", "Mundial 2026", "2026-07-19-portugal-inglaterra"]),
+        ruleId: "secretas-o-trauma-nacional", coachId: "painatal", edition: "fm26",
+        competition: "mundial", event: "2026-07-19-portugal-inglaterra", publishedAt: "2026-12-27T02:29:00Z",
+        title: "O Trauma Nacional", headline: "Painatal e o Trauma Nacional",
+        dateline: "Mundial 2026 · 19 jul", evidence: "Portugal 3–9 Inglaterra",
+        paragraphs: [
+            "Sete jogos, sete vitórias. A Portugal faltava só uma para levantar a taça. Depois chegou Bellingham.",
+            "Até aos 22 minutos, a final estava empatada a um. Aos 29, Bellingham já tinha um hat-trick e a Inglaterra de Chico ganhava por 4–1. Rafael Leão ainda bisou, mas o último golo português já só fez o 3–7.",
+            "Chico levou a taça. Painatal estreou uma fama lendária que ninguém queria descobrir. O Trauma Nacional fica reservado a quem sofrer pelo menos nove golos numa final internacional."
+        ]
+    },
+    {
+        id: JSON.stringify(["secretas-nove-para-a-historia", "chico", "fm26", "mundial", "Mundial 2026", "2026-07-19-portugal-inglaterra"]),
+        ruleId: "secretas-nove-para-a-historia", coachId: "chico", edition: "fm26",
+        competition: "mundial", event: "2026-07-19-portugal-inglaterra", publishedAt: "2026-12-27T02:29:00Z",
+        title: "Nove para a história", headline: "Chico · Nove para a história",
+        dateline: "Mundial 2026 · 19 jul", evidence: "Portugal 3–9 Inglaterra",
+        paragraphs: [
+            "Aos três minutos, Gordon abriu o marcador. Portugal ainda empatou, mas Bellingham respondeu com três golos em sete minutos.",
+            "A Inglaterra chegou ao intervalo a ganhar por 4–2. Na segunda parte, Palmer, Gordon, Saka e Rogers, por duas vezes, completaram uma final de doze golos.",
+            "Chico estreou «Nove para a história». Para lhe fazer companhia, o próximo treinador terá de marcar pelo menos nove golos numa final internacional."
+        ]
+    }
+];
 
 function activeFameNews(edition, now = Date.now(), records = publishedFames) {
     const active = new Map();
@@ -115,7 +140,7 @@ function activeFameNews(edition, now = Date.now(), records = publishedFames) {
         if (coach) active.set(record.id, { record, coach, rule, published });
     }
     return [...active.values()].sort((a, b) => b.published - a.published ||
-        b.rule.level - a.rule.level || a.record.id.localeCompare(b.record.id));
+        b.rule.level - a.rule.level);
 }
 
 function evaluateTableFames(league) {

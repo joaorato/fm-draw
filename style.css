@@ -9835,9 +9835,13 @@ button:disabled {
 .fame-news-slide { display:flex; flex:1; align-items:center; gap:clamp(12px,3vw,42px); text-align:left; color:white;
     background:linear-gradient(110deg,#142c50,#0d1e39); border:0; border-top:1px solid var(--tone); padding:0; cursor:pointer; }
 .fame-news-slide[hidden] { display:none; }
-.fame-news-slide.level-1 { --tone:#6cddff; }
-.fame-news-slide.level-2 { --tone:#ffda80; }
-.fame-news-slide img { width:16%; height:124px; object-fit:cover; object-position:center 4%; mask-image:linear-gradient(90deg,black 58%,transparent); }
+.fame-news .level-1 { --tone:#6cddff; }
+.fame-news .level-2 { --tone:#ffda80; }
+.fame-news-slide { touch-action:pan-y; user-select:none; }
+.fame-photo { position:relative; flex:0 0 16%; height:116px; overflow:hidden; mask-image:linear-gradient(90deg,transparent,black 25% 72%,transparent); }
+.fame-photo img { position:absolute; top:0; left:50%; transform:translateX(-50%); height:150%; max-width:none; width:auto; pointer-events:none; }
+.fame-photo[data-coach="painatal"] img { height:310%; }
+.fame-photo[data-coach="chico"] img { height:116%; }
 .fame-news .fame-news-slide { gap:clamp(10px,2vw,30px); border-radius:0; box-shadow:none; padding-right:16px; }
 .fame-news-context { margin-left:auto; font:600 15px/1.5 "Segoe UI",sans-serif; }
 .fame-news-context span { display:block; font-size:12px; color:#bcd3ec; margin-bottom:6px; }
@@ -9850,6 +9854,21 @@ button:disabled {
 @media(min-width:1100px) { .fame-news-context { flex-shrink:0; max-width:27%; text-transform:none; } }
 .fame-news-nav { display:flex; align-items:center; gap:8px; padding:12px; }
 .fame-news-nav button { border:0; color:#81dfff; background:transparent; font-size:26px; cursor:pointer; padding:8px; }
+.fame-news-nav span { white-space:nowrap; font:600 14px Oxanium,sans-serif; }
+.fame-news-nav [data-pause] { font-size:18px; }
+.fame-story {
+    background:linear-gradient(105deg,#142c50,#09182e 70%); color:white; border:0; border-top:1px solid var(--tone);
+    font:16px/1.6 "Segoe UI",sans-serif; text-align:left; border-radius:0; margin:auto;
+    padding:clamp(20px,4vw,48px); width:min(92vw,640px); max-height:90dvh; overscroll-behavior:contain;
+}
+.fame-story::backdrop { background:#010818d9; }
+.fame-story small { display:block; color:var(--tone); text-transform:uppercase; letter-spacing:1.6px; font:bold 12px Oxanium,sans-serif; margin-bottom:7px; }
+.fame-story h2 { font:italic 400 clamp(22px,2vw,30px)/1.2 var(--emg-display); letter-spacing:.025em; text-transform:uppercase; }
+.fame-story p { margin:18px 0; }
+.fame-story button { color:#79deff; font:700 16px "Segoe UI",sans-serif; text-transform:none; background:none; border:0; box-shadow:none; padding:0; cursor:pointer; }
+.fame-story form button { float:right; color:white; font-size:24px; width:36px; }
+.fame-news button:focus-visible { outline:2px solid #79deff; outline-offset:2px; }
+body:has(.fame-story[open]) { overflow:hidden; }
 @media(max-width:680px) { .fame-news { flex-direction:column; } .fame-news-slide { width:100%; } }
 .home-portrait {
     position: absolute;

@@ -196,6 +196,24 @@ const publicationCheck = run(`(() => {
     return [count(-1), count(0), count(72), count(168), activeFameNews("fm27", start, records).length];
 })()`);
 assert.deepEqual([...publicationCheck], [0, 3, 2, 0, 0]);
+const storyCheck = run(`(() => {
+    const records = publishedFames.filter(article => article.event === "2026-07-19-portugal-inglaterra");
+    const start = Date.parse(records[0].publishedAt);
+    const active = activeFameNews("fm26", start, records);
+    const html = renderFameNews(start);
+    return {
+        coaches: active.map(item => item.coach.id),
+        expired: activeFameNews("fm26", start + 168 * 3600000, records).length,
+        revoked: activeFameNews("fm26", start, records.map(record => ({ ...record, revoked: true }))).length,
+        html
+    };
+})()`);
+assert.deepEqual([...storyCheck.coaches], ["painatal", "chico"]);
+assert.equal(storyCheck.expired + storyCheck.revoked, 0);
+assert.match(storyCheck.html, /Painatal e o Trauma Nacional/);
+assert.match(storyCheck.html, /Chico · Nove para a história/);
+assert.match(storyCheck.html, /data-rule="secretas-o-trauma-nacional"/);
+assert.match(storyCheck.html, /data-rule="secretas-nove-para-a-historia"/);
 const discoveryContext = run('fameNewsContext(publicFameRules.find(rule => rule.id === "secretas-o-trauma-nacional"), getCoachById("painatal"), { edition: "fm26" })');
 assert.match(discoveryContext, /Final/i);
 assert.match(discoveryContext, /Portugal 3–9 Inglaterra/);
@@ -611,17 +629,24 @@ for (const [first, second, league, expected] of [
     run("showCompletedDraw()");
     const official = elements.get("table").innerHTML;
     assert.equal((official.match(/draw-line/g) || []).length, 8);
+    assert.doesNotMatch(official, /Nova simulação|onclick="start\(\)"/);
     run("start()");
+    assert.equal(elements.get("table").innerHTML, official);
+    assert.equal(current.children.length, 0);
+    // Exercise a future open draw without changing the historical flag in the site.
+    const openDraw = fs.readFileSync(path.join(root, "js/ui/draw.js"), "utf8")
+        .replace("const DRAW_COMPLETED = true;", "const DRAW_COMPLETED = false;");
+    const readPairs = run(`(() => { ${openDraw}\n start(); return () => resultados; })()`);
     for (let i = 0; i < 8; i++) {
         assert.equal(current.children.at(-1).textContent, "Sortear clube");
         current.children.at(-1).onclick();
         assert.equal(current.children.at(-1).textContent, "Sortear treinador");
         current.children.at(-1).onclick();
-        assert.equal(run("resultados.length"), i + 1);
+        assert.equal(readPairs().length, i + 1);
         current.children.at(-1).onclick();
     }
-    assert.equal(run("new Set(resultados.map(entry => entry.jogador)).size"), 8);
-    assert.equal(run("new Set(resultados.map(entry => entry.equipa)).size"), 8);
+    assert.equal(new Set(readPairs().map(entry => entry.jogador)).size, 8);
+    assert.equal(new Set(readPairs().map(entry => entry.equipa)).size, 8);
     run("showCompletedDraw()");
     assert.equal(elements.get("table").innerHTML, official);
     run("renderWorldCupDraw()");

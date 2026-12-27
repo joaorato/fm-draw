@@ -32,7 +32,6 @@ function shuffle(array) {
     }
 }
 
-let clubSimulation = false;
 
 function drawPortrait(name) {
     const coach = getCoachByShortName(name);
@@ -118,7 +117,7 @@ function animateRoulette(strip, cycleWidth, finalX, duration, onComplete, startX
 }
 
 function start() {
-    clubSimulation = DRAW_COMPLETED;
+    if (DRAW_COMPLETED) return;
     document.getElementById("drawHeader").hidden = true;
     document.getElementById("drawBtn").hidden = true;
 
@@ -239,7 +238,7 @@ function startTeamRoulette() {
     const player = shuffledPlayers[currentRound];
     const targetIndex = items.indexOf(targetTeam);
     current.innerHTML = `
-        <header><div><small>FM26　/　Liga Croata${clubSimulation ? " · Simulação" : ""}</small>
+        <header><div><small>FM26　/　Liga Croata</small>
         <h2>Sorteio de clubes</h2></div><aside><small>Ronda</small>${String(currentRound + 1).padStart(2,"0")} / ${String(TOTAL_ROUNDS).padStart(2,"0")}</aside></header>
         <div class="draw-progress">${jogadores.map((_, i) => `<i class="${i < currentRound ? "past" : i === currentRound ? "now" : ""}"></i>`).join("")}</div>
         <div class="draw-phase"><b>01　Clube</b><i></i><b>02　Treinador</b><i></i><b>03　Dupla</b></div>
@@ -332,7 +331,6 @@ function renderDrawHistory() {
 }
 
 function showCompletedDraw() {
-    clubSimulation = false;
     document.getElementById("drawBtn").hidden = true;
     document.getElementById("muteBtn").style.display = "none";
     showRemainingSidebars(false);
@@ -348,19 +346,14 @@ function showResults() {
     current.innerHTML = "";
     const header = document.getElementById("drawHeader");
     header.hidden = false;
-    header.querySelector("h2").textContent = clubSimulation ? "Resultado da simulação" : DRAW_COMPLETED ? "Resultado oficial" : "Resultados finais";
+    header.querySelector("h2").textContent = DRAW_COMPLETED ? "Resultado oficial" : "Resultados finais";
     table.innerHTML = `<p>Treinadores e clubes por ordem de classificação prevista</p>` +
         [...resultados].sort((a,b) => a.rank - b.rank).map(entry => `
             <div class="draw-line"><b>${entry.rank}.º</b>${drawPortrait(entry.jogador)}
             <strong>${getCoachLinkMarkup(entry.jogador, "results-player-link")}</strong><i></i>
             <img class="draw-badge" src="${entry.img}" alt=""><span>${entry.equipa}</span></div>`).join("");
     bindCoachLinks(table);
-    if (DRAW_COMPLETED) {
-        table.insertAdjacentHTML("beforeend", '<button class="action-btn" onclick="start()">Nova simulação</button>' +
-            (clubSimulation ? '<button class="action-btn" onclick="showCompletedDraw()">Ver resultado oficial</button>' : ""));
-    }
-
-    if (!clubSimulation && DISCORD_WEBHOOK) {
+    if (DISCORD_WEBHOOK) {
         let shareBtn = document.createElement("button");
         shareBtn.className = "action-btn gold";
         shareBtn.textContent = "Partilhar";
@@ -368,6 +361,6 @@ function showResults() {
         table.appendChild(shareBtn);
     }
 
-    if (clubSimulation || !DRAW_COMPLETED) scrollToElement(header);
+    if (!DRAW_COMPLETED) scrollToElement(header);
     document.getElementById("drawBtn").innerText = "Sorteio Terminado";
 }
