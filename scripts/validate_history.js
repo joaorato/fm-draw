@@ -196,6 +196,10 @@ const publicationCheck = run(`(() => {
     return [count(-1), count(0), count(72), count(168), activeFameNews("fm27", start, records).length];
 })()`);
 assert.deepEqual([...publicationCheck], [0, 3, 2, 0, 0]);
+const discoveryContext = run('fameNewsContext(publicFameRules.find(rule => rule.id === "secretas-o-trauma-nacional"), getCoachById("painatal"), { edition: "fm26" })');
+assert.match(discoveryContext, /Final/i);
+assert.match(discoveryContext, /Portugal 3–9 Inglaterra/);
+assert.match(run('fameCard({id:"test", earned:{rato:0}, level:0}, getCoachById("rato"))'), /<b>0<\/b>/);
 for (const [id, scope] of [["croatia", "croacia"], ["scotland", "escocia"]]) {
     const awards = run(`evaluateTableFames(leagues.find(l => l.id === "${id}"))`);
     const expected = run(`coachFameCatalog.filter(r => r.id.startsWith("${scope}-") &&

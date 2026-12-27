@@ -87,13 +87,17 @@ function changeRadar(name) {
 
 function fameCard(rule, coach, main = false) {
     const evidence = rule.earned[coach.id];
+    const earned = Object.hasOwn(rule.earned, coach.id);
+    const leagueId = { croacia: "croatia", escocia: "scotland", mundial: "mundial" }[rule.id.split("-")[0]];
+    const team = main && leagueId && leagues.find(league => league.id === leagueId)?.tabela.find(entry => entry.jogador === coach.nome);
     const others = coachProfiles.filter(c => c.id !== coach.id && Object.hasOwn(rule.earned, c.id));
     return `<article data-fame-id="${rule.id}" class="profile-fame level-${rule.level}${main ? " main" : ""}">
-        ${main ? "<small>Fama principal</small>" : ""}
+        ${main ? `<small>Fama principal　/　${escapeAttribute(coach.nome)}</small>` : ""}
+        ${team?.logo ? `<img class="fame-team" src="${escapeAttribute(team.logo)}" alt="${escapeAttribute(team.equipa)}">` : ""}
         <span class="fame-seal"><i aria-hidden="true">${"◆".repeat(rule.level + 1)}</i> ${["Normal", "Rara", "Lendária"][rule.level]}</span>
         <h3>${rule.name}</h3><p>${rule.description}</p>
-        <b>${evidence ? escapeAttribute(String(evidence)) : rule.season ? "A partir da " + rule.season + ".ª época" : "Por desbloquear"}</b>
-        ${others.length ? `<details><summary>${evidence ? "Também conseguiram" : "Quem conseguiu"}</summary>
+        <b>${earned ? escapeAttribute(String(evidence)) : rule.season ? "A partir da " + rule.season + ".ª época" : "Por desbloquear"}</b>
+        ${others.length ? `<details><summary>${earned ? "Também conseguiram" : "Quem conseguiu"}</summary>
             ${others.map(c => `<p>${c.nome} · ${escapeAttribute(String(rule.earned[c.id]))}</p>`).join("")}</details>` : ""}
     </article>`;
 }
@@ -119,7 +123,8 @@ function renderFameCollection(coach) {
         ${saga && fameLevel < 0 ? `<div class="saga">${fameCard(saga, coach)}<div class="saga-steps">${["Metade inferior", "Pódio", "Campeão"].map((goal,i) => `<div><small>Época ${i+1} · ${progress[i]}</small><h3>${goal}</h3></div>`).join("")}</div></div>` : ""}
         ${global ? `<p>Descobertas globais · ${18 - list.length} famas por descobrir</p>` : ""}
         ${fameLevel >= 0 ? (visible.length ? "" : "<p>Sem famas deste nível.</p>") : earned.length && earned[0] !== saga ? fameCard(earned[0], coach, true) : future ? "" : "<p>Sem famas atribuídas neste âmbito.</p>"}
-        <div class="profile-tools">
+        <div class="profile-tools fame-filters">
+            <h3>${catalog ? "Catálogo" : "Coleção"}</h3>
             ${global || future ? "" : controls([["won","Coleção · " + earned.length],["all","Catálogo · " + list.length]],showAllFames ? "all" : "won","list")}
             ${controls([[-1,"Todas"],[0,"Normal"],[1,"Rara"],[2,"Lendária"]], fameLevel, "level")}
         </div>

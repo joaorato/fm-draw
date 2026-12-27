@@ -187,15 +187,35 @@ function homeHighlights(recap) {
     return second ? [first, second] : [first];
 }
 
+function fameNewsContext(rule, coach, record) {
+    const evidence = String(rule.earned[coach.id] ?? "");
+    const score = evidence.replace(/[–—]/g, "-");
+    const matches = [];
+    for (const league of leagues) {
+        if (record?.edition && league.editionId !== record.edition) continue;
+        if (record?.competition && league.id !== record.competition) continue;
+        for (const f of league.fixtures) {
+            if (!Number.isFinite(f.homeGoals) || !Number.isFinite(f.awayGoals)) continue;
+            if (record?.event && record.event === f.fixtureKey ||
+                score === `${f.home} ${f.homeGoals}-${f.awayGoals} ${f.away}`) {
+                matches.push(`${f.competition} · ${f.date}`);
+            }
+        }
+    }
+    return `<span class="fame-news-context">${matches.length === 1 ? `<span>${escapeAttribute(matches[0])}</span>` : ""}${escapeAttribute(evidence)}</span>`;
+}
+
 function renderFameNews() {
     const slides = activeFameNews(selectedEditionId);
     if (!slides.length) return "";
     return `<section class="home-width fame-news" aria-label="Famas descobertas">
-        ${slides.map(({coach, rule}, index) => `<button type="button" class="fame-news-slide level-${rule.level}"
+        ${slides.map(({coach, rule, record}, index) => `<button type="button" class="fame-news-slide level-${rule.level}"
             ${index ? "hidden" : ""} onclick="openFameNews('${coach.id}', '${rule.id}')">
             <img src="${escapeAttribute(resolveCoachMedia(coach).cardPhoto)}" alt="">
             <span><small>${rule.level === 2 ? "◆◆◆　Fama lendária" : "◆◆　Fama rara"} descoberta</small>
-            <strong>${escapeAttribute(coach.nome)} · ${escapeAttribute(rule.name)}</strong></span>
+            <strong>${escapeAttribute(coach.nome)} e ${escapeAttribute(rule.name)}</strong></span>
+            ${fameNewsContext(rule, coach, record)}
+            <span class="fame-news-link">Ver descoberta　→</span>
         </button>`).join("")}
         ${slides.length > 1 ? `<div class="fame-news-nav">
             <button type="button" aria-label="Notícia anterior" onclick="stepFameNews(-1)">‹</button>

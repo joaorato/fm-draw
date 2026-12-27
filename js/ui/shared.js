@@ -58,7 +58,11 @@ document.addEventListener("keydown", (event) => {
     const top = overlayStack.at(-1);
     if (event.key === "Escape") {
         if (top) top.onEscape?.();
-        else closeMainLeagueMenu();
+        else {
+            const trigger = document.querySelector(".league-main-select-wrap.open .league-main-select");
+            closeMainLeagueMenu();
+            trigger?.focus({ preventScroll: true });
+        }
     }
     if (!top || event.key !== "Tab") return;
     const items = [...top.el.querySelectorAll("a[href], button, select, input, textarea, summary, [tabindex]")]

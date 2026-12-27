@@ -10,6 +10,12 @@ The following sections describe product requirements, including future work. The
 
 ## Visual contract and routes
 
+Desktop review notes
+
+- Keep Croatian and Scottish standings at full panel width. Place bonuses and merits underneath. Keep header cells aligned with the diagonal points column. The calendar retains independent scrolling.
+- Keep the main fame tied to its competition badge. Preserve zero as valid evidence. Home announcements show the published evidence and include match context only for an unambiguous fixture. Do not publish sample announcements for visual testing.
+- The league and draw menus share keyboard behaviour. Closed options must stay out of the tab order. Escape returns focus to the trigger.
+
 - Reuse Home's navy, cyan actions, restrained gold, diagonal textures, condensed navigation and strong italic display type. Straight edges and thin separators. Keep rarity cards. Fade photographs into backgrounds, choose focal points per image, protect faces and avoid central flares. Never rely on color alone. Maintain keyboard focus, readable labels and reduced motion.
 - Home: champion first, prominent but secondary Frente a frente, distinct competition symbols. One compact carousel below the champion for eligible discoveries, including simultaneous events.
 - Classificação Geral: Aligned parallel diagonal crops, no blue frame or per-row shift. Preserve the actual standings table. No internal desktop scrolling for standings, even Scotland. Sticky column headers. Calendar is an explicit exception. Mobile may scroll when necessary. Defer the full mobile audit.
