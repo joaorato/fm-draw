@@ -23,6 +23,15 @@ let wcResumePhase = "";       // fase guardada, à espera que se escolha retomar
 let wcStateLoaded = false;
 
 const WORLDCUP_STORAGE_KEY = "fm-draw-worldcup";
+let wcSimulation = false;
+
+function toggleWcSimulation() {
+    if (!WORLDCUP_DRAW_COMPLETED) return;
+    wcSimulation = !wcSimulation;
+    applyWorldCupState({});
+    wcStateLoaded = true;
+    renderWorldCupDraw();
+}
 
 /* ---------- estado guardado ---------- */
 
@@ -39,6 +48,7 @@ function readWorldCupState() {
 }
 
 function saveWorldCupState() {
+    if (WORLDCUP_DRAW_COMPLETED) return;
     try {
         localStorage.setItem(WORLDCUP_STORAGE_KEY, JSON.stringify({
             wcPhase, wcRound, wcDriver, wcGroupOwners, wcRoundPicks,
@@ -48,6 +58,7 @@ function saveWorldCupState() {
 }
 
 function clearWorldCupState() {
+    if (WORLDCUP_DRAW_COMPLETED) return;
     try {
         localStorage.removeItem(WORLDCUP_STORAGE_KEY);
     } catch (_) {}
@@ -125,7 +136,13 @@ function wcRowsUnlocked() {
 /* ---------- render ---------- */
 
 function renderWorldCupDraw() {
-    if (!wcStateLoaded) {
+    const mode = document.getElementById("wcMode");
+    mode.hidden = !WORLDCUP_DRAW_COMPLETED;
+    if (WORLDCUP_DRAW_COMPLETED) {
+        mode.innerHTML = `<span>${wcSimulation ? "Simulação · Escolhas privadas e resolução de conflitos" : "Resultado oficial"}</span>
+            <button type="button" onclick="toggleWcSimulation()">${wcSimulation ? "Ver resultado oficial" : "Nova simulação"}</button>`;
+    }
+    if (!wcStateLoaded && !WORLDCUP_DRAW_COMPLETED) {
         wcStateLoaded = true;
         let saved = readWorldCupState();
         if (saved && saved.wcPhase && saved.wcPhase !== "setup") {
@@ -137,7 +154,7 @@ function renderWorldCupDraw() {
         }
     }
 
-    if (WORLDCUP_DRAW_COMPLETED) {
+    if (WORLDCUP_DRAW_COMPLETED && !wcSimulation) {
         applyWorldCupResultsToBoard();
         renderWcBoard();
         renderWcCompleted();
@@ -183,7 +200,7 @@ function renderWcBoard() {
         // completo, worldCupDrawResults é que manda, e nem sempre respeita isso -
         // Cardoso e Gonçalo saíram ambos no grupo C e resolveram por acordo entre
         // eles, um por cada equipa, sem passar pela roleta.
-        let owners = WORLDCUP_DRAW_COMPLETED
+        let owners = WORLDCUP_DRAW_COMPLETED && !wcSimulation
             ? worldCupDrawResults.filter((entry) => entry.grupo === grupo.id).map((entry) => entry.jogador)
             : (wcGroupOwners[grupo.id] ? [wcGroupOwners[grupo.id]] : []);
         let pickers = showPicks
@@ -482,7 +499,7 @@ function renderWcResultTable(results, extra = "") {
         <div class="row">
             <div class="table-rank">${entry.grupo}</div>
             <div class="table-match">
-                <div class="table-player">${getCoachLinkMarkup(entry.jogador, "results-player-link")}</div>
+                <div class="table-player">${drawPortrait(entry.jogador)}${getCoachLinkMarkup(entry.jogador, "results-player-link")}</div>
                 <span class="table-connector" aria-hidden="true"></span>
                 <div class="table-team">
                     <img class="table-logo" src="${escapeAttribute(entry.bandeira)}" alt="${escapeAttribute(entry.equipa)}">
@@ -502,7 +519,7 @@ function renderWcResult(stage) {
     let results = buildWcResults();
     stage.innerHTML = renderWcResultTable(results, `
         <div class="wc-actions">
-            <button class="action-btn gold" type="button" onclick="wcCopyResult()">Copiar resultado</button>
+            ${wcSimulation ? "" : '<button class="action-btn gold" type="button" onclick="wcCopyResult()">Copiar resultado</button>'}
             <button class="action-btn" type="button" onclick="wcRestart()">Recomeçar</button>
         </div>
         <div class="wc-copy-out" id="wcCopyOut" hidden></div>`);
@@ -631,12 +648,9 @@ function wcSpinConflict() {
         btn.textContent = "A sortear...";
     }
 
-    spinRoulette(parent, pickers, target, ITEM_WIDTH_PLAYER, PLAYER_SPIN_LOOPS, (player) => {
-        let item = document.createElement("div");
-        item.className = "roulette-item name-item";
-        item.textContent = player;
-        return item;
-    }, () => {
+    const display = [...pickers];
+    shuffle(display);
+    spinRoulette(parent, display, display.indexOf(pickers[target]), ITEM_WIDTH_PLAYER, PLAYER_SPIN_LOOPS, drawPlayerTile, () => {
         wcConflictWinner = pickers[target];
         wcGroupOwners[groupId] = wcConflictWinner;
         saveWorldCupState();

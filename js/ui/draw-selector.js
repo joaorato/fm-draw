@@ -13,7 +13,7 @@ const draws = [
         slot: "croatiaDrawSlot",
         track: "./assets/audio/ucl.mp3",
         completed: () => DRAW_COMPLETED,
-        render: () => { if (DRAW_COMPLETED) showCompletedDraw(); }
+        render: () => { if (DRAW_COMPLETED && !clubSimulation) showCompletedDraw(); }
     },
     {
         id: "mundial",

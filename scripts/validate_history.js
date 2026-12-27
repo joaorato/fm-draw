@@ -550,3 +550,94 @@ for (const [first, second, league, expected] of [
     assert.equal(run("HASH_TO_TAB['#frente-a-frente']"), "duel");
     console.log("Frente a frente: weekly rotation, eligibility, direct route and portrait selection — OK.");
 }
+
+// Exercise the real strip with immediate reveals and both random offset limits.
+{
+    const makeTile = () => Object.assign(node(), {
+        isConnected: true, style: { setProperty() {} }, append() {},
+        insertAdjacentHTML(_, markup) { this.innerHTML += markup; }
+    });
+    context.document.createElement = makeTile;
+    context.window.innerWidth = 1920;
+    context.window.matchMedia = () => ({ matches: true });
+    const frames = [];
+    context.requestAnimationFrame = callback => frames.push(callback);
+    const moving = makeTile();
+    context.moving = moving;
+    let landed = 0;
+    context.markLanding = () => landed++;
+    run("animateRoulette(moving, 1000, -900, SPIN_DURATION, markLanding)");
+    let previous = 0;
+    let speed = Infinity;
+    for (let time = 0; time <= 7000; time += 100) {
+        frames.shift()(time);
+        const distance = -parseFloat(moving.style.transform.slice(11));
+        if (time) {
+            assert.ok(distance > previous && distance - previous < speed);
+            speed = distance - previous;
+        }
+        previous = distance;
+        assert.equal(landed, time === 7000 ? 1 : 0);
+    }
+    assert.equal(previous, 900);
+    const originalRandom = run("Math.random");
+    for (const limit of [0, 0.999999]) {
+        context.limit = limit;
+        run("Math.random = () => limit");
+        for (let count = 1; count <= 8; count++) {
+            for (let target = 0; target < count; target++) {
+                const parent = makeTile();
+                context.testParent = parent;
+                run(`spinRoulette(testParent, jogadores.slice(0,${count}), ${target}, ITEM_WIDTH_PLAYER, PLAYER_SPIN_LOOPS, drawPlayerTile, () => {})`);
+                const strip = parent.children[0].children[1].children[0];
+                const winners = strip.children.filter(item => item.classList.contains("winner"));
+                assert.equal(winners.length, 1);
+                assert.equal(winners[0].dataset.baseIndex, target);
+            }
+        }
+    }
+    context.originalRandom = originalRandom;
+    run("Math.random = originalRandom");
+    const current = makeTile();
+    current.querySelector = makeTile;
+    elements.set("current", current);
+    elements.set("coachStage", makeTile());
+    elements.get("drawHeader").querySelector = makeTile;
+    elements.set("table", makeTile());
+    run("showCompletedDraw()");
+    const official = elements.get("table").innerHTML;
+    assert.equal((official.match(/draw-line/g) || []).length, 8);
+    run("start()");
+    for (let i = 0; i < 8; i++) {
+        assert.equal(current.children.at(-1).textContent, "Sortear clube");
+        current.children.at(-1).onclick();
+        assert.equal(current.children.at(-1).textContent, "Sortear treinador");
+        current.children.at(-1).onclick();
+        assert.equal(run("resultados.length"), i + 1);
+        current.children.at(-1).onclick();
+    }
+    assert.equal(run("new Set(resultados.map(entry => entry.jogador)).size"), 8);
+    assert.equal(run("new Set(resultados.map(entry => entry.equipa)).size"), 8);
+    run("showCompletedDraw()");
+    assert.equal(elements.get("table").innerHTML, official);
+    run("renderWorldCupDraw()");
+    const world = elements.get("wcStage").innerHTML;
+    const before = savedPreferences.get("fm-draw-worldcup");
+    run("toggleWcSimulation(); wcStartDraw()");
+    assert.match(elements.get("wcStage").innerHTML, /wc-pick-input/);
+    elements.set("wcRoulette", makeTile());
+    run("wcRoundPicks = Object.fromEntries(jogadores.map((p,i) => [p,worldCupGroupIds[i === 1 ? 0 : i]])); wcConfirmReveal()");
+    assert.equal(run("wcPhase"), "conflicts");
+    run("wcSpinConflict()");
+    assert.ok(run("jogadores.slice(0,2).includes(wcConflictWinner)"));
+    run("wcAfterConflict()");
+    assert.equal(run("getWcUnassignedPlayers().length"), 1);
+    run("wcRoundPicks = { [getWcUnassignedPlayers()[0]]: worldCupGroupIds[1] }; wcConfirmReveal()");
+    run("worldCupGroupIds.slice(0,8).forEach(id => wcPickTeam(getWorldCupGroup(id).equipas[0].nome))");
+    assert.equal(run("wcPhase"), "done");
+    assert.doesNotMatch(elements.get("wcStage").innerHTML, /wcCopyResult/);
+    run("toggleWcSimulation()");
+    assert.equal(elements.get("wcStage").innerHTML, world);
+    assert.equal(savedPreferences.get("fm-draw-worldcup"), before);
+    console.log("Draws: 72 landings, eight pairings, World Cup choices and official result isolation — OK.");
+}

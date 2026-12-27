@@ -6788,35 +6788,10 @@ button:disabled {
     text-transform: uppercase;
 }
 
-.remaining-sidebar {
-    position: fixed;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 200px;
-    display: none;
-    flex-direction: column;
-    gap: 8px;
-    padding: 18px 16px;
-    border-radius: 16px;
-    border: 1px solid rgba(112, 206, 255, 0.12);
-    background: linear-gradient(180deg, rgba(7, 20, 84, 0.6), rgba(4, 12, 44, 0.8));
-    backdrop-filter: blur(10px);
-    z-index: 10;
-    max-height: 70vh;
-    overflow-y: auto;
-}
-
-.remaining-sidebar.active {
-    display: flex;
-}
-
-.remaining-sidebar.left {
-    left: 16px;
-}
-
-.remaining-sidebar.right {
-    right: 16px;
-}
+#drawPool { margin:24px 2% 0; border-top:1px solid #264463; padding-top:14px }
+#drawPool summary { cursor:pointer; color:#7bddff }
+.remaining-sidebar { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin-top:14px }
+.remaining-sidebar .remaining-title { grid-column:1/-1 }
 
 .remaining-title {
     margin-bottom: 6px;
@@ -6852,74 +6827,123 @@ button:disabled {
     object-fit: contain;
 }
 
-.roulette-container {
-    position: relative;
-    max-width: 680px;
-    width: min(680px, 92vw);
-    margin: 26px auto 0;
+/* Draw ceremony and C2 results */
+#drawView [hidden] { display:none }
+#croatiaDrawSlot .page-panel, #drawView:has(#croatiaDrawSlot.active) .draw-selector { width:min(1140px,94vw); max-width:100% }
+#croatiaDrawSlot .page-panel { background:#061125; border:0; border-radius:0; padding:0 0 24px; box-shadow:none; font-family:"Segoe UI",sans-serif }
+#drawHeader img.draw-league-logo { width:21%; height:auto; max-height:76px; object-fit:contain }
+#croatiaDrawSlot :is(.current,.table) { width:100%; max-width:none; margin:0; padding:0; gap:0 }
+#croatiaDrawSlot .draw-actions:has(button[hidden]) { display:none }
+#croatiaDrawSlot header {
+    display:flex; align-items:center; justify-content:space-between; padding:24px 4%; text-align:left;
+    background:repeating-linear-gradient(110deg,transparent 0 64px,#ffffff08 65px 66px),radial-gradient(ellipse at 16% 0,#23518d,transparent 70%),#091c39;
+    border-block:1px solid #264463;
 }
-
-.roulette-marker {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: 12px solid transparent;
-    border-right: 12px solid transparent;
-    border-top: 16px solid var(--gold);
-    filter: drop-shadow(0 0 10px rgba(var(--c-gold), 0.76));
-    z-index: 5;
-}
-
+#drawHeader img { max-width:21%; height:auto }
+#croatiaDrawSlot small { display:block; color:#7bddff; font:700 13px "Segoe UI"; letter-spacing:1.6px; text-transform:uppercase }
+#croatiaDrawSlot header h2, #current h3 { font:400 clamp(36px,5vw,65px)/1.12 var(--emg-display); transform:skew(-6deg); text-transform:uppercase; margin:8px 0 0; letter-spacing:.025em }
+#croatiaDrawSlot aside { text-align:right; color:#ffda80; font:bold 26px "Segoe UI" }
+#current h3 { color:#ffda80; font-size:clamp(25px,3vw,40px); margin-top:18px }
+#current > small { margin:20px auto 9px }
+.draw-progress { display:flex; gap:4px }
+.draw-progress i { height:3px; flex:1; background:#183052 }
+.draw-progress .past { background:#7bddff }
+.draw-progress .now { background:#ffda80 }
+.draw-phase { display:flex; align-items:center; justify-content:center; gap:14px; margin:17px auto 0; color:#91a7c7; text-transform:uppercase; font:12px "Segoe UI"; letter-spacing:1px }
+.draw-phase i { width:5%; height:1px; background:#325277 }
+[data-phase=club] .draw-phase b:first-child,[data-phase=coach] .draw-phase b:nth-child(3) { color:#7bddff }
+[data-phase=pair] .draw-phase b:last-child { color:#ffda80 }
+#drawView :is(.action-btn,#drawBtn,.draw-skip,.wc-preview button) { border-radius:3px; font:700 16px "Segoe UI"; padding:12px 26px; width:auto; letter-spacing:0; text-transform:none }
+#croatiaDrawSlot :is(.action-btn,#drawBtn) { margin:15px auto 0; background:linear-gradient(#92e6ff,#54c5ff); color:#061125; border:0 }
+#drawView :is(.draw-skip,.wc-preview button) { color:#7bddff; background:transparent; border:0; cursor:pointer }
+#drawView button:hover { filter:brightness(1.13) }
+#table p { color:#9db6ce; font-size:14px }
+.draw-line { display:grid; align-items:center; grid-template-columns:9% 12% 23% 10% 12% 34%; border-bottom:1px solid #264463; min-height:clamp(64px,8vh,86px); background:#09172b; font-size:clamp(15px,2vw,22px); text-align:left }
+.draw-line b { color:#ffda80; text-align:center }
+.draw-line i { height:1px; background:linear-gradient(90deg,transparent,#7bddff,transparent) }
+.draw-line .results-player-link { font:inherit; color:inherit; letter-spacing:0; text-transform:none }
+#current h4 { margin:18px 0 0; font:700 22px "Segoe UI" }
+.roulette-container.waiting { opacity:.52 }
+.draw-line .wc-result-photo { height:clamp(61px,7.8vh,84px); width:85%; max-width:100px; object-position:50% 0 }
+.draw-badge { width:44px; height:44px; object-fit:contain; justify-self:center }
+.draw-history { display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:5px 16px; margin:20px 2% 0 }
+.draw-history small { grid-column:1/-1 }
+.draw-history span { display:flex; align-items:center; padding:9px 5px; gap:10px; border-top:1px solid #21405a; font-size:12px; color:#a4b9d1 }
+.draw-history b { font-size:15px; color:white }
+.draw-history span:last-child { border-color:#ffda80 }
+.draw-history span:last-child b { color:#ffda80 }
+.draw-history img { width:32px; height:32px; object-fit:contain }
+.roulette-container { position:relative; text-align:center }
+.roulette-marker { position:absolute; z-index:2; top:0; left:calc(50% - 9px); border:9px solid transparent; border-top-color:#7bddff }
+.locked .roulette-marker { border-top-color:#ffda80 }
 .roulette-viewport {
-    overflow: hidden;
-    width: 100%;
-    height: 146px;
-    position: relative;
-    border-radius: 18px;
-    border: 1px solid rgba(124, 206, 255, 0.12);
-    background:
-        linear-gradient(180deg, rgba(8, 24, 86, 0.56), rgba(5, 13, 44, 0.84)),
-        radial-gradient(circle at center, rgba(91, 221, 255, 0.08), transparent 70%);
-    box-shadow: inset 0 1px 0 rgba(var(--c-white), 0.06);
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+    overflow:hidden; width:100%; position:relative;
+    background:radial-gradient(ellipse at 50% 100%,#1a4770aa,transparent 65%),repeating-linear-gradient(110deg,transparent 0 58px,#ffffff05 59px 60px),#091a32;
+    mask-image:linear-gradient(90deg,transparent,black 18% 82%,transparent);
+}
+.roulette-strip { display:flex; position:relative; will-change:transform }
+.roulette-item { position:relative; flex:0 0 var(--cell); box-sizing:border-box; min-width:0; height:clamp(125px,16vh,162px); display:grid; align-content:center; justify-items:center; gap:8px; font:600 clamp(12px,1.3vw,16px) "Segoe UI"; text-align:center; color:#d2e6fc }
+.roulette-item::before { content:""; position:absolute; left:0; top:7%; bottom:7%; width:1px; background:linear-gradient(transparent,#8fcfff90 20% 80%,transparent) }
+.roulette-item img { width:74px; height:74px; object-fit:contain }
+.roulette-item.name-item img { width:90px; height:88px; object-fit:cover; object-position:50% 8%; clip-path:polygon(15% 0,100% 0,85% 100%,0 100%) }
+.locked .roulette-item:not(.winner) { color:#9db6d2; opacity:.46 }
+.roulette-item.winner { color:#ffda80; background:radial-gradient(ellipse at 50% 15%,#f8cb5c38,transparent 72%),#132542; box-shadow:inset 0 2px #ffda80,inset 0 -2px #ffda80,inset 1px 0 #ffda8090,inset -1px 0 #ffda8090 }
+.roulette-item.winner::before { display:none }
+.roulette-item.winner::after { content:""; position:absolute; bottom:0; left:25%; width:50%; height:2px; background:#fff3bb; box-shadow:0 0 12px #ffbd47 }
+@media(max-width:620px) {
+    .draw-phase { font-size:10px; gap:6px; letter-spacing:0 }
+    .draw-line { grid-template-columns:10% 16% 23% 3% 12% 36%; font-size:13px }
+    .draw-badge { width:28px; height:28px }
+    .draw-line .wc-result-photo { height:55px }
+    #croatiaDrawSlot small { font-size:10px }
+    #croatiaDrawSlot aside { font-size:17px }
 }
 
-.roulette-strip {
-    display: flex;
-    will-change: transform;
-}
+#wcDrawSlot{--ice:#7bddff;--gold:#ffda80;--nav-font:"Oswald","Arial Narrow",sans-serif}
+#wcDrawSlot .page-panel{border:0;border-radius:0;background:#061125;padding:0 2.5% 25px;box-shadow:none}
+#wcDrawSlot .panel-head{padding:24px 4%;margin:0 -2.63% 0;background:repeating-linear-gradient(110deg,transparent 0 64px,#ffffff08 65px 66px),radial-gradient(ellipse at 18% 0,#214885,transparent 76%),#091b38;border-bottom:1px solid #335276}
+#wcDrawSlot .panel-title{font:400 clamp(29px,4vw,56px)/1.15 var(--emg-display);transform:skew(-5deg);text-transform:uppercase;letter-spacing:0}
+#wcDrawSlot .panel-copy{font:15px "Segoe UI",sans-serif;color:#c3d6ec}
+.wc-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #264463;color:#a8bed9;font:600 14px "Segoe UI"}
+.wc-preview button{color:#7bddff;text-decoration:none}
+#wcDrawSlot .wc-board{grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:14px;margin:18px auto}
+#wcDrawSlot .wc-group{position:relative;border-radius:0;background:#0a1a31;border:0;border-top:1px solid #335276;padding:12px;box-shadow:none;opacity:1}
+#wcDrawSlot .wc-group.is-owned{border-top:2px solid #79ddff;background:linear-gradient(110deg,#133353,#09182e);padding-top:11px}
+#wcDrawSlot .wc-group.is-conflict{border-top:2px solid #ffda80;background:linear-gradient(110deg,#403121,#101a2d);padding-top:11px}
+#wcDrawSlot .wc-group.is-picked{border-top-color:#79ddff}
+#wcDrawSlot .wc-group.is-unused{background:#071225;opacity:.82}
+#wcDrawSlot .wc-group-letter{font:500 22px var(--nav-font);color:#eaf6ff}
+#wcDrawSlot .wc-group-owner{font:600 13px "Segoe UI";color:#7bddff}
+#wcDrawSlot .wc-group-unused{color:#96aac2}
+#wcDrawSlot .wc-team{font:14px "Segoe UI",sans-serif;padding-block:2px}
+#wcDrawSlot .wc-team.is-taken{background:#f9cb6814;color:#ffda80;padding:5px;border-left:2px solid #ffda80}
+#wcDrawSlot .wc-panel{background:#091932;border:0;border-top:1px solid #335276;border-radius:0;box-shadow:none}
+#wcDrawSlot .wc-panel-title{font:500 24px var(--nav-font);text-transform:uppercase;letter-spacing:.5px}
+#wcDrawSlot .wc-row,#wcDrawSlot .wc-reveal-row{border-radius:0;border:0;border-bottom:1px solid #264463;background:#0d213c}
+#wcDrawSlot :is(.wc-select,.wc-pick-input,.wc-team-card,.wc-chip,.wc-status,.wc-seal-btn,.wc-fix-btn){border-radius:3px}
+#wcDrawSlot .wc-winner-name{font:400 clamp(30px,5vw,58px) var(--emg-display);color:#ffda80;text-transform:uppercase;transform:skew(-5deg)}
+#wcDrawSlot .roulette-viewport{border-radius:0;background:radial-gradient(ellipse at 50% 100%,#1a4770aa,transparent 65%),#091a32}
+#wcDrawSlot .roulette-item{border-right:1px solid #8fcfff66}
+#wcDrawSlot .roulette-item.name-item{flex-direction:column;gap:7px;font:600 15px "Segoe UI"}
+#wcDrawSlot .roulette-item.name-item img{width:91px;height:85px;object-fit:cover;object-position:center 8%;clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)}
+#wcDrawSlot .roulette-item.winner{color:#ffda80;background:radial-gradient(ellipse at 50% 15%,#f8cb5c38,transparent 72%),#132542;box-shadow:inset 0 2px #ffda80,inset 0 -2px #ffda80,inset 1px 0 #ffda8090,inset -1px 0 #ffda8090}
+#wcDrawSlot .wc-result-table .row{border-radius:0;border:0;border-bottom:1px solid #264463;background:#0a1a31}
+#wcDrawSlot .wc-result-table .table-player{display:flex;align-items:center;gap:12px;text-align:left}
+.wc-result-photo{height:56px;width:62px;object-fit:cover;object-position:center 8%;clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)}
+@media(max-width:650px){#wcDrawSlot .wc-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#wcDrawSlot .wc-group{padding:9px 6px}#wcDrawSlot .wc-group-owner{font-size:11px}#wcDrawSlot .wc-team{font-size:11px}#wcDrawSlot .wc-flag{width:18px;height:18px}.wc-result-photo{width:35px;height:44px}.wc-preview{flex-wrap:wrap}}
 
-.roulette-item {
-    flex: 0 0 126px;
-    height: 146px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-right: 1px solid rgba(var(--c-white), 0.05);
+#wcDrawSlot .wc-result-table .table-player{
+    display:grid;
+    grid-template-columns:62px minmax(0,1fr);
+    width:min(100%,235px);
+    justify-self:end;
+    min-width:0;
 }
-
-.roulette-item img {
-    width: 84px;
-    height: 84px;
-    object-fit: contain;
-    filter: drop-shadow(0 0 10px rgba(87, 182, 255, 0.34));
-}
-
-.roulette-item.name-item {
-    flex: 0 0 164px;
-    font-family: "Cinzel", serif;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-}
-
-.roulette-item.winner {
-    background: linear-gradient(180deg, rgba(var(--c-gold), 0.13), rgba(var(--c-gold), 0.06));
-    box-shadow: inset 1px 0 0 rgba(var(--c-gold), 0.32), inset -1px 0 0 rgba(var(--c-gold), 0.32);
+#wcDrawSlot .wc-result-photo{display:block;object-position:50% 0}
+#wcDrawSlot .results-player-link{justify-self:start;overflow-wrap:anywhere}
+@media(max-width:850px){
+    #wcDrawSlot .wc-result-table .table-player{width:100%;justify-self:start;grid-template-columns:35px minmax(0,1fr);gap:6px}
+    #wcDrawSlot .wc-result-photo{width:35px;height:44px}
 }
 
 .team-info {

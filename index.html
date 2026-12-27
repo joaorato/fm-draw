@@ -89,8 +89,6 @@
     </section>
 
     <section class="view draw-view" id="drawView">
-        <div class="remaining-sidebar left" id="remainingTeams"></div>
-        <div class="remaining-sidebar right" id="remainingPlayers"></div>
 
         <div class="draw-selector" id="drawSelector"></div>
 
@@ -108,16 +106,10 @@
                         <line x1="17" y1="9" x2="23" y2="15"/>
                     </svg>
                 </button>
-                <div class="panel-head centered">
-                    <div>
-                        <h2 class="panel-title">Sorteio da Liga Croata · FM26</h2>
-                    </div>
-                </div>
-
-                <div class="draw-league-info">
+                <header id="drawHeader">
+                    <div><small>FM26　/　Liga Croata　·　Época 25/26</small><h2>Sorteio de clubes</h2></div>
                     <img class="draw-league-logo" src="assets/logos/teams/croacia/supersport_hnl.webp" alt="SuperSport HNL" width="360" height="113">
-                    <span class="draw-league-name">SuperSport HNL</span>
-                </div>
+                </header>
 
                 <div class="draw-actions">
                     <button id="drawBtn" onclick="start()">Começar Sorteio</button>
@@ -125,6 +117,11 @@
 
                 <div class="current" id="current"></div>
                 <div class="table" id="table"></div>
+                <details id="drawPool" hidden>
+                    <summary>Clubes e treinadores em sorteio</summary>
+                    <div class="remaining-sidebar" id="remainingTeams"></div>
+                    <div class="remaining-sidebar" id="remainingPlayers"></div>
+                </details>
             </div>
         </div>
 
@@ -149,6 +146,7 @@
                     </div>
                 </div>
 
+                <div class="wc-preview" id="wcMode" hidden></div>
                 <div class="wc-board" id="wcBoard"></div>
                 <div class="wc-stage" id="wcStage"></div>
             </div>
