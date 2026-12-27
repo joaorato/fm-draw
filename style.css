@@ -10564,7 +10564,17 @@ body:has(.fame-story[open]) { overflow:hidden; }
     summary { cursor:pointer; color:var(--ice); padding:10px 0; }
     .profile-fame, .saga-steps>div { background:linear-gradient(115deg,#11284a,#09172e); padding:18px; border-top:1px solid var(--tone,#436491); }
     .profile-fame.main { position:relative; isolation:isolate; background:linear-gradient(115deg,#173359,#0a1529); border-left:3px solid var(--tone); }
-    .fame-team { position:absolute; z-index:-1; right:6%; top:15%; width:18%; height:70%; object-fit:contain; opacity:.34; filter:blur(1px); }
+    .fame-team {
+        position:absolute;
+        z-index:-1;
+        right:6%;
+        inset-block:0;
+        margin-block:auto;
+        width:18%;
+        height:min(70%,136px);
+        object-fit:scale-down;
+        opacity:.85;
+    }
     .profile-fame.main:has(.fame-team) { padding-right:25%; }
     #coachFames .profile-fame.main h3 { font-size:clamp(28px,3vw,46px); color:var(--tone); }
     .fame-filters h3 { margin-right:auto; }
