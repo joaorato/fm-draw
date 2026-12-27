@@ -133,7 +133,7 @@ function getHistoryChampion(league) {
 }
 
 function openHistoryCompetition(leagueId) {
-    if (activeLeagueId !== leagueId) selectMainLeague(leagueId);
+    if (document.getElementById("leaguePanel").dataset.league !== leagueId) selectMainLeague(leagueId);
     setActiveTab("past");
 }
 

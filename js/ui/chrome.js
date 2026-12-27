@@ -167,8 +167,8 @@ function setActiveTab(tab, pushState) {
         button.setAttribute("aria-current", key === tab ? "page" : "false");
     }
     if (tab === "past") {
-        if (!document.getElementById("leaguePanel").firstElementChild) renderLeagueSelector();
-        else scheduleLeagueLiveAutoAdvance(leagues.find((league) => league.id === activeLeagueId));
+        if (document.getElementById("leaguePanel").dataset.league) scheduleLeagueLiveAutoAdvance(leagues.find((league) => league.id === activeLeagueId));
+        else if (!document.getElementById("leagueSelector").innerHTML) showLeagueGallery();
     } else {
         stopLeagueLiveAutoAdvance();
     }

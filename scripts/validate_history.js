@@ -78,7 +78,15 @@ run("restoreHeadToHead(); renderHeadToHead()");
 // Troca de edição: os resultados e os troféus antigos não passam para FM27.
 const before = run("JSON.stringify(leagues.map(league => [league.id, league.fixtures.length, league.tabela]))");
 assert.equal(elements.get("leaguePanel").innerHTML, "", "O arranque na Home dispensa o painel das ligas");
-run("setActiveTab('past', false); selectMainLeague('croatia')");
+run("setActiveTab('past', false)");
+const gallery = elements.get("leagueSelector").innerHTML;
+assert.equal(gallery.match(/data-competition=/g).length, run("leagues.length"));
+assert.doesNotMatch(gallery, /Gonçalo|Chico|Treinador PC/);
+run("selectMainLeague('croatia'); openLeagueGallery()");
+assert.equal(timers.size, 0);
+assert.equal(elements.get("leaguePanel").innerHTML, "");
+run("openHistoryCompetition('croatia')");
+assert.equal(elements.get("leaguePanel").dataset.league, "croatia");
 assert.ok(timers.size > 0, "Carrossel croata em execução");
 run("setActiveTab('home', false)");
 assert.equal(timers.size, 0, "Carrossel parado fora de Ligas");

@@ -1,5 +1,41 @@
 let activeLeagueId = (leagues.find((league) => league.status === "live") || leagues[0]).id;
 
+function openLeagueGallery() {
+    showLeagueGallery();
+    setActiveTab("past");
+}
+
+function showLeagueGallery(restoreFocus = false) {
+    stopLeagueLiveAutoAdvance();
+    closeMainLeagueMenu();
+    removeStandingsTooltip();
+    const panel = document.getElementById("leaguePanel");
+    panel.releaseTree?.();
+    panel.releaseTree = null;
+    delete panel.dataset.league;
+    panel.innerHTML = "";
+    const selector = document.getElementById("leagueSelector");
+    const art = {
+        scotland: "assets/flags/scotland.webp",
+        croatia: "assets/flags/croatia.webp",
+        mundial: "assets/logos/trophy_cabinet/worldcup/FIFA_World_Cup_Trophy.webp"
+    };
+    selector.innerHTML = `<div class="league-album">
+        <small>Liga EMG</small>
+        <h2>Ligas e torneios</h2>
+        ${[...leagues].reverse().map(league => `
+            <button type="button" class="league-band" data-competition="${escapeAttribute(league.id)}"
+                onclick="selectMainLeague(this.dataset.competition)">
+                <span><small>${escapeAttribute(league.editionId)} · ${league.torneio ? "Seleções" : escapeAttribute(league.epoca)}</small>
+                <strong>${escapeAttribute(league.nome)}</strong></span>
+                <img alt="" src="${escapeAttribute(art[league.id] || league.logo)}">
+                <span class="league-band-status">${escapeAttribute(league.statusLabel)}</span>
+                ${homeIcon("arrow")}
+            </button>`).join("")}
+    </div>`;
+    if (restoreFocus) selector.querySelector(`[data-competition="${activeLeagueId}"]`)?.focus({preventScroll:true});
+}
+
 function renderLeagueSelector() {
     let selector = document.getElementById("leagueSelector");
     if (!selector) return;
@@ -29,6 +65,7 @@ function renderLeagueSelector() {
 
     let activeLabel = activeLeague.statusLabel ? `${activeLeague.nome} — ${activeLeague.statusLabel}` : activeLeague.nome;
     selector.innerHTML = `
+        <button type="button" class="league-return" onclick="showLeagueGallery(true)">← Todas as competições</button>
         <div class="league-main-select-wrap">
             <button class="league-main-select" type="button" onclick="toggleMainLeagueMenu()" aria-expanded="false" aria-label="Escolher liga">
                 ${activeLabel}
@@ -88,6 +125,7 @@ function selectMainLeague(leagueId) {
     activeLeagueId = leagueId;
     closeMainLeagueMenu();
     renderLeagueSelector();
+    document.querySelector("#leagueSelector .league-main-select")?.focus({preventScroll:true});
 }
 
 function getLeagueTeamEntry(league, teamName) {
