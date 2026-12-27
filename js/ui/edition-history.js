@@ -1,27 +1,33 @@
 let selectedEditionId = leagues[0]?.editionId || "all";
 let lastDuel = null;
 let pendingCoach = "";
+let duelPinRight = false;
+let editingDuelPin = false;
 let headToHeadFirst = "";
 let headToHeadSecond = "";
 let headToHeadLeague = "all";
 const HEAD_TO_HEAD_STORAGE_KEY = "emg-head-to-head-coaches";
 
 function restoreHeadToHead() {
+    duelPinRight = editingDuelPin = false;
+    pendingCoach = "";
     headToHeadFirst = "";
     headToHeadSecond = "";
     try {
         const saved = JSON.parse(localStorage.getItem(HEAD_TO_HEAD_STORAGE_KEY));
+        duelPinRight = saved?.pinRight === true;
         headToHeadFirst = coachProfiles.find((coach) => coach.id === saved?.first)?.nome || "";
         headToHeadSecond = coachProfiles.find((coach) => coach.id === saved?.second && coach.nome !== headToHeadFirst)?.nome || "";
     } catch (_) {}
-    lastDuel = headToHeadFirst && headToHeadSecond ? [headToHeadFirst, headToHeadSecond] : null;
+    lastDuel = headToHeadFirst && headToHeadSecond ? [headToHeadFirst, headToHeadSecond, duelPinRight] : null;
 }
 
 function persistHeadToHead() {
     if (!headToHeadFirst || !headToHeadSecond) return;
-    lastDuel = [headToHeadFirst, headToHeadSecond];
+    lastDuel = [headToHeadFirst, headToHeadSecond, duelPinRight];
     try {
         localStorage.setItem(HEAD_TO_HEAD_STORAGE_KEY, JSON.stringify({
+            pinRight: duelPinRight,
             first: getCoachByShortName(headToHeadFirst)?.id || "",
             second: getCoachByShortName(headToHeadSecond)?.id || ""
         }));
@@ -48,7 +54,7 @@ function renderEditionSelector() {
 function selectEdition(editionId) {
     if (!emgEditions.some((edition) => edition.id === editionId)) return;
     selectedEditionId = editionId;
-    pendingCoach = "";
+    editingDuelPin = false;
     headToHeadLeague = "all";
     removeStandingsTooltip();
     // Não deixar um modal da edição anterior aberto por cima da seleção nova.
@@ -388,20 +394,31 @@ function openHeadToHead() {
     document.querySelector("#duelLeague .league-main-select")?.focus({ preventScroll: true });
 }
 
-function selectDuel(first, second) {
+function selectDuel(first, second, pinRight = false) {
     if (!getCoachByShortName(first) || !getCoachByShortName(second) || first === second) return;
+    duelPinRight = pinRight;
+    editingDuelPin = false;
     headToHeadFirst = first;
     headToHeadSecond = second;
     pendingCoach = "";
     persistHeadToHead();
     renderHeadToHead();
-    document.querySelector("#duelHero")?.focus();
+    document.querySelector("#duelHero")?.focus({ preventScroll: true });
 }
 
 function pickDuelCoach(name) {
     if (!getCoachByShortName(name)) return;
+    if (!pendingCoach && headToHeadFirst && headToHeadSecond) {
+        const replaceRight = editingDuelPin ? duelPinRight : !duelPinRight;
+        if (headToHeadFirst === name || headToHeadSecond === name) return;
+        return replaceRight ? selectDuel(headToHeadFirst, name, duelPinRight)
+            : selectDuel(name, headToHeadSecond, duelPinRight);
+    }
     if (pendingCoach && pendingCoach !== name) return selectDuel(pendingCoach, name);
     pendingCoach = pendingCoach === name ? "" : name;
+    headToHeadFirst = pendingCoach;
+    headToHeadSecond = "";
+    editingDuelPin = duelPinRight = false;
     renderHeadToHead();
     document.querySelector("#headToHead [data-coach-index='" + coachProfiles.findIndex(c => c.nome === name) + "']")?.focus({ preventScroll: true });
 }
@@ -413,7 +430,6 @@ function selectDuelLeague(id) {
 function updateHeadToHead(field, value) {
     if (field === "league") {
         headToHeadLeague = value;
-        pendingCoach = "";
         renderHeadToHead();
         document.querySelector("#duelLeague .league-main-select")?.focus({ preventScroll: true });
         return;
@@ -430,7 +446,7 @@ function updateHeadToHead(field, value) {
 
 function swapHeadToHead() {
     if (!headToHeadFirst || !headToHeadSecond) return;
-    selectDuel(headToHeadSecond, headToHeadFirst);
+    selectDuel(headToHeadSecond, headToHeadFirst, !duelPinRight);
 }
 
 function duelGame(match, compact = false, latest = false) {
@@ -479,13 +495,19 @@ function renderHeadToHead() {
     }
     const pairs = getRivalries(selectedEditionId, headToHeadLeague);
     const custom = Boolean(headToHeadFirst && headToHeadSecond);
-    const featured = featuredRivalry(pairs);
+    const featured = pendingCoach ? null : featuredRivalry(pairs);
     const first = custom ? headToHeadFirst : featured?.first;
     const second = custom ? headToHeadSecond : featured?.second;
     const stats = custom ? buildCoachHeadToHead(selectedEditionId, first, second, headToHeadLeague) : featured;
     const photo = name => escapeAttribute(resolveCoachMedia(getCoachByShortName(name)).cardPhoto || "");
     const count = (n, noun) => n + " " + historyNoun(n, noun);
-    const score = (name, value, goals) => `<div class="score"><div class="name">${getCoachLinkMarkup(name)}</div>
+    const pinned = custom ? (duelPinRight ? second : first) : pendingCoach;
+    const target = editingDuelPin ? pinned : duelPinRight ? first : second;
+    const lock = '<svg width="12" height="14" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="7" width="12" height="9" rx="1"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>';
+    const score = (name, value, goals) => `<div class="score">
+        <button type="button" class="duel-edit" data-edit-right="${name === second}" aria-pressed="${custom && name === target}" aria-label="Alterar ${name}${name === pinned ? ', treinador fixo' : ''}">
+            ${name === pinned ? lock + " Fixo · " : custom ? "Adversário · " : ""}Alterar
+        </button><div class="name">${getCoachLinkMarkup(name)}</div>
         <strong>${value}</strong><span>${historyNoun(value, "vitória")}</span><small>${count(goals, "golo")}</small></div>`;
     const best = (name, games) => `<div class="card"><label>Maior vitória　/　${name}</label>
         ${games.map(m => duelGame(m, true)).join("") || "Sem vitórias nesta seleção."}</div>`;
@@ -497,7 +519,7 @@ function renderHeadToHead() {
         ? getFixtureDateSortValue(b.fixture) - getFixtureDateSortValue(a.fixture) || b.index - a.index
         : leaguesInEdition.indexOf(a.league) - leaguesInEdition.indexOf(b.league));
     const suggestions = duelSuggestions(pairs, first, second);
-    const saved = lastDuel && (first !== lastDuel[0] || second !== lastDuel[1]);
+    const saved = lastDuel && !custom;
     root.innerHTML = `
         <div class="toolbar"><h1>Frente a frente</h1>
             ${competitionMenu("duelLeague", "Competição", headToHeadLeague, [
@@ -512,18 +534,25 @@ function renderHeadToHead() {
                 ${score(second, stats.losses, stats.goalsAgainst)}</div>
             <div class="balance" aria-hidden="true">${[stats.wins, stats.draws, stats.losses].map(n => `<i style="flex:${n};${n ? "" : "display:none"}"></i>`).join("")}</div>
             <div class="caption">${caption}</div>
+        </section>` : pendingCoach ? `<section id="duelHero" tabindex="-1" aria-live="polite">
+            <img class="portrait" src="${photo(pendingCoach)}" alt="">
+            <div class="duel">
+                <div class="score"><span>${lock} Fixo</span><div class="name">${pendingCoach}</div></div>
+                <div class="mid"><i>VS</i></div>
+                <div class="waiting">Escolhe um adversário ↓</div>
+            </div>
         </section>` : ""}
-        <section><div class="section"><h2>Escolhe o teu duelo</h2><div class="actions">
+        <section><div class="section"><h2>${editingDuelPin ? "Substituir " + pinned : pinned ? "Escolhe o adversário de " + pinned : "Escolhe o teu duelo"}</h2><div class="actions">
             ${saved ? '<button type="button" onclick="selectDuel(...lastDuel)">Última dupla</button>' : ""}
             ${stats ? '<button type="button" id="duelSwap">⇄　Trocar lados</button>' : ""}
         </div></div>
         <div id="duelFaces" style="--roster:${coachProfiles.length}">${coachProfiles.map((c, i) => {
-            const side = pendingCoach ? Number(c.nome === pendingCoach) : c.nome === first ? 1 : c.nome === second ? 2 : 0;
-            return `<button type="button" class="tile" data-coach-index="${i}" aria-pressed="${Boolean(side)}" ${side ? `data-side="${side}" style="--side:var(--${side === 1 ? "a" : "b"})"` : ""}>
+            const side = pendingCoach ? Number(c.nome === pendingCoach) : !custom ? 0 : c.nome === first ? 1 : c.nome === second ? 2 : 0;
+            return `<button type="button" class="tile" data-coach-index="${i}" aria-pressed="${Boolean(side)}" ${side ? `data-side="${c.nome === pinned ? "Fixo" : "Rival"}" ${custom ? "disabled" : ""} style="--side:var(--${side === 1 ? "a" : "b"})"` : ""}>
                 <img alt="" src="${photo(c.nome)}"><b>${c.nome}</b></button>`;
         }).join("")}</div>
-        <div class="hint"><span role="status">${pendingCoach ? pendingCoach + " selecionado. Escolhe o adversário." : "Seleciona dois retratos para comparar os treinadores."}</span>
-            ${pendingCoach ? '<button type="button" id="duelCancel">Cancelar</button>' : ""}</div></section>
+        <div class="hint"><span role="status">${editingDuelPin ? "O novo treinador fica fixado. O adversário mantém-se." : custom ? "Para mudar o treinador fixo, clica na fotografia de " + pinned + " no banner." : pendingCoach ? "Escolhe um adversário na galeria." : "Seleciona dois retratos para comparar os treinadores."}</span>
+            ${pendingCoach || editingDuelPin ? '<button type="button" id="duelCancel">Cancelar</button>' : ""}</div></section>
         ${records.length ? `<div class="pair">${best(first, stats.firstWins)}${best(second, stats.secondWins)}</div>
             <div class="section"><h2>Histórico de jogos</h2><small>${count(stats.matches, "jogo")}</small></div>
             <div class="history-list"><div class="head"><span>Competição</span><span>Resultado</span><span>Detalhes</span></div>
@@ -538,9 +567,26 @@ function renderHeadToHead() {
         button.onclick = () => selectDuel(pair.first, pair.second);
     });
     const swap = root.querySelector("#duelSwap");
-    if (swap) swap.onclick = () => selectDuel(second, first);
+    if (swap) swap.onclick = custom ? swapHeadToHead : () => selectDuel(second, first, true);
+    root.querySelectorAll("[data-edit-right]").forEach(button => {
+        button.onclick = () => {
+            if (!custom) {
+                headToHeadFirst = first;
+                headToHeadSecond = second;
+                duelPinRight = false;
+            }
+            editingDuelPin = (button.dataset.editRight === "true") === duelPinRight;
+            renderHeadToHead();
+            root.querySelector(".tile:not(:disabled)")?.focus({ preventScroll: true });
+        };
+    });
     const cancel = root.querySelector("#duelCancel");
-    if (cancel) cancel.onclick = () => pickDuelCoach(pendingCoach);
+    if (cancel) cancel.onclick = () => {
+        if (pendingCoach) return pickDuelCoach(pendingCoach);
+        editingDuelPin = false;
+        renderHeadToHead();
+        root.querySelector("#duelHero")?.focus({ preventScroll: true });
+    };
     bindHistoryMatches(root);
 }
 

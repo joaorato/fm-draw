@@ -12,6 +12,9 @@ The following sections describe product requirements, including future work. The
 
 Desktop review notes
 
+- Interior tabs use fixed diagonal edge artwork. Keep Home clear and fade the pattern before the content.
+- Head-to-head pins the first coach or profile owner. Gallery clicks replace the rival. Select a banner portrait to edit that side. Swapping sides preserves the pinned identity and filters.
+
 - Home always uses the combined EMG history and includes eligible announcements from every edition. Keep the edition control off Home. Its standings and duel shortcuts open historical data. Use the same navy background and navigation geometry on every route.
 - Reuse the league menu styling and keyboard behaviour for editions, career and duel competitions. Keep the league news archive outside the refreshed carousel. Check cardPosition and articlePosition independently at 1280 and 1920 px, keeping faces visible and logos contained.
 

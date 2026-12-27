@@ -133,6 +133,7 @@ function compareCoach(id) {
     const coach = getCoachById(id);
     closeCoachModal();
     if (getSelectedEdition() !== "all") selectEdition("all");
+    duelPinRight = editingDuelPin = false;
     headToHeadFirst = coach.nome;
     headToHeadSecond = "";
     pendingCoach = coach.nome;
@@ -247,6 +248,7 @@ function openCoachIdentityRivalry(coachId, rivalId) {
     closeCoachModal();
     if (getSelectedEdition() !== editionId) selectEdition(editionId);
     pendingCoach = "";
+    duelPinRight = editingDuelPin = false;
     headToHeadFirst = getCoachById(coachId).nome;
     headToHeadSecond = getCoachById(rivalId).nome;
     headToHeadLeague = "all";

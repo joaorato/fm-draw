@@ -83,6 +83,7 @@ html {
 }
 
 body {
+    isolation: isolate;
     margin: 0;
     min-height: 100vh;
     color: var(--text);
@@ -104,6 +105,26 @@ body.modal-open {
     min-height: 100vh;
     margin: 0 auto;
     padding: 0 32px 72px;
+}
+
+/* Fixed edge artwork, independent of document height. */
+.shell:not(.on-home)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: .85;
+    background:
+        linear-gradient(110deg, transparent 6%, #6acbff45 6.1%, #2464a438 6.3%, transparent 11%, transparent 13%, #78cfff28 13.1%, transparent 13.3%, transparent 87%, #529dff30 87.1%, transparent 94%),
+        repeating-linear-gradient(110deg, transparent 0 32px, #92caff1f 32px 33px),
+        radial-gradient(ellipse at 0% 12%, #13335d, transparent 59%),
+        radial-gradient(ellipse at 100% 80%, #102b50, transparent 52%);
+    --edge: max(4vw, 50vw - 705px);
+    mask-image: linear-gradient(90deg, black, transparent var(--edge), transparent calc(100% - var(--edge)), black);
+}
+.shell:has(#drawView.active, #summaryView.active, #generalView.active)::before {
+    --edge: max(4vw, 50vw - 570px);
 }
 
 .topline {
@@ -10280,6 +10301,22 @@ body:has(.fame-story[open]) { overflow:hidden; }
     #duelHero:before{background:linear-gradient(0deg,#030d20 0%,transparent 53%),linear-gradient(90deg,transparent 8%,#05193677 29%,#05132d88 70%,transparent 93%)}
     #duelHero:after{background:repeating-linear-gradient(109deg,transparent 0 66px,#ffffff0a 67px,transparent 68px);mask-image:linear-gradient(90deg,transparent,#000 38%,#000 62%,transparent)}
     .portrait{position:absolute;inset:0 auto 0 0;width:36%;height:100%;object-fit:cover;object-position:50% 9%;mask-image:linear-gradient(90deg,black 35%,transparent 99%);z-index:-2}
+    #duelHero .duel-edit {
+        display:flex; align-items:center; gap:5px; color:var(--a);
+        font:500 13px var(--f); text-transform:uppercase; letter-spacing:.04em;
+    }
+    #duelHero .score:last-child .duel-edit { color:var(--b); }
+    .duel-edit::after {
+        content:""; position:absolute; inset:0 auto 0 0; width:39%;
+        border-top:3px solid transparent;
+    }
+    .score:last-child .duel-edit::after { left:auto; right:0; }
+    .duel-edit:is(:hover,[aria-pressed=true])::after { border-color:currentColor; }
+    #duelHero .name { position:relative; }
+    #duelHero .waiting { color:var(--b); font:500 clamp(15px,2vw,28px) var(--f); text-transform:uppercase; }
+    #duelHero .duel-edit { min-height:24px; }
+    #duelHero .duel-edit:focus-visible { outline-offset:1px; }
+    #duelFaces .tile:disabled { cursor:default; color:var(--side); opacity:1; }
     .portrait.right{left:auto;right:0;mask-image:linear-gradient(270deg,black 35%,transparent 99%)}
     .kicker,small,footer,.head,.score span,.card label{font:600 13px 'Oxanium','Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
     .kicker{color:var(--a);margin:24px 0 12px}
@@ -10302,10 +10339,10 @@ body:has(.fame-story[open]) { overflow:hidden; }
 #duelFaces{display:grid;grid-template-columns:repeat(var(--roster,8),minmax(0,1fr));gap:10px}
     .tile{position:relative;overflow:hidden;background:linear-gradient(#183351,#061227);border-bottom:2px solid var(--line);height:clamp(110px,10.4vw,158px)}
     .tile img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;mask-image:linear-gradient(black 49%,transparent 97%);transition:transform .25s}
-    .tile:hover img{transform:scale(1.055)}
+    .tile:enabled:hover img{transform:scale(1.055)}
     .tile b{position:absolute;inset:auto 0 8px;font-size:clamp(15px,1.38vw,22px);text-shadow:0 2px 6px #000}
     .tile[data-side]{color:var(--side);border-color:var(--side)}
-    .tile[data-side]:before{content:attr(data-side);display:grid;place-items:center;position:absolute;z-index:1;right:0;top:0;width:28px;height:24px;clip-path:polygon(23% 0,100% 0,100% 100%,0 100%);background:var(--side);color:#06182c;font:bold 13px Arial;padding-left:4px}
+    .tile[data-side]:before{content:attr(data-side);display:grid;place-items:center;position:absolute;z-index:1;right:0;top:0;width:51px;height:22px;clip-path:polygon(23% 0,100% 0,100% 100%,0 100%);background:var(--side);color:#06182c;font:bold 13px Arial;padding-left:4px}
     .hint,.note,.meta{font-size:14px;color:var(--muted)}
     .hint{margin-top:9px}
     .hint button{margin-left:auto}
