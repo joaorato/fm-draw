@@ -55,6 +55,8 @@ function closeOverlay(el, { show } = {}) {
 }
 
 document.addEventListener("keydown", (event) => {
+    // Native modal dialogs own Escape and Tab while open above a custom overlay.
+    if (event.target.closest?.("dialog[open]")) return;
     const top = overlayStack.at(-1);
     if (event.key === "Escape") {
         if (top && !document.querySelector(".league-main-select-wrap.open")) top.onEscape?.();

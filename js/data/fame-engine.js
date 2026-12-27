@@ -173,27 +173,41 @@ function danishFameProgress(seasons, coach) {
         const target = [row.team.pos > row.league.tabela.length / 2, row.team.pos <= 3, row.team.pos === 1][index];
         return target && row.team.equipa === first?.team.equipa ? "Confirmado" : "Falhou";
     });
+    // Only participants with games in every season played so far can still qualify.
+    const played = rows.filter(row => row?.team.j > 0);
+    const finished = rows.every(row => row?.closed);
+    const rivals = (played[0]?.league.tabela || []).filter(t => t.jogador && t.jogador !== coach.nome &&
+        played.every(r => r.league.tabela.some(other => other.jogador === t.jogador && other.j > 0)))
+        .map(t => t.jogador);
+    const beaten = new Set(played.flatMap(r => r.matches.filter(m => m.diff > 0).map(m => m.opponent?.jogador)));
+    const missing = rivals.filter(name => !beaten.has(name));
+    const harald = { total: rivals.length, wins: rivals.length - missing.length, missing,
+        earned: finished && rivals.length >= 5 && !missing.length };
+    const changedClub = played.find(r => r.team.equipa !== played[0].team.equipa);
+    const missedTitle = played.find(r => r.closed && r.team.pos !== 1);
+    const unbeaten = played.some(r => r.closed && r.team.d === 0);
+    const knud = { changedYear: changedClub?.year, missedYear: missedTitle?.year, position: missedTitle?.team.pos,
+        lostEverySeason: rows.every(r => r?.team.j > 0 && r.team.d > 0),
+        titles: played.filter(r => r.closed && r.team.pos === 1).length, unbeaten,
+        earned: finished && !changedClub && !missedTitle && unbeaten };
     const awards = [];
     for (const [index,row] of rows.entries()) {
         if (!row) continue;
         const previous = rows[index - 1];
         if (previous?.second && row.second) row.rules["o-rei-sem-coroa"] = true;
         if (previous?.bestAttack && row.worstDefense) row.rules["o-machado-de-dois-gumes"] = true;
-        if (index === 2 && rows.every(r => r?.closed)) {
+        if (index === 2 && finished) {
             row.rules["a-saga-de-ragnar"] = saga.every(s => s === "Confirmado");
-            row.rules["o-imperio-de-knud"] = rows.every(r => r.team.equipa === first.team.equipa && r.team.pos === 1)
-                && rows.some(r => r.team.d === 0);
+            row.rules["o-imperio-de-knud"] = knud.earned;
             row.rules["a-maldicao-de-loki"] = rows.every(r => r.losses >= 5);
-            const rivals = first.league.tabela.filter(t => t.jogador && t.jogador !== coach.nome &&
-                rows.every(r => r.league.tabela.some(other => other.jogador === t.jogador && other.j > 0)));
-            const beaten = new Set(rows.flatMap(r => r.matches.filter(m => m.diff > 0).map(m => m.opponent?.jogador)));
-            row.rules["harald-blatand-todos-emparelhados"] = rivals.length >= 5 && rivals.every(t => beaten.has(t.jogador));
+            row.rules["harald-blatand-todos-emparelhados"] = harald.earned;
         }
         for (const [key, earned] of Object.entries(row.rules)) {
             if (earned) awards.push({ key, league: row.league, evidence: row.team.equipa + " · Época " + row.year });
         }
     }
-    return { saga, awards };
+    return { saga, awards, harald, knud, finished, started: played.length > 0,
+        positions: rows.map(r => r?.team.j > 0 ? r.team.pos : null) };
 }
 
 const fameScopes = { croatia: "croacia", scotland: "escocia", mundial: "mundial" };

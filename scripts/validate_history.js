@@ -185,6 +185,50 @@ const danishCheck = run(`(() => {
     return [won, early, saga()];
 })()`);
 assert.deepEqual([...danishCheck], [true,false,false]);
+const danishProgress = run(`(() => {
+    const coach = coachProfiles[0];
+    const names = coachProfiles.slice(0,7).map(c => c.nome);
+    const seasons = [1,2,3].map(year => ({
+        countryId:"dinamarca", seasonNumber:year, status:"completed", golos:{isLeagueMatch:()=>true},
+        tabela:names.map((jogador,i) => ({jogador,equipa:"Club"+i,j:i===6?0:12,pos:i+1,d:year===1?0:1})),
+        fixtures:names.slice(1,6).map((_,i) => ({home:"Club0",away:"Club"+(i+1),homeGoals:1,awayGoals:0}))
+    }));
+    const check = () => danishFameProgress(seasons,coach);
+    const initial = danishFameProgress([],coach);
+    const final = check();
+    seasons[2].status = "live";
+    const live = check();
+    seasons[0].tabela[0].d = 1;
+    const lost = check();
+    seasons[0].tabela[0].pos = 7;
+    for (const season of seasons) season.fixtures.pop();
+    const partial = check();
+    seasons[2].status = "completed";
+    seasons[2].tabela[5].j = 0;
+    const short = check();
+    const scope = fameScope, level = fameLevel;
+    leagues.push(...seasons);
+    try {
+        fameScope = "dinamarca";
+        const cards = [-1,0,1,2].map(n => {
+            fameLevel = n;
+            const html = renderFameCollection(coach);
+            const ids = [...html.matchAll(/data-fame-id="([^"]+)"/g)].map(m=>m[1]);
+            return ids.length === new Set(ids).size && ids.length === profileFames(fameScope).filter(r=>n<0 || r.level===n).length;
+        });
+        return [initial.started,final.knud.earned,final.harald.earned,final.harald.total,live.knud.earned,
+            live.harald.earned,lost.knud.lostEverySeason,partial.knud.missedYear,partial.harald.wins,
+            partial.harald.missing.join(),names[5],short.harald.earned,...cards];
+    } finally {
+        leagues.splice(-3);
+        fameScope = scope;
+        fameLevel = level;
+    }
+})()`);
+assert.equal(danishProgress[9], danishProgress[10]);
+assert.deepEqual([...danishProgress].slice(0,9), [false,true,true,5,false,false,true,1,4]);
+assert.deepEqual([...danishProgress].slice(11), [false,true,true,true,true]);
+console.log("Dinamarca: progresso, inatividade, cinco adversários, três épocas e filtros verificados.");
 const publicationCheck = run(`(() => {
     const publishedAt = "2026-07-20T12:00:00Z";
     const start = Date.parse(publishedAt);
@@ -445,7 +489,10 @@ assert.match(fullReport[1], /#FFFFFF/);
 assert.match(fullReport[1], /#008030/);
 assert.equal(fullReport[1].match(/class="match-report-shirt"/g).length, 22);
 assert.equal(fullReport[1].match(/Mapa de remates/g).length, 2);
-assert.equal(fullReport[1].split("<dialog")[0].match(/class="match-report-stat"/g).length, run("worldCupFixtures.find(f => f.round === 'final').report.stats.length"));
+for (const markup of fullReport) {
+    assert.doesNotMatch(markup, /report-expand|report-stats-dialog|Ver estatísticas/);
+    assert.equal(markup.match(/class="match-report-stat"/g).length, run("worldCupFixtures.find(f => f.round === 'final').report.stats.length"));
+}
 assert.match(run("renderMatchReportStats({stats:[{label:'Test',home:0,away:4}]})"), /width:0%.*\s+.*width:95%/);
 assert.equal(run("worldCupThirdPlaced.filter(row => row.apurado).length"), 8);
 assert.ok(run("worldCupGroupTables.every(g => g.concluido && g.rows.every(r => r.j === 3 && r.pts === r.v * 3 + r.e))"));

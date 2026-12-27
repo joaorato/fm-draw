@@ -104,7 +104,7 @@ const publishedFames = [
     {
         id: JSON.stringify(["secretas-o-trauma-nacional", "painatal", "fm26", "mundial", "Mundial 2026", "2026-07-19-portugal-inglaterra"]),
         ruleId: "secretas-o-trauma-nacional", coachId: "painatal", edition: "fm26",
-        competition: "mundial", event: "2026-07-19-portugal-inglaterra", publishedAt: "2026-12-27T02:29:00Z",
+        competition: "mundial", event: "2026-07-19-portugal-inglaterra", publishedAt: "2026-12-27T15:49:13Z",
         title: "O Trauma Nacional", headline: "Painatal e o Trauma Nacional",
         dateline: "Mundial 2026 · 19 jul", evidence: "Portugal 3–9 Inglaterra",
         paragraphs: [
@@ -116,7 +116,7 @@ const publishedFames = [
     {
         id: JSON.stringify(["secretas-nove-para-a-historia", "chico", "fm26", "mundial", "Mundial 2026", "2026-07-19-portugal-inglaterra"]),
         ruleId: "secretas-nove-para-a-historia", coachId: "chico", edition: "fm26",
-        competition: "mundial", event: "2026-07-19-portugal-inglaterra", publishedAt: "2026-12-27T02:29:00Z",
+        competition: "mundial", event: "2026-07-19-portugal-inglaterra", publishedAt: "2026-12-27T15:49:13Z",
         title: "Nove para a história", headline: "Chico · Nove para a história",
         dateline: "Mundial 2026 · 19 jul", evidence: "Portugal 3–9 Inglaterra",
         paragraphs: [

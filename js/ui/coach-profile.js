@@ -85,7 +85,7 @@ function changeRadar(name) {
     document.getElementById("radarOpponent")?.focus({ preventScroll: true });
 }
 
-function fameCard(rule, coach, main = false) {
+function fameCard(rule, coach, main = false, progress = "") {
     const evidence = rule.earned[coach.id];
     const earned = Object.hasOwn(rule.earned, coach.id);
     const leagueId = { croacia: "croatia", escocia: "scotland", mundial: "mundial" }[rule.id.split("-")[0]];
@@ -96,7 +96,8 @@ function fameCard(rule, coach, main = false) {
         ${team?.logo ? `<img class="fame-team" src="${escapeAttribute(team.logo)}" alt="${escapeAttribute(team.equipa)}">` : ""}
         <span class="fame-seal"><i aria-hidden="true">${"◆".repeat(rule.level + 1)}</i> ${["Normal", "Rara", "Lendária"][rule.level]}</span>
         <h3>${rule.name}</h3><p>${rule.description}</p>
-        <b>${earned ? escapeAttribute(String(evidence)) : rule.season ? "A partir da " + rule.season + ".ª época" : "Por desbloquear"}</b>
+        ${progress}
+        ${earned || !progress ? `<b>${earned ? escapeAttribute(String(evidence)) : rule.season ? "A partir da " + rule.season + ".ª época" : "Por desbloquear"}</b>` : ""}
         ${others.length ? `<details><summary>${earned ? "Também conseguiram" : "Quem conseguiu"}</summary>
             ${others.map(c => `<p>${c.nome} · ${escapeAttribute(String(rule.earned[c.id]))}</p>`).join("")}</details>` : ""}
     </article>`;
@@ -105,6 +106,42 @@ function fameCard(rule, coach, main = false) {
 function profileFames(scope) {
     return publicFameRules.filter(rule => rule.id.startsWith(scope + "-"))
         .sort((a,b) => b.level - a.level || Object.keys(a.earned).length - Object.keys(b.earned).length);
+}
+
+const danishFeaturedIds = ["dinamarca-a-saga-de-ragnar", "dinamarca-harald-blatand-todos-emparelhados", "dinamarca-o-imperio-de-knud"];
+
+function danishHighlights(coach, list, level) {
+    const data = danishFameProgress(leagues.filter(l => l.countryId === "dinamarca"), coach);
+    const { saga, harald, knud, started, finished, positions } = data;
+    const card = (id, body) => {
+        const rule = list.find(r => r.id === id);
+        return rule && (level < 0 || rule.level === level) ? fameCard(rule, coach, false, body) : "";
+    };
+    const failed = saga.findIndex(s => s === "Falhou" || s === "Impossível");
+    const count = saga.filter((status,i) => status === "Confirmado" && (failed < 0 || i < failed)).length;
+    const goals = ["Metade inferior", "Pódio", "Campeão"];
+    const steps = goals.map((goal,i) => {
+        const status = failed >= 0 && i > failed ? "Fora de alcance" : saga[i];
+        return `<div><small>Época ${i+1} · ${status}</small><h3>${goal}</h3>
+            ${positions[i] ? `<b>${positions[i]}.º lugar</b>` : ""}</div>`;
+    }).join("");
+    const headline = failed >= 0 ? "Fora de alcance" : count === 3 ? "Desbloqueada" : "Etapas cumpridas";
+    const [ragnarId, haraldId, knudId] = danishFeaturedIds;
+    const ragnar = card(ragnarId, `<b>${count} / 3 · ${headline}</b><div class="saga-steps">${steps}</div>`);
+    const rivals = !started ? "A aguardar os primeiros jogos." : harald.total < 5
+        ? "São necessários cinco adversários elegíveis." : harald.missing.length
+        ? (finished ? "Por vencer · " : "Falta vencer · ") + harald.missing.map(escapeAttribute).join(" · ")
+        : harald.earned ? "Todos emparelhados." : "Todos vencidos até agora. Confirmação no fim da terceira época.";
+    const haraldCard = card(haraldId, `
+        <b>${harald.earned ? "Concluída" : finished ? "Fora de alcance" : started ? "Em curso" : "Por disputar"}</b>
+        ${harald.total ? `<progress aria-label="Adversários vencidos" value="${harald.wins}" max="${harald.total}"></progress>
+        <b>${harald.wins} / ${harald.total} adversários vencidos</b>` : ""}<p>${rivals}</p>`);
+    const reason = knud.missedYear ? `Época ${knud.missedYear} · ${knud.position}.º lugar. Era obrigatório conquistar o título.`
+        : knud.changedYear ? `Mudança de clube na época ${knud.changedYear}. Os três títulos exigem o mesmo clube.`
+        : knud.lostEverySeason ? "Já houve derrotas nas três épocas." : "";
+    const knudCard = card(knudId, `<b>${reason ? "Fora de alcance" : knud.earned ? "Desbloqueada" : started ? "Em curso" : "Por disputar"}</b>
+        <p>${reason || `${knud.titles} / 3 títulos · ${knud.unbeaten ? "Época invicta confirmada" : "Falta uma época invicta"}`}</p>`);
+    return `<div class="saga">${ragnar}<div class="profile-fames">${haraldCard}${knudCard}</div></div>`;
 }
 
 function renderFameCollection(coach) {
@@ -117,18 +154,18 @@ function renderFameCollection(coach) {
     const global = fameScope === "secretas";
     const catalog = showAllFames || future || global;
     const visible = (catalog ? list : earned).filter(rule => fameLevel < 0 || rule.level === fameLevel);
-    const saga = future ? list.find(rule => rule.id === "dinamarca-a-saga-de-ragnar") : null;
-    const progress = future ? danishFameProgress(leagues.filter(l => l.countryId === "dinamarca"), coach).saga : [];
+    const highlights = future && fameLevel !== 0 ? danishHighlights(coach, list, fameLevel) : "";
+    const main = !future && fameLevel < 0 ? earned[0] : null;
     return `<div class="profile-tools">${controls([["croacia","Liga Croata"],["escocia","Liga Escocesa"],["mundial","Mundial 2026"],["dinamarca","Dinamarca"],["secretas","Secretas"]], fameScope, "scope")}</div>
-        ${saga && fameLevel < 0 ? `<div class="saga">${fameCard(saga, coach)}<div class="saga-steps">${["Metade inferior", "Pódio", "Campeão"].map((goal,i) => `<div><small>Época ${i+1} · ${progress[i]}</small><h3>${goal}</h3></div>`).join("")}</div></div>` : ""}
+        ${highlights}
         ${global ? `<p>Descobertas globais · ${18 - list.length} famas por descobrir</p>` : ""}
-        ${fameLevel >= 0 ? (visible.length ? "" : "<p>Sem famas deste nível.</p>") : earned.length && earned[0] !== saga ? fameCard(earned[0], coach, true) : future ? "" : "<p>Sem famas atribuídas neste âmbito.</p>"}
+        ${fameLevel >= 0 ? (visible.length ? "" : "<p>Sem famas deste nível.</p>") : main ? fameCard(main, coach, true) : future ? "" : "<p>Sem famas atribuídas neste âmbito.</p>"}
         <div class="profile-tools fame-filters">
             <h3>${catalog ? "Catálogo" : "Coleção"}</h3>
             ${global || future ? "" : controls([["won","Coleção · " + earned.length],["all","Catálogo · " + list.length]],showAllFames ? "all" : "won","list")}
             ${controls([[-1,"Todas"],[0,"Normal"],[1,"Rara"],[2,"Lendária"]], fameLevel, "level")}
         </div>
-        <div class="profile-fames">${visible.filter(rule => fameLevel >= 0 || (rule !== saga && rule !== earned[0])).map(rule => fameCard(rule, coach)).join("")}</div>`;
+        <div class="profile-fames">${visible.filter(rule => rule !== main && !(future && danishFeaturedIds.includes(rule.id))).map(rule => fameCard(rule, coach)).join("")}</div>`;
 }
 
 function filterFame(field, value) {

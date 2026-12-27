@@ -67,12 +67,6 @@ function renderFullMatchReport(report) {
         <section class="match-report-card match-report-data">
             <div class="report-legend"><span>${logo("home")}${escapeAttribute(fixture.home)}</span><span>${escapeAttribute(fixture.away)}${logo("away")}</span></div>
             <div class="report-metrics">${stats}</div>
-            <button type="button" class="report-expand" onclick="this.nextElementSibling.showModal()">Ver estatísticas ↗</button>
-            <dialog class="report-stats-dialog" aria-label="Estatísticas do jogo">
-                <form method="dialog"><button type="submit">Fechar ×</button></form>
-                <div class="report-legend"><span>${escapeAttribute(fixture.home)}</span><span>${escapeAttribute(fixture.away)}</span></div>
-                ${stats}
-            </dialog>
         </section>
         <div class="report-lower" style="--panels:${lower.length}">${lower.join("")}</div>
         ${["home","away"].map(side => `<div class="report-map-${side}">${reportShotMap(report,side)}</div>`).join("")}
