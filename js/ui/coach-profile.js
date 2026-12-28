@@ -1,6 +1,6 @@
 let coachOrder = "alpha";
 let profilePage = "presentation";
-let fameScope = "croacia";
+let fameScope = "all";
 let fameLevel = -1;
 let showAllFames = false;
 
@@ -67,7 +67,7 @@ function renderProfileRadar(coach, rival = "") {
     };
     const styles = ["Criador de oportunidades", "Pontaria afinada", "Muralha defensiva", "Jogo limpo", "Passe seguro", "Controlo da posse"];
     const best = current.scores.slice(0, 6).reduce((max, score, i) => score > (current.scores[max] ?? 50) ? i : max, -1);
-    const signature = profileFames("croacia").find(rule => rule.earned[coach.id] !== undefined);
+    const signature = coachFameHistory(coach).find(rule => rule.competition === "croatia" && !rule.unlucky);
     return `<div class="profile-fames">
         <article class="profile-fame"><small>Estilo de jogo · Liga Croata</small><h3>${styles[best] || "Sem traço dominante"}</h3>
             ${best >= 0 ? radarLabels[best][1] + " · " + format(current.values[best], best) : "Nenhum indicador tático acima da média"}</article>
@@ -88,23 +88,29 @@ function changeRadar(name) {
 function fameCard(rule, coach, main = false, progress = "") {
     const evidence = rule.earned[coach.id];
     const earned = Object.hasOwn(rule.earned, coach.id);
-    const leagueId = { croacia: "croatia", escocia: "scotland", mundial: "mundial" }[rule.id.split("-")[0]];
-    const team = main && leagueId && leagues.find(league => league.id === leagueId)?.tabela.find(entry => entry.jogador === coach.nome);
+    const leagueId = rule.competition || calculatedFames.findLast(a => a.ruleId === rule.id && a.coachId === coach.id)?.competition;
+    const source = leagues.find(league => league.id === leagueId);
+    const team = earned && source?.tabela.find(entry => entry.jogador === coach.nome);
+    const scaled = rule.id.startsWith("croacia-") ? danishFameDescription(rule) : rule.description;
+    const description = rule.competition && source?.countryId === "dinamarca" ? scaled : rule.description;
+    const variation = !rule.competition && scaled !== description ? "<p>Dinamarca · " + scaled + "</p>" : "";
     const others = coachProfiles.filter(c => c.id !== coach.id && Object.hasOwn(rule.earned, c.id));
     return `<article data-fame-id="${rule.id}" class="profile-fame level-${rule.level}${main ? " main" : ""}">
-        ${main ? `<small>Achievement principal　/　${escapeAttribute(coach.nome)}</small>` : ""}
+        ${main ? `<small>Feito em destaque　/　${escapeAttribute(coach.nome)}</small>` : ""}
         ${team?.logo ? `<img class="fame-team" src="${escapeAttribute(team.logo)}" alt="${escapeAttribute(team.equipa)}">` : ""}
         <span class="fame-seal"><i aria-hidden="true">${"◆".repeat(rule.level + 1)}</i> ${["Normal", "Raro", "Lendário"][rule.level]}</span>
-        <h3>${rule.name}</h3><p>${rule.description}</p>
+        <h3>${rule.name}</h3><p>${description}</p>${variation}
+        ${rule.story ? `<details class="fame-story"><summary title="${escapeAttribute(rule.story)}">Porquê este nome?</summary><p>${rule.story}</p></details>` : ""}
+        ${rule.provisional ? "<small>Provisório</small>" : ""}
         ${progress}
         ${earned || !progress ? `<b>${earned ? escapeAttribute(String(evidence)) : rule.season ? "A partir da " + rule.season + ".ª época" : "Por desbloquear"}</b>` : ""}
-        ${others.length ? `<details><summary>${earned ? "Também conseguiram" : "Quem conseguiu"}</summary>
+        ${!rule.unlucky && others.length ? `<details><summary>${earned ? "Também conseguiram" : "Quem conseguiu"}</summary>
             ${others.map(c => `<p>${c.nome} · ${escapeAttribute(String(rule.earned[c.id]))}</p>`).join("")}</details>` : ""}
     </article>`;
 }
 
 function profileFames(scope) {
-    return publicFameRules.filter(rule => rule.id.startsWith(scope + "-"))
+    return publicFameRules.filter(rule => (rule.group || rule.id.split("-")[0]) === scope)
         .sort((a,b) => b.level - a.level || Object.keys(a.earned).length - Object.keys(b.earned).length);
 }
 
@@ -144,38 +150,79 @@ function danishHighlights(coach, list, level) {
     return `<div class="saga">${ragnar}<div class="profile-fames">${haraldCard}${knudCard}</div></div>`;
 }
 
+function coachFameHistory(coach) {
+    const awards = calculatedFames.filter(a => a.coachId === coach.id);
+    for (const rule of profileFames("secretas")) {
+        const evidence = rule.earned[coach.id];
+        if (evidence == null) continue;
+        const publication = publishedFames.find(p => p.ruleId === rule.id && p.coachId === coach.id && !p.revoked);
+        const league = leagues.find(l => publication?.competition ? l.id === publication.competition :
+            l.tabela.some(t => t.jogador === coach.nome && String(evidence).includes(t.equipa)) &&
+            l.fixtures.some(f => evidence === f.home + " " + f.homeGoals + "–" + f.awayGoals + " " + f.away));
+        awards.push({ ruleId: rule.id, competition: league?.id, level: rule.level, evidence });
+    }
+    return awards.map(a => {
+        const rule = publicFameRules.find(r => r.id === a.ruleId);
+        return { ...rule, level: a.level, competition: a.competition, provisional: a.provisional,
+            earned: { ...rule.earned, [coach.id]: a.evidence } };
+    }).sort((a,b) => Number(worldMilestones.includes(b.id)) - Number(worldMilestones.includes(a.id))
+        || b.level - a.level || Object.keys(a.earned).length - Object.keys(b.earned).length);
+}
+
 function renderFameCollection(coach) {
     const controls = (items, value, field) => items.map(([id, label]) => `<button type="button" aria-pressed="${id === value}" onclick="filterFame('${field}','${id}')">${label}</button>`).join("");
-    const list = profileFames(fameScope);
-    const earned = list.filter(rule => rule.earned[coach.id] !== undefined);
-    const sample = rule => Math.max(0, ...calculatedFames.filter(a => a.ruleId === rule.id && a.coachId === coach.id).map(a => a.sample));
-    earned.sort((a,b) => b.level - a.level || Object.keys(a.earned).length - Object.keys(b.earned).length || sample(b) - sample(a));
-    const future = fameScope === "dinamarca";
-    const global = fameScope === "secretas";
-    const catalog = showAllFames || future || global;
-    const visible = (catalog ? list : earned).filter(rule => fameLevel < 0 || rule.level === fameLevel);
-    const highlights = future && fameLevel !== 0 ? danishHighlights(coach, list, fameLevel) : "";
-    const main = !future && fameLevel < 0 ? earned[0] : null;
-    return `<div class="profile-tools">${controls([["croacia","Liga Croata"],["escocia","Liga Escocesa"],["mundial","Mundial 2026"],["dinamarca","Dinamarca"],["secretas","Secretas"]], fameScope, "scope")}</div>
-        ${highlights}
-        ${global ? `<p>Descobertas globais · ${18 - list.length} achievements por descobrir</p>` : ""}
-        ${fameLevel >= 0 ? (visible.length ? "" : "<p>Sem achievements deste nível.</p>") : main ? fameCard(main, coach, true) : future ? "" : "<p>Sem achievements atribuídos neste âmbito.</p>"}
-        <div class="profile-tools fame-filters">
-            <h3>${catalog ? "Catálogo" : "Coleção"}</h3>
-            ${global || future ? "" : controls([["won","Coleção · " + earned.length],["all","Catálogo · " + list.length]],showAllFames ? "all" : "won","list")}
-            ${controls([[-1,"Todos"],[0,"Normal"],[1,"Raro"],[2,"Lendário"]], fameLevel, "level")}
-        </div>
-        <div class="profile-fames">${visible.filter(rule => rule !== main && !(future && danishFeaturedIds.includes(rule.id))).map(rule => fameCard(rule, coach)).join("")}</div>`;
+    const history = coachFameHistory(coach);
+    const catalog = showAllFames;
+    const groups = [["universal","Universais"],["jogo","Jogo"],["carreira","Carreira"],["hnl","Croácia"],["dinamarca","Dinamarca"],["mundial","Mundial"],["secretas","Secretas"]];
+    const competitions = leagues.map(l => [fameScopes[l.id] || l.id, l.nome, l]);
+    if (history.some(r => !r.competition)) competitions.push(["outros","Outras descobertas"]);
+    const options = catalog ? groups : competitions.filter(([key, , l]) => key === fameScope || history.some(r => r.competition === l?.id));
+    const level = r => fameLevel < 0 || r.level === fameLevel;
+    const sections = options.filter(([key]) => fameScope === "all" || fameScope === key).map(([key,title,league]) => {
+        const list = catalog ? profileFames(key).filter(r => !r.unlucky || Object.hasOwn(r.earned, coach.id))
+            : history.filter(r => r.competition === league?.id);
+        const rules = list.filter(level).map(r => {
+            if (!catalog || key !== "secretas") return r;
+            return { ...r, competition: history.find(item => item.id === r.id)?.competition };
+        });
+        if (!rules.length) return "";
+        const featured = catalog && key === "dinamarca" && fameLevel !== 0;
+        const positive = rules.filter(r => !r.unlucky && !(featured && danishFeaturedIds.includes(r.id)));
+        const negative = rules.filter(r => r.unlucky);
+        const main = !catalog && fameLevel < 0 ? positive.shift() : null;
+        const grid = rows => rows.length ? `<div class="profile-fames">${rows.map(r => fameCard(r, coach)).join("")}</div>` : "";
+        const team = league?.tabela.find(t => t.jogador === coach.nome);
+        const caption = [team?.equipa, league?.epoca !== title && league?.epoca].filter(Boolean).join(" · ");
+        const hint = key === "secretas" ? (18 - profileFames(key).length) + " por descobrir"
+            : key === "mundial" ? "Vale apenas a fase mais alta alcançada." : "";
+        return `<section class="fame-season">
+            <header><h3>${title}</h3><span>${caption || hint}</span></header>
+            ${featured ? danishHighlights(coach, list, fameLevel) : ""}
+            ${main ? fameCard(main, coach, true) : ""}${grid(positive)}
+            ${negative.length ? `<details class="fame-unlucky"><summary>Infortúnios · ${negative.length}</summary>${grid(negative)}</details>` : ""}
+        </section>`;
+    }).join("");
+    return `<div class="profile-tools fame-filters">
+        ${controls([["won","Coleção"],["all","Catálogo"]],catalog ? "all" : "won","list")}
+        ${controls([[-1,"Todos"],[0,"Normal"],[1,"Raro"],[2,"Lendário"]], fameLevel, "level")}
+    </div>
+    <div class="profile-tools">${controls([["all",catalog ? "Todas as categorias" : "Todas as competições"],...options],fameScope,"scope")}</div>
+    ${catalog ? "<p>Os Infortúnios só aparecem depois de acontecerem. A coleção preserva a raridade original de cada desbloqueio.</p>" : ""}
+    ${sections || "<p>Sem achievements para esta seleção.</p>"}`;
 }
 
 function filterFame(field, value) {
-    if (field === "scope") {
-        fameScope = value;
+    if (field === "scope") fameScope = value;
+    else if (field === "level") fameLevel = Number(value);
+    else {
+        showAllFames = value === "all";
+        fameScope = "all";
         fameLevel = -1;
-        showAllFames = false;
-    } else if (field === "level") fameLevel = Number(value);
-    else showAllFames = value === "all";
-    document.getElementById("coachFames").innerHTML = renderFameCollection(getCoachById(selectedCoachId));
+    }
+    const root = document.getElementById("coachFames");
+    const index = [...root.querySelectorAll("button")].indexOf(document.activeElement);
+    root.innerHTML = renderFameCollection(getCoachById(selectedCoachId));
+    if (index >= 0) root.querySelectorAll("button")[index]?.focus({ preventScroll: true });
 }
 
 function switchStory(button, section) {

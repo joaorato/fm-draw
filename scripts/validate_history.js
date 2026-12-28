@@ -169,18 +169,21 @@ const profileChecks = run(`(() => {
     for (const coach of coachProfiles) {
         for (const scope of ["croacia", "escocia", "mundial", "secretas", "dinamarca"]) {
             fameScope = scope;
+            showAllFames = scope === "secretas" || scope === "dinamarca";
             const html = renderFameCollection(coach);
-            for (const rule of coachFameCatalog.filter(r => r.id.startsWith(scope + "-"))) {
+            for (const rule of coachFameCatalog.filter(r => r.id.startsWith(scope + "-") && Object.keys(r.earned).length)) {
                 const expected = rule.earned[coach.id];
-                const actual = publicFameRules.find(r => r.id === rule.id).earned[coach.id];
+                const entry = coachFameHistory(coach).find(r => r.id === rule.id && (scope === "secretas" || fameScopes[r.competition] === scope));
+                const actual = entry?.earned[coach.id];
                 if (String(expected) !== String(actual)) failures.push(rule.id + "/" + coach.id);
                 if (expected === undefined) continue;
                 count++;
                 const card = html.split('data-fame-id="' + rule.id + '"')[1]?.split("</article>")[0];
-                if (!card?.includes("<b>" + escapeAttribute(String(expected)) + "</b>")) failures.push(rule.id + "/markup");
+                if (entry?.level !== rule.level || !card?.includes("<b>" + escapeAttribute(String(expected)) + "</b>")) failures.push(rule.id + "/markup");
             }
         }
     }
+    showAllFames = false;
     fameScope = original;
     return { count, failures };
 })()`);
@@ -226,18 +229,20 @@ const danishProgress = run(`(() => {
     const scope = fameScope, level = fameLevel;
     leagues.push(...seasons);
     try {
+        showAllFames = true;
         fameScope = "dinamarca";
         const cards = [-1,0,1,2].map(n => {
             fameLevel = n;
             const html = renderFameCollection(coach);
             const ids = [...html.matchAll(/data-fame-id="([^"]+)"/g)].map(m=>m[1]);
-            return ids.length === new Set(ids).size && ids.length === profileFames(fameScope).filter(r=>n<0 || r.level===n).length;
+            return ids.length === new Set(ids).size && ids.length === profileFames(fameScope).filter(r=>!r.unlucky && (n<0 || r.level===n)).length;
         });
         return [initial.started,final.knud.earned,final.harald.earned,final.harald.total,live.knud.earned,
             live.harald.earned,lost.knud.lostEverySeason,partial.knud.missedYear,partial.harald.wins,
             partial.harald.missing.join(),names[5],short.harald.earned,...cards];
     } finally {
         leagues.splice(-3);
+        showAllFames = false;
         fameScope = scope;
         fameLevel = level;
     }
@@ -785,4 +790,23 @@ for (const [first, second, league, expected] of [
     assert.equal(elements.get("wcStage").innerHTML, world);
     assert.equal(savedPreferences.get("fm-draw-worldcup"), before);
     console.log("Draws: 72 landings, Danish draws in both modes with eight and nine coaches, World Cup choices and official result isolation — OK.");
+}
+// The collection preserves the original competition and rarity independently of the current catalogue.
+assert.equal(run("fameScope"), "all");
+assert.ok(run("calculatedFames.every(a => a.sample > 0)"));
+for (const [id, positive, negative] of [["chico",12,0],["painatal",10,4],["goncalo",7,0],["rato",3,4],["hugo",4,0],["gamy",4,1],["nabais",1,2],["cardoso",0,0]]) {
+    const rows = run(`coachFameHistory(getCoachById("${id}")).filter(r => r.competition === "mundial")`);
+    assert.equal(rows.filter(r => !r.unlucky).length, positive, id);
+    assert.equal(rows.filter(r => r.unlucky).length, negative, id);
+    assert.equal(rows.filter(r => run("worldMilestones").includes(r.id)).length, positive > 1 ? 1 : 0);
+    const markup = run(`renderFameCollection(getCoachById("${id}"))`);
+    assert.doesNotMatch(markup, /undefined|NaN/);
+    if (positive) assert.ok(markup.indexOf("Mundial 2026") < markup.indexOf("Liga Croata"));
+    if (id === "rato") assert.match(markup, /mundial-elite[\s\S]*?fame-team[\s\S]*?Infortúnios · 4/);
+    assert.match(run(`renderCoachAchievementsMarkup(getCoachById("${id}"))`), /achievement-catalog/);
+}
+for (const [group, total, unlucky] of [["universal",72,18],["carreira",12,2],["dinamarca",20,2]]) {
+    const rules = run(`profileFames("${group}")`);
+    assert.equal(rules.length, total);
+    assert.equal(rules.filter(r => r.unlucky).length, unlucky);
 }

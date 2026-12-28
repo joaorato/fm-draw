@@ -314,9 +314,14 @@ function bindFameNews(root) {
 
 function openFameNews(coachId, ruleId) {
     openCoachModal(coachId);
-    fameScope = ruleId.split("-")[0];
+    fameScope = "all";
+    showAllFames = false;
+    fameLevel = -1;
     setCoachModalView("fames");
-    document.querySelector(`#coachFames [data-fame-id="${ruleId}"]`)?.scrollIntoView({ block: "nearest" });
+    const card = document.querySelector(`#coachFames [data-fame-id="${ruleId}"]`);
+    const group = card?.closest("details");
+    if (group) group.open = true;
+    card?.scrollIntoView({ block: "nearest" });
 }
 
 function renderEditionHome() {

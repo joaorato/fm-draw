@@ -151,7 +151,7 @@ function evaluateTableFames(league) {
         const coach = coachProfiles.find(item => item.nome === team.jogador);
         if (!coach || !(team.j > 0)) continue;
         const champion = team.pos === 1;
-        const change = team.prevista - team.pos;
+        const change = Number.isFinite(team.prevista) ? team.prevista - team.pos : NaN;
         const matches = {
             "a-epoca-perfeita": champion && team.d === 0,
             "sem-direito-a-replica": champion && team.pts - runnerUp?.pts >= 10 && team.gm / team.j >= 2.6,

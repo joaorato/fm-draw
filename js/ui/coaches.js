@@ -706,7 +706,7 @@ function openCoachModal(id, preserveTab) {
     // se comparar; abrir o perfil de novo começa fechado.
     if (!preserveTab) {
         activeCoachAchievement = null;
-        fameScope = "croacia";
+        fameScope = "all";
         fameLevel = -1;
         showAllFames = false;
     }

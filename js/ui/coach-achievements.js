@@ -187,7 +187,7 @@ function renderAchievementDetail(achievement, editionId) {
 function renderCoachAchievementsMarkup(coach) {
     let editionId = coachStatsScope;
     let achievements = buildCoachAchievements(coach);
-    if (!achievements.length) return "";
+    const catalog = achievements.length ? achievements : achievementDefinitions.map(definition => ({ definition, nivel: -1 }));
 
     // Um grupo por tier atual, do mais alto para o mais baixo, e as que ainda
     // não têm tier no fim. Dentro de cada grupo, primeiro a que está mais
@@ -202,6 +202,13 @@ function renderCoachAchievementsMarkup(coach) {
     return `
         <section class="coach-stats-section coach-achievements-section" data-coach-achievements="${coach.id}">
             <h4 class="coach-stats-section-title">Conquistas</h4>
+            <details class="achievement-catalog">
+                <summary>Ver todas as Conquistas · ${catalog.length}</summary>
+                ${catalog.map(item => `<article data-tier="${item.tier?.id || "nenhum"}">
+                    <h5>${item.definition.nome} · ${item.tier?.nome || "Por desbloquear"}</h5>
+                    <p>${item.definition.descricao}</p>${renderAchievementLadder(item)}
+                </article>`).join("")}
+            </details>
             ${grupos.map((grupo) => {
                 let tier = grupo[0].tier;
                 let ativa = grupo.find((achievement) => achievement.definition.id === activeCoachAchievement);
@@ -226,7 +233,9 @@ function toggleCoachAchievement(id) {
     let section = document.querySelector("[data-coach-achievements]");
     let coach = getCoachById(selectedCoachId);
     if (!section || !coach) return;
+    const expanded = section.querySelector(".achievement-catalog").open;
     section.outerHTML = renderCoachAchievementsMarkup(coach);
+    document.querySelector("[data-coach-achievements] .achievement-catalog").open = expanded;
     if (activeCoachAchievement) {
         document.querySelector(".coach-achievement-detail")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }

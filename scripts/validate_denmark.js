@@ -113,3 +113,17 @@ assert.match(panel.innerHTML, /Jornada 32 · Segunda fase/);
 assert.match(panel.innerHTML, /Classificação no fim da fase regular/);
 assert.doesNotMatch(panel.innerHTML, /undefined|NaN|>null</);
 console.log("Denmark: three seasons, publication gate, postponed matches, both groups, 192 fixtures, race and dashboard OK.");
+context.testSeries = series(configs);
+const awards = run(`(() => {
+    const original = leagues.shift();
+    leagues.unshift(...testSeries);
+    try {
+        return calculateFameAwards().filter(a => a.competition.startsWith("dinamarca-"));
+    } finally {
+        leagues.splice(0, 3, original);
+    }
+})()`);
+assert.equal(new Set(awards.map(a => [a.ruleId,a.competition,a.coachId].join("/"))).size, awards.length);
+assert.equal(new Set(awards.filter(a => a.ruleId === "croacia-porta-blindada").map(a => a.competition)).size, 3);
+assert.ok(awards.some(a => a.ruleId === "dinamarca-midgard"));
+assert.ok(!awards.some(a => a.ruleId === "universal-bancada"));

@@ -1,0 +1,138 @@
+// Historical IDs remain stable for published news and offline comparisons.
+const fameAdditions = [];
+function defineFames(scope, level, rows) {
+    for (const [key, name, description, season, story] of rows) {
+        fameAdditions.push({ id: scope + "-" + key, name, description, level, season, story, earned: {} });
+    }
+}
+defineFames("mundial", 0, [
+    ["missao", "Missão cumprida", "Chegar aos dezasseis avos de final."],
+    ["dezasseis", "Entre os dezasseis", "Chegar aos oitavos de final."],
+    ["oito", "Entre os oito melhores", "Chegar aos quartos de final."],
+    ["sempre", "Sempre a faturar", "Marcar em todos os jogos do torneio, num mínimo de três."],
+    ["resposta", "Resposta imediata", "Sofrer primeiro e vencer sem recorrer a penáltis."]
+]);
+defineFames("mundial", 1, [
+    ["elite", "Elite mundial", "Terminar em terceiro ou quarto lugar."],
+    ["finalista", "A um passo da glória", "Ser vice-campeão mundial."],
+    ["marcha", "Marcha imparável", "Somar cinco jogos consecutivos sem perder antes dos penáltis."]
+]);
+const worldMilestones = ["missao", "dezasseis", "oito", "elite", "finalista", "o-conquistador"].map(key => "mundial-" + key);
+
+defineFames("hnl", 0, [
+    ["palacio", "O porteiro de Diocleciano", "Não sofrer golos numa deslocação ao Hajduk Split.", null,
+        "O palácio do imperador Diocleciano, construído entre os séculos III e IV, faz parte do centro histórico de Split. Nesta visita, ficaste tu com as chaves."]
+]);
+defineFames("hnl", 1, [
+    ["adriatico", "Pirata do Adriático", "Vencer o Rijeka e o Hajduk Split na mesma época.", null,
+        "Rijeka e Hajduk disputam o dérbi do Adriático. Para este saque precisas de bater os dois rivais na mesma época."]
+]);
+defineFames("universal", 0, [
+    ["seis", "Não era preciso tanto", "Marcar pelo menos seis golos num jogo."],
+    ["tres", "Três golos não chegam", "Perder apesar de marcar pelo menos três golos."],
+    ["invicto", "O incorruptível", "Passar dez jogos consecutivos sem perder."],
+    ["maquina", "A máquina não para", "Marcar em doze jogos seguidos."],
+    ["turista", "Turista indesejado", "Ganhar três deslocações seguidas."],
+    ["casa", "Mais valia ficar em casa", "Perder quatro deslocações seguidas e ficar em branco em pelo menos três."],
+    ["balneario", "A defesa ficou no balneário", "Sofrer dois golos nos primeiros dez minutos."],
+    ["posse", "Posse para inglês ver", "Ter pelo menos 60% de posse e zero remates à baliza em dois jogos."],
+    ["autocarro", "Estacionou o autocarro", "Vencer com 30% de posse ou menos."],
+    ["sorte", "Chama-lhe sorte", "Vencer três jogos com menos de 1 xG em cada um."],
+    ["baliza", "A baliza estava fechada", "Ficar em branco em três jogos com pelo menos 1,5 xG."],
+    ["relvado", "A culpa é do relvado", "Perder com pelo menos 1,5 xG e o dobro do xG adversário."]
+]);
+defineFames("universal", 1, [
+    ["imposto", "O imposto do rei", "Acabar fora do pódio e somar pelo menos metade dos pontos possíveis contra cada um dos três primeiros."],
+    ["funeral", "Sem tempo para o funeral", "Vencer três jogos em que perdia aos 75 minutos."],
+    ["empate", "O empate soube a vitória", "Empatar depois de estar a perder por dois ou mais aos 75 minutos."],
+    ["bancada", "Treinador de bancada", "Vencer com um jogador expulso na primeira parte."],
+    ["automatico", "Modo automático", "Ganhar cinco jogos consecutivos."],
+    ["passar", "Proibido passar", "Não sofrer golos em cinco jogos consecutivos."],
+    ["filme", "Preso no mesmo filme", "Empatar três jogos consecutivos por 1–1."],
+    ["futebol", "O futebol morreu", "Vencer cinco jogos com menos de 40% de posse."],
+    ["amigo", "O guarda-redes é meu amigo", "Ganhar três jogos sem sofrer, enfrentando pelo menos cinco remates à baliza em cada um."],
+    ["eficiencia", "Eficiência alemã", "Vencer com três ou mais golos e tantos remates à baliza como golos."],
+    ["vinganca", "A vingança serve-se fria", "Perder por três ou mais contra um treinador EMG e vencer o reencontro por margem igual ou maior."]
+]);
+defineFames("universal", 2, [
+    ["territorios", "Conquistador de territórios", "Ganhar todos os jogos fora numa época completa com pelo menos doze deslocações."],
+    ["invenciveis", "Os Invencíveis", "Acabar invicto sem ser campeão."],
+    ["simples", "O futebol é simples", "Marcar em todos os jogos do campeonato."],
+    ["remontada", "A remontada impossível", "Vencer depois de estar a perder por três golos."],
+    ["milagre", "O milagre da última jornada", "Ser campeão entrando na última jornada em terceiro ou pior."],
+    ["exterminador", "O exterminador", "Vencer todos os outros treinadores EMG em casa e fora, com pelo menos cinco adversários."],
+    ["festas", "Estraga-festas", "Vencer na última jornada o líder EMG e tirar-lhe o título."]
+]);
+defineFames("carreira", 0, [
+    ["dobradinha", "A dobradinha", "Ganhar o campeonato e a taça na mesma época."],
+    ["besta", "A besta negra", "Ganhar dez jogos de liga ao mesmo treinador EMG."],
+    ["trauma", "Trauma permanente", "Passar dez jogos de liga seguidos sem vencer o mesmo treinador EMG."]
+]);
+defineFames("carreira", 1, [
+    ["coroa", "O rei sem coroa", "Terminar duas épocas seguidas em segundo a três pontos ou menos do campeão."],
+    ["machado", "O machado de dois gumes", "Ter o melhor ataque e, na época seguinte, a pior defesa, ambos isolados."],
+    ["tacas", "O rei das taças", "Ganhar três taças nacionais."],
+    ["segundo", "O eterno segundo", "Ser vice-campeão três vezes."],
+    ["roda", "A roda da fortuna", "Descer de divisão e ser campeão na época seguinte."],
+    ["mercenario", "O mercenário", "Ser campeão por três clubes diferentes."]
+]);
+defineFames("carreira", 2, [
+    ["passaporte", "Passaporte europeu", "Ser campeão em três países europeus."],
+    ["especialista", "O especialista em milagres", "Ganhar dois campeonatos com equipas previstas fora do pódio."],
+    ["tres", "Não há duas sem três", "Ganhar três campeonatos consecutivos."]
+]);
+defineFames("dinamarca", 0, [
+    ["saque", "O primeiro saque", "Ganhar em casa do FC Copenhaga ou do FC Midtjylland."],
+    ["valhala", "Passagem para Valhala", "Chegar ao grupo do título com previsão inicial na metade inferior."],
+    ["barco", "O barco salva-vidas", "Garantir a manutenção depois de entrar na segunda fase em zona de descida."],
+    ["thor", "O martelo de Thor", "Marcar pelo menos quatro golos ao FC Copenhaga ou ao FC Midtjylland."],
+    ["asgard", "A porta de Asgard", "Entrar nos seis primeiros na jornada 22 vindo de fora do top seis."],
+    ["midgard", "O senhor de Midgard", "Terminar em sétimo com pelo menos dez pontos sobre o oitavo."]
+]);
+defineFames("dinamarca", 1, [
+    ["banquete", "O banquete de Valhala", "Ganhar aos cinco adversários do grupo do título na segunda fase."],
+    ["ponte", "A ponte de Bifröst", "Subir pelo menos três lugares no grupo do título."],
+    ["revolta", "A revolta dos pequenos", "Com previsão na metade inferior, acabar acima do FC Copenhaga e do FC Midtjylland."],
+    ["inverno", "O inverno de Fimbul", "Passar os dez jogos da segunda fase sem perder."],
+    ["preco", "O preço da coroa", "Liderar à jornada 22 e à jornada 31 e perder o título na última."],
+    ["vinganca", "A vingança de Thor", "Perder duas vezes com o mesmo clube na fase regular e vencê-lo duas vezes na segunda fase."],
+    ["viking", "O último viking", "Ser campeão na terceira época sem pódios nas duas anteriores.", 3]
+]);
+defineFames("dinamarca", 2, [
+    ["ragnarok", "O Ragnarök", "Ser campeão depois de entrar na segunda fase em sexto."],
+    ["queda", "A queda dos deuses", "Ganhar todos os jogos contra FC Copenhaga e FC Midtjylland, num mínimo de quatro."],
+    ["arvore", "A ascensão de Yggdrasil", "Passar de sétimo a campeão na época seguinte com o mesmo clube.", 2]
+]);
+const unluckyKeys = new Set((
+    "polvora-molhada portas-abertas dias-de-tempestade morreu-na-praia casa-assombrada intervalo-para-esquecer ja-estava-no-autocarro fugiu-entre-os-dedos vantagem-de-papel queda-livre o-apagao-final quarto-de-hora-fatal o-museu-dos-horrores " +
+    "tres casa balneario baliza relvado trauma machado preco a-maldicao-de-loki o-trauma-nacional " +
+    "turista-internacional ultimo-voo-para-casa pesadelo-defensivo a-maldicao-dos-penaltis despedida-amarga check-in-e-check-out a-medalha-de-chocolate colapso-nacional promessa-falhada defesa-em-teletrabalho o-importante-e-participar"
+).split(" "));
+const commonLeagueKeys = new Set("tres-e-o-minimo portas-abertas dias-de-tempestade bilhete-bem-pago o-rei-do-0-0 luvas-brancas a-bola-queima".split(" "));
+const retainedDanishRules = ["a-saga-de-ragnar", "o-imperio-de-knud", "harald-blatand-todos-emparelhados", "a-maldicao-de-loki"];
+const gameFameKeys = ["arrasador", "isto-nao-e-futebol-e-tenis", "resposta", "colapso-nacional", "defesa-em-teletrabalho"];
+const fameRules = [...coachFameCatalog.filter(r => !r.id.startsWith("dinamarca-") || retainedDanishRules.includes(r.id.slice(10))), ...fameAdditions].map(rule => {
+    const key = rule.id.slice(rule.id.indexOf("-") + 1);
+    const universal = rule.id.startsWith("croacia-");
+    const level = universal && commonLeagueKeys.has(key) ? 0 : rule.level;
+    const unlucky = key === "tres" ? rule.id === "universal-tres" : unluckyKeys.has(key);
+    const group = universal ? "universal" : gameFameKeys.includes(key) ? "jogo" : rule.id.split("-")[0];
+    const story = key === "harald-blatand-todos-emparelhados"
+        ? "O nome Bluetooth homenageia o rei Harald Blåtand, que uniu a Dinamarca e a Noruega. Aqui, o emparelhamento só termina quando venceres todos os rivais elegíveis."
+        : rule.story;
+    return { ...rule, level, unlucky, group, story };
+});
+
+// Counting rules use the original 36-match season as reference. Rates and records stay fixed.
+function leagueFameThreshold(value, rounds) {
+    return Math.ceil(value * rounds / 36);
+}
+
+function danishFameDescription(rule) {
+    const key = rule.id.slice("croacia-".length);
+    if (key === "cacador-de-gigantes") return "Somar pelo menos 5/3 pontos por jogo contra os três adversários mais fortes na previsão inicial.";
+    const fixed = ["contra-as-previsoes", "queda-livre", "ate-ao-ultimo-apito", "quarto-de-hora-fatal", "fechou-a-loja",
+        "reacao-em-cadeia", "luvas-brancas", "a-bola-queima", "a-bola-e-minha", "vantagem-de-papel"];
+    if (fixed.includes(key)) return rule.description;
+    return rule.description.replace("18 jogos", "16 jogos").replace(/≥ (\d+)$/, (_, n) => "≥ " + leagueFameThreshold(Number(n), 32));
+}
