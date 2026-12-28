@@ -14,6 +14,7 @@
     --emg-divider: #294361;
     --emg-accent: #76dcff;
     --emg-display: Impact, "Oswald", "Arial Narrow", sans-serif;
+    --emg-body: "Open Sans", "Segoe UI", sans-serif;
 
     /* neutros — 295 declarações, as duas cores mais usadas do ficheiro */
     --c-white: 255, 255, 255;
@@ -1970,7 +1971,7 @@ body.modal-open {
     --ice:#77ddff;
     --rule:1px solid #26415c;
     color:#f5f8ff;
-    font:16px/1.5 "Segoe UI",sans-serif;
+    font:16px/1.5 var(--emg-body);
     .num-pair { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:4%; align-items:start; }
     .num-hero {
         padding:36px 4%;
@@ -1981,13 +1982,13 @@ body.modal-open {
     }
     .num-label, .num-totals small { font:600 15px var(--nav-font); letter-spacing:.09em; color:var(--ice); text-transform:uppercase; }
     h1, .num-upset h3, .num-score b { font:italic 400 clamp(40px,5vw,80px)/1.15 var(--emg-display); letter-spacing:.025em; text-transform:uppercase; margin:10px 0 22px; }
-    h2 { font:600 clamp(21px,2vw,29px) "Segoe UI",sans-serif; letter-spacing:-.7px; margin:28px 0 16px; padding-bottom:12px; border-bottom:var(--rule); }
+    h2 { font:600 clamp(21px,2vw,29px) "Oxanium",sans-serif; margin:28px 0 16px; padding-bottom:12px; border-bottom:var(--rule); }
     small { display:block; font-size:14px; color:#aabed6; }
     .num-totals, .num-bars { display:flex; justify-content:space-between; gap:6px; }
     .num-totals b, .num-upset b, .num-run b, .num-records summary b { font:700 clamp(22px,2.4vw,38px) Oxanium,sans-serif; }
     .num-totals div:first-child b, .num-upset b, .num-records summary b { color:#ffda80; }
     .num-bars { align-items:flex-end; margin:14px 0 8px; }
-    .num-bars button, .num-match, #numList > button { border:0; background:none; cursor:pointer; padding:0; color:var(--ice); font:600 15px "Segoe UI",sans-serif; }
+    .num-bars button, .num-match, #numList > button { border:0; background:none; cursor:pointer; padding:0; color:var(--ice); font:600 15px var(--emg-body); }
     .num-bars button { flex:1; color:#a8bedf; }
     .num-bars b { color:white; }
     .num-bars i { display:block; margin:6px auto; width:72%; background:linear-gradient(#74dffe,#2362ad); clip-path:polygon(0 4px,100% 0,100% 100%,0 100%); }
@@ -2012,7 +2013,7 @@ body.modal-open {
     .num-records { margin-top:18px; }
     .num-records details, .num-run div { border-bottom:var(--rule); padding:12px 0; }
     .num-records aside { padding:21px 24px; background:linear-gradient(110deg,#102c53,#091729); border-top:1px solid var(--ice); }
-    .num-records summary { display:flex; align-items:center; gap:12px; font:600 17px "Segoe UI",sans-serif; color:white; }
+    .num-records summary { display:flex; align-items:center; gap:12px; font:600 17px var(--emg-body); color:white; }
     .num-records summary:hover { color:var(--ice); }
     .num-records summary::after { content:"+"; color:var(--ice); margin-left:auto; }
     .num-records details[open] > summary::after { content:"−"; }
@@ -2021,7 +2022,7 @@ body.modal-open {
     .num-faces { display:flex; min-width:84px; }
     .num-faces img { width:46px; height:53px; object-fit:cover; object-position:50% 12%; clip-path:polygon(20% 0,100% 0,80% 100%,0 100%); margin-right:-7px; }
     .history-card { border:0; border-top:var(--rule); border-radius:0; box-shadow:none; background:none; padding:16px 0; font:inherit; }
-    .history-card h3 { font:600 19px "Segoe UI",sans-serif; }
+    .history-card h3 { font:600 19px var(--emg-body); }
     .history-match-teams { font-size:16px; }
     .history-match-action, .history-note { font-size:14px; }
     :is(button,summary):focus-visible { outline:2px solid var(--ice); outline-offset:3px; }
@@ -2349,7 +2350,7 @@ body.modal-open {
 
 .league-wc-head span {
     color: rgba(205, 228, 255, 0.58);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.3px;
     text-transform: uppercase;
@@ -2487,7 +2488,7 @@ body.modal-open {
 
 .league-wc-group-head span {
     color: rgba(205, 228, 255, 0.5);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -2596,7 +2597,7 @@ body.modal-open {
 }
 
 .league-wc-third-state {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.8px;
     text-transform: uppercase;
@@ -2634,7 +2635,7 @@ body.modal-open {
 
 .league-wc-bracket-title {
     color: rgba(205, 228, 255, 0.58);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.3px;
     text-align: center;
@@ -2727,7 +2728,7 @@ body.modal-open {
 .league-wc-match-coach {
     flex: 0 0 auto;
     color: rgba(var(--c-pale), 0.7);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -2876,7 +2877,7 @@ body.modal-open {
 
 .league-side-head span {
     color: rgba(205, 228, 255, 0.58);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.3px;
     text-transform: uppercase;
@@ -3334,7 +3335,7 @@ body.modal-open {
     gap: 8px;
     margin-top: 16px;
     color: rgb(var(--c-glow));
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 900;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -3504,7 +3505,7 @@ body.modal-open {
     height:38px;
     display:grid;
     place-items:center;
-    font:600 24px/1 "Segoe UI",sans-serif;
+    font:600 24px/1 var(--emg-body);
 }
 .season-press .league-news-carousel .press-play { font-size:15px; }
 .season-press .league-live-page.is-news .league-news-dots {
@@ -3548,7 +3549,7 @@ body.modal-open {
     text-align:left;
     align-self:start;
     color:#eef6ff;
-    font:600 16px/1.4 "Segoe UI",sans-serif;
+    font:600 16px/1.4 var(--emg-body);
     cursor:pointer;
 }
 .press-archive .season-archive button:hover, .press-header button:hover { color:#74deff; text-decoration:underline; }
@@ -3614,7 +3615,7 @@ body.modal-open {
     margin:0 0 26px;
 }
 .league-news-article-title span, .league-news-article-body :is(small,.news-inline-highlight) { color:#74deff; }
-.league-news-article-body p, .league-news-article-body blockquote { font:17px/1.7 "Segoe UI",sans-serif; color:#d2ddf0; }
+.league-news-article-body p, .league-news-article-body blockquote { font:17px/1.7 var(--emg-body); color:#d2ddf0; }
 .league-news-article-body blockquote { margin:28px 0; padding-left:22px; border-left:3px solid #74deff; font-size:21px; color:white; }
 .league-news-article-body small { display:block; }
 .league-news-article-dots, .league-news-article-carousel { display:flex; justify-content:center; gap:12px; }
@@ -4144,7 +4145,7 @@ body.modal-open {
     border: 1px solid rgba(var(--c-glow), 0.24);
     background: rgba(var(--c-glow), 0.1);
     color: rgba(223, 240, 255, 0.86);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     line-height: 1.4;
     cursor: help;
@@ -4298,7 +4299,7 @@ body.modal-open {
     position: absolute;
     left: clamp(12%, var(--x), 88%);
     top: var(--y);
-    width: min(90px, 22%);
+    width: min(128px, 22%);
     grid-template-columns: minmax(0, 1fr);
     display: grid;
     justify-items: center;
@@ -4316,7 +4317,7 @@ body.modal-open {
     justify-content: center;
     border-radius: 8px 8px 11px 11px;
     color: #eaf8ff;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 800;
     background: linear-gradient(180deg, rgba(39, 125, 255, 0.58), rgba(7, 35, 103, 0.86));
     border: 1px solid rgba(143, 220, 255, 0.22);
@@ -4327,7 +4328,7 @@ body.modal-open {
     max-width: 100%;
     overflow: hidden;
     color: rgb(var(--c-ice-2));
-    font-size: 9.6px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1.1;
     white-space: nowrap;
@@ -4339,7 +4340,7 @@ body.modal-open {
     max-width: 100%;
     overflow: hidden;
     color: rgba(219, 239, 255, 0.72);
-    font-size: 7.5px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.35px;
     white-space: nowrap;
@@ -4352,7 +4353,7 @@ body.modal-open {
     border-radius: 999px;
     background: rgba(var(--c-glow), 0.18);
     color: #f6fbff;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
 }
@@ -4575,7 +4576,7 @@ body.modal-open {
     max-width: 100%;
     overflow: hidden;
     color: rgba(145, 211, 255, 0.62);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.8px;
     text-transform: uppercase;
@@ -4883,7 +4884,7 @@ button.league-fixture-score {
     border: 1px solid rgba(var(--c-glow-b), 0.16);
     border-radius: 999px;
     color: rgba(127, 217, 255, 0.9);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.8px;
     text-transform: uppercase;
@@ -5040,7 +5041,7 @@ button.league-fixture-score {
     min-width: 0;
     padding: 4px 7px;
     color: rgb(var(--c-white));
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1;
     font-style: normal;
     font-weight: 900;
@@ -5356,7 +5357,7 @@ button.league-fixture-score {
 
 .match-report-card h3 {
     color: #f3f8ff;
-    font: 600 18px "Segoe UI", sans-serif;
+    font: 600 18px var(--emg-body);
     letter-spacing: normal;
     text-align: center;
     text-transform: none;
@@ -5369,7 +5370,7 @@ button.league-fixture-score {
 
 .match-report-stat-label {
     color: #c7daee;
-    font: 600 13px "Segoe UI", sans-serif;
+    font: 600 13px var(--emg-body);
     text-transform: none;
     letter-spacing: normal;
 }
@@ -5436,10 +5437,10 @@ button.league-fixture-score {
     .match-report-close { background:#0a1c37; border:1px solid #335174; }
     .match-report-team strong, .match-report-score { font-family:var(--emg-display); letter-spacing:.025em; }
     .match-report-team span, .match-report-meta span, .match-report-stat-row, .match-report-goal {
-        font-family:"Segoe UI",sans-serif;
+        font-family:var(--emg-body);
     }
     .match-report-events-grid > div { background:#07162e; padding:10px; }
-    .match-report-player-name { font:600 12px/1.2 "Segoe UI",sans-serif; }
+    .match-report-player-name { font:600 12px/1.2 var(--emg-body); }
     .match-report-shirt {
         border:0;
         border-radius:0;
@@ -5482,12 +5483,12 @@ button.league-fixture-score {
     .report-full .match-report-shirt { width:41px; height:30px; }
     .report-full .match-report-player-name { font-size:clamp(11px,.76vw,15px); }
     .report-full .match-report-player-badge { margin-top:2px; }
-    .report-full .match-report-player-badge :is(b,em) { font:600 11px "Segoe UI"; padding:2px 4px; }
+    .report-full .match-report-player-badge :is(b,em) { font:600 11px var(--emg-body); padding:2px 4px; }
     .report-full .match-report-player-badge b { background:#515b68; }
     .report-full .match-report-player-badge b[data-rating="good"] { background:#637707; }
     .report-full .match-report-player-badge b[data-rating="great"] { background:#137b22; }
     .report-full .match-report-card, .report-full .match-report-tactic-card { background:#08162b; border-top:1px solid #335276; min-width:0; }
-    .report-full summary { cursor:pointer; font:600 clamp(14px,1.05vw,21px) "Segoe UI"; letter-spacing:-.25px; list-style:none; }
+    .report-full summary { cursor:pointer; font:600 clamp(14px,1.05vw,21px) var(--emg-body); letter-spacing:-.25px; list-style:none; }
     .report-full summary::after { content:"+"; float:right; color:#79ddff; }
     .report-full details[open] > summary::after { content:"⌄"; }
     .report-full summary small { color:#79ddff; margin-left:6px; }
@@ -5499,8 +5500,8 @@ button.league-fixture-score {
     .report-full .report-chart .plot-labels { display:flex; justify-content:space-between; color:#b7cce3; font-size:11px; }
     .report-full .report-chart .plot-labels span:first-child { color:var(--home); }
     .report-full .report-chart .plot-labels span:last-child { color:var(--away); }
-    .report-full .report-event .match-report-goal { font:500 clamp(12px,.85vw,16px)/1.35 "Segoe UI"; }
-    .report-full .report-event .match-report-goal-main em { font:400 clamp(11px,.74vw,14px) "Segoe UI"; }
+    .report-full .report-event .match-report-goal { font:500 clamp(12px,.85vw,16px)/1.35 var(--emg-body); }
+    .report-full .report-event .match-report-goal-main em { font:400 clamp(11px,.74vw,14px) var(--emg-body); }
     .report-full .report-event .match-report-goal i { background:none; box-shadow:none; border:0; }
     .report-full .report-event .match-report-goal-minute { background:none; border:none; }
     .report-full .report-result { font-size:clamp(12px,.9vw,17px); }
@@ -5516,13 +5517,13 @@ button.league-fixture-score {
     }
     .report-full .report-result { color:#79ddff; display:block; text-align:center; font-size:14px; margin:14px 0; }
     .report-full .report-shots summary { margin-bottom:12px; }
-    .report-full .report-shots div { padding:7px 0; font:16px "Segoe UI"; }
+    .report-full .report-shots div { padding:7px 0; font:16px var(--emg-body); }
     .report-full .report-lower > details { padding:clamp(8px,.75vw,16px); }
     .report-full .report-lower { gap:clamp(8px,.72vw,15px); }
     .report-full .report-metrics { grid-template-rows:repeat(5,1fr); grid-auto-flow:column; margin:7px 0; gap:8px 1vw; }
     .report-full .match-report-data { padding:1vw 1.4vw; }
     .report-full .match-report-stat { align-self:center; padding:0; }
-    .report-full .match-report-stat-label { font:400 clamp(12px,.9vw,17px) "Segoe UI"; color:#b7cce3; margin-bottom:9px; }
+    .report-full .match-report-stat-label { font:400 clamp(12px,.9vw,17px) var(--emg-body); color:#b7cce3; margin-bottom:9px; }
     @media(min-width:1151px) {
         .report-full .report-metrics {
             grid-template-rows:repeat(5,minmax(clamp(62px,4vw,86px),auto));
@@ -5533,13 +5534,13 @@ button.league-fixture-score {
         .report-full .match-report-data { justify-content:center; }
         .report-full .report-legend { margin-bottom:0; }
     }
-    .report-full .match-report-stat-row { grid-template-columns:2.8em minmax(0,1fr) 2.8em; gap:3px; font:500 clamp(12px,.9vw,17px) "Segoe UI"; font-variant-numeric:tabular-nums; }
+    .report-full .match-report-stat-row { grid-template-columns:2.8em minmax(0,1fr) 2.8em; gap:3px; font:500 clamp(12px,.9vw,17px) var(--emg-body); font-variant-numeric:tabular-nums; }
     .report-full .match-report-bars { gap:4px; }
     .report-full .match-report-bars::before { display:none; }
     .report-full .match-report-bars .home { background:var(--home); }
     .report-full .match-report-bars .away { background:var(--away); }
-    .report-full .report-legend { font:600 clamp(14px,1.12vw,22px) "Segoe UI"; }
-    .report-legend { display:flex; justify-content:space-between; gap:12px; font:600 16px "Segoe UI"; margin-bottom:12px; }
+    .report-full .report-legend { font:600 clamp(14px,1.12vw,22px) var(--emg-body); }
+    .report-legend { display:flex; justify-content:space-between; gap:12px; font:600 16px var(--emg-body); margin-bottom:12px; }
     .report-legend span:first-child { color:var(--home); }
     .report-legend span:last-child { color:var(--away); text-align:right; }
     .report-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 14px; }
@@ -5986,7 +5987,7 @@ button.league-fixture-score {
     background: linear-gradient(180deg, rgba(101, 214, 255, 0.14), rgba(101, 214, 255, 0.05));
     border: 1px solid rgba(var(--c-glow-c), 0.16);
     color: rgb(var(--c-ice-2));
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 400;
     letter-spacing: 0.55px;
     line-height: 1.22;
@@ -6091,7 +6092,7 @@ button.league-fixture-score {
     justify-content: center;
     border-radius: 999px;
     color: rgb(var(--c-white));
-    font-size: 8.5px;
+    font-size: 11px;
     font-weight: 900;
     line-height: 1;
     box-shadow:
@@ -6490,7 +6491,7 @@ button:disabled {
 /* Draw ceremony and C2 results */
 #drawView [hidden] { display:none }
 #croatiaDrawSlot .page-panel, #drawView:has(#croatiaDrawSlot.active) .draw-selector { width:min(1140px,94vw); max-width:100% }
-#croatiaDrawSlot .page-panel { background:#061125; border:0; border-radius:0; padding:0 0 24px; box-shadow:none; font-family:"Segoe UI",sans-serif }
+#croatiaDrawSlot .page-panel { background:#061125; border:0; border-radius:0; padding:0 0 24px; box-shadow:none; font-family:var(--emg-body) }
 #drawHeader img.draw-league-logo { width:21%; height:auto; max-height:76px; object-fit:contain }
 #croatiaDrawSlot :is(.current,.table) { width:100%; max-width:none; margin:0; padding:0; gap:0 }
 #croatiaDrawSlot .draw-actions:has(button[hidden]) { display:none }
@@ -6500,29 +6501,30 @@ button:disabled {
     border-block:1px solid #264463;
 }
 #drawHeader img { max-width:21%; height:auto }
-#croatiaDrawSlot small { display:block; color:#7bddff; font:700 13px "Segoe UI"; letter-spacing:1.6px; text-transform:uppercase }
+#croatiaDrawSlot small { display:block; color:#7bddff; font:700 13px var(--emg-body); letter-spacing:1.6px; text-transform:uppercase }
 #croatiaDrawSlot header h2, #current h3 { font:400 clamp(36px,5vw,65px)/1.12 var(--emg-display); transform:skew(-6deg); text-transform:uppercase; margin:8px 0 0; letter-spacing:.025em }
-#croatiaDrawSlot aside { text-align:right; color:#ffda80; font:bold 26px "Segoe UI" }
+#croatiaDrawSlot aside { text-align:right; color:#ffda80; font:bold 26px var(--emg-body) }
 #current h3 { color:#ffda80; font-size:clamp(25px,3vw,40px); margin-top:18px }
 #current > small { margin:20px auto 9px }
 .draw-progress { display:flex; gap:4px }
 .draw-progress i { height:3px; flex:1; background:#183052 }
 .draw-progress .past { background:#7bddff }
 .draw-progress .now { background:#ffda80 }
-.draw-phase { display:flex; align-items:center; justify-content:center; gap:14px; margin:17px auto 0; color:#91a7c7; text-transform:uppercase; font:12px "Segoe UI"; letter-spacing:1px }
+.draw-phase { display:flex; align-items:center; justify-content:center; gap:14px; margin:17px auto 0; color:#91a7c7; text-transform:uppercase; font:12px var(--emg-body); letter-spacing:1px }
 .draw-phase i { width:5%; height:1px; background:#325277 }
 [data-phase=club] .draw-phase b:first-child,[data-phase=coach] .draw-phase b:nth-child(3) { color:#7bddff }
 [data-phase=pair] .draw-phase b:last-child { color:#ffda80 }
-#drawView :is(.action-btn,#drawBtn,.draw-skip,.wc-preview button) { border-radius:3px; font:700 16px "Segoe UI"; padding:12px 26px; width:auto; letter-spacing:0; text-transform:none }
+#drawView :is(.action-btn,#drawBtn,.draw-skip,.wc-preview button) { border-radius:3px; font:700 16px var(--emg-body); padding:12px 26px; width:auto; letter-spacing:0; text-transform:none }
 #croatiaDrawSlot :is(.action-btn,#drawBtn) { margin:15px auto 0; background:linear-gradient(#92e6ff,#54c5ff); color:#061125; border:0 }
 #drawView :is(.draw-skip,.wc-preview button) { color:#7bddff; background:transparent; border:0; cursor:pointer }
 #drawView button:hover { filter:brightness(1.13) }
 #table p { color:#9db6ce; font-size:14px }
+#table .draw-line { font-family:"Oxanium",sans-serif }
 .draw-line { display:grid; align-items:center; grid-template-columns:9% 12% 23% 10% 12% 34%; border-bottom:1px solid #264463; min-height:clamp(64px,8vh,86px); background:#09172b; font-size:clamp(15px,2vw,22px); text-align:left }
 .draw-line b { color:#ffda80; text-align:center }
 .draw-line i { height:1px; background:linear-gradient(90deg,transparent,#7bddff,transparent) }
 .draw-line .results-player-link { font:inherit; color:inherit; letter-spacing:0; text-transform:none }
-#current h4 { margin:18px 0 0; font:700 22px "Segoe UI" }
+#current h4 { margin:18px 0 0; font:700 22px var(--emg-body) }
 .roulette-container.waiting { opacity:.52 }
 .draw-line .wc-result-photo { height:clamp(61px,7.8vh,84px); width:85%; max-width:100px; object-position:50% 0 }
 .draw-badge { width:44px; height:44px; object-fit:contain; justify-self:center }
@@ -6542,7 +6544,7 @@ button:disabled {
     mask-image:linear-gradient(90deg,transparent,black 18% 82%,transparent);
 }
 .roulette-strip { display:flex; position:relative; will-change:transform }
-.roulette-item { position:relative; flex:0 0 var(--cell); box-sizing:border-box; min-width:0; height:clamp(125px,16vh,162px); display:grid; align-content:center; justify-items:center; gap:8px; font:600 clamp(12px,1.3vw,16px) "Segoe UI"; text-align:center; color:#d2e6fc }
+.roulette-item { position:relative; flex:0 0 var(--cell); box-sizing:border-box; min-width:0; height:clamp(125px,16vh,162px); display:grid; align-content:center; justify-items:center; gap:8px; font:600 clamp(12px,1.3vw,16px) var(--emg-body); text-align:center; color:#d2e6fc }
 .roulette-item::before { content:""; position:absolute; left:0; top:7%; bottom:7%; width:1px; background:linear-gradient(transparent,#8fcfff90 20% 80%,transparent) }
 .roulette-item img { width:74px; height:74px; object-fit:contain }
 .roulette-item.name-item img { width:90px; height:88px; object-fit:cover; object-position:50% 8%; clip-path:polygon(15% 0,100% 0,85% 100%,0 100%) }
@@ -6563,8 +6565,8 @@ button:disabled {
 #wcDrawSlot .page-panel{border:0;border-radius:0;background:#061125;padding:0 2.5% 25px;box-shadow:none}
 #wcDrawSlot .panel-head{padding:24px 4%;margin:0 -2.63% 0;background:repeating-linear-gradient(110deg,transparent 0 64px,#ffffff08 65px 66px),radial-gradient(ellipse at 18% 0,#214885,transparent 76%),#091b38;border-bottom:1px solid #335276}
 #wcDrawSlot .panel-title{font:400 clamp(29px,4vw,56px)/1.15 var(--emg-display);transform:skew(-5deg);text-transform:uppercase;letter-spacing:0}
-#wcDrawSlot .panel-copy{font:15px "Segoe UI",sans-serif;color:#c3d6ec}
-.wc-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #264463;color:#a8bed9;font:600 14px "Segoe UI"}
+#wcDrawSlot .panel-copy{font:15px var(--emg-body);color:#c3d6ec}
+.wc-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #264463;color:#a8bed9;font:600 14px var(--emg-body) }
 .wc-preview button{color:#7bddff;text-decoration:none}
 #wcDrawSlot .wc-board{grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:14px;margin:18px auto}
 #wcDrawSlot .wc-group{position:relative;border-radius:0;background:#0a1a31;border:0;border-top:1px solid #335276;padding:12px;box-shadow:none;opacity:1}
@@ -6573,9 +6575,9 @@ button:disabled {
 #wcDrawSlot .wc-group.is-picked{border-top-color:#79ddff}
 #wcDrawSlot .wc-group.is-unused{background:#071225;opacity:.82}
 #wcDrawSlot .wc-group-letter{font:500 22px var(--nav-font);color:#eaf6ff}
-#wcDrawSlot .wc-group-owner{font:600 13px "Segoe UI";color:#7bddff}
+#wcDrawSlot .wc-group-owner{font:600 13px var(--emg-body);color:#7bddff}
 #wcDrawSlot .wc-group-unused{color:#96aac2}
-#wcDrawSlot .wc-team{font:14px "Segoe UI",sans-serif;padding-block:2px}
+#wcDrawSlot .wc-team{font:14px var(--emg-body);padding-block:2px}
 #wcDrawSlot .wc-team.is-taken{background:#f9cb6814;color:#ffda80;padding:5px;border-left:2px solid #ffda80}
 #wcDrawSlot .wc-panel{background:#091932;border:0;border-top:1px solid #335276;border-radius:0;box-shadow:none}
 #wcDrawSlot .wc-panel-title{font:500 24px var(--nav-font);text-transform:uppercase;letter-spacing:.5px}
@@ -6584,10 +6586,11 @@ button:disabled {
 #wcDrawSlot .wc-winner-name{font:400 clamp(30px,5vw,58px) var(--emg-display);color:#ffda80;text-transform:uppercase;transform:skew(-5deg)}
 #wcDrawSlot .roulette-viewport{border-radius:0;background:radial-gradient(ellipse at 50% 100%,#1a4770aa,transparent 65%),#091a32}
 #wcDrawSlot .roulette-item{border-right:1px solid #8fcfff66}
-#wcDrawSlot .roulette-item.name-item{flex-direction:column;gap:7px;font:600 15px "Segoe UI"}
+#wcDrawSlot .roulette-item.name-item{flex-direction:column;gap:7px;font:600 15px var(--emg-body) }
 #wcDrawSlot .roulette-item.name-item img{width:91px;height:85px;object-fit:cover;object-position:center 8%;clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)}
 #wcDrawSlot .roulette-item.winner{color:#ffda80;background:radial-gradient(ellipse at 50% 15%,#f8cb5c38,transparent 72%),#132542;box-shadow:inset 0 2px #ffda80,inset 0 -2px #ffda80,inset 1px 0 #ffda8090,inset -1px 0 #ffda8090}
 #wcDrawSlot .wc-result-table .row{border-radius:0;border:0;border-bottom:1px solid #264463;background:#0a1a31}
+#wcDrawSlot .wc-result-table :is(.table-player,.table-team-name){font-family:"Oxanium",sans-serif}
 #wcDrawSlot .wc-result-table .table-player{display:flex;align-items:center;gap:12px;text-align:left}
 .wc-result-photo{height:56px;width:62px;object-fit:cover;object-position:center 8%;clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)}
 @media(max-width:650px){#wcDrawSlot .wc-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#wcDrawSlot .wc-group{padding:9px 6px}#wcDrawSlot .wc-group-owner{font-size:11px}#wcDrawSlot .wc-team{font-size:11px}#wcDrawSlot .wc-flag{width:18px;height:18px}.wc-result-photo{width:35px;height:44px}.wc-preview{flex-wrap:wrap}}
@@ -8010,7 +8013,7 @@ button:disabled {
 .league-xi-kicker {
     display: block;
     color: rgba(205, 228, 255, 0.58);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.3px;
     text-transform: uppercase;
@@ -8180,7 +8183,7 @@ button:disabled {
 .league-race-kicker {
     display: block;
     color: rgba(205, 228, 255, 0.58);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.3px;
     text-transform: uppercase;
@@ -8342,7 +8345,7 @@ button:disabled {
     gap: 8px;
     padding: 0 8px;
     color: rgba(205, 228, 255, 0.5);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -8423,7 +8426,7 @@ button:disabled {
 
 .league-race-legend-coach {
     color: rgb(var(--c-glow));
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.4px;
 }
 
@@ -9378,8 +9381,10 @@ button:disabled {
     padding: 0;
     background: #050d20;
     color: #f7faff;
-    font-family: "Segoe UI", "Oxanium", sans-serif;
+    font-family: var(--emg-body);
 }
+/* Nomes, números e rótulos curtos em Oxanium; o texto corrido fica em --emg-body. */
+.home-story p, .home-podium, .home-recap { font-family: "Oxanium", sans-serif; }
 .home-width, .shell .site-footer {
     width: var(--home-width);
     margin: auto;
@@ -9422,7 +9427,7 @@ button:disabled {
 .fame-photo[data-coach="painatal"] img { height:310%; }
 .fame-photo[data-coach="chico"] img { height:116%; }
 .fame-news .fame-news-slide { gap:clamp(10px,2vw,30px); border-radius:0; box-shadow:none; padding-right:16px; }
-.fame-news-context { margin-left:auto; font:600 15px/1.5 "Segoe UI",sans-serif; }
+.fame-news-context { margin-left:auto; font:600 15px/1.5 var(--emg-body); }
 .fame-news-context span { display:block; font-size:12px; color:#bcd3ec; margin-bottom:6px; }
 .fame-news-link { color:#7bddff; white-space:nowrap; font:600 14px var(--nav-font); }
 @media(max-width:960px) { .fame-news-context { display:none; } .fame-news-link { margin-left:auto; } }
@@ -9437,14 +9442,14 @@ button:disabled {
 .fame-news-nav [data-pause] { font-size:18px; }
 .fame-story {
     background:linear-gradient(105deg,#142c50,#09182e 70%); color:white; border:0; border-top:1px solid var(--tone);
-    font:16px/1.6 "Segoe UI",sans-serif; text-align:left; border-radius:0; margin:auto;
+    font:16px/1.6 var(--emg-body); text-align:left; border-radius:0; margin:auto;
     padding:clamp(20px,4vw,48px); width:min(92vw,640px); max-height:90dvh; overscroll-behavior:contain;
 }
 .fame-story::backdrop { background:#010818d9; }
 .fame-story small { display:block; color:var(--tone); text-transform:uppercase; letter-spacing:1.6px; font:bold 12px Oxanium,sans-serif; margin-bottom:7px; }
 .fame-story h2 { font:italic 400 clamp(22px,2vw,30px)/1.2 var(--emg-display); letter-spacing:.025em; text-transform:uppercase; }
 .fame-story p { margin:18px 0; }
-.fame-story button { color:#79deff; font:700 16px "Segoe UI",sans-serif; text-transform:none; background:none; border:0; box-shadow:none; padding:0; cursor:pointer; }
+.fame-story button { color:#79deff; font:700 16px var(--emg-body); text-transform:none; background:none; border:0; box-shadow:none; padding:0; cursor:pointer; }
 .fame-story form button { float:right; color:white; font-size:24px; width:36px; }
 .fame-news button:focus-visible { outline:2px solid #79deff; outline-offset:2px; }
 body:has(.fame-story[open]) { overflow:hidden; }
@@ -9503,7 +9508,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     text-transform: none;
     letter-spacing: normal;
     border-radius: 8px;
-    font-size: 18px;
+    font: 600 18px/1.3 "Oxanium", sans-serif;
 }
 .home-primary:hover { background: #b7eeff; }
 .home-actions { display: flex; flex-wrap: wrap; gap: 14px; }
@@ -9517,7 +9522,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     border-radius: 8px;
     background: linear-gradient(110deg, #15518699, #071a3bb3 65%);
     color: #f1f8ff;
-    font: 600 17px/1.3 "Segoe UI", system-ui, sans-serif;
+    font: 600 18px/1.3 "Oxanium", sans-serif;
     text-transform: none;
     letter-spacing: normal;
 }
@@ -9614,7 +9619,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
 .home-score img { width: 1.8em; height: 1.8em; }
 .shell .site-footer { flex-direction: row; gap: 24px; padding: 16px 0; text-align: left; }
 .shell .site-footer strong { white-space: nowrap; text-transform: uppercase; letter-spacing: .1em; }
-.shell .hero-subtitle { font: 14px/1.5 "Segoe UI", sans-serif; color: #aabbd2; text-transform: none; letter-spacing: normal; }
+.shell .hero-subtitle { font: 14px/1.5 var(--emg-body); color: #aabbd2; text-transform: none; letter-spacing: normal; }
 .shell .social-dock { width: auto; flex-shrink: 0; margin: 0 0 0 auto; gap: 4px; }
 .shell .social-btn { width: 44px; height: 44px; padding: 0; border: 0; background: none; box-shadow: none; }
 .shell .social-btn img { width: 140%; height: 140%; max-width: none; flex: none; }
@@ -9710,7 +9715,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
 #leaguePanel:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"]) {
     margin-top: 16px;
     color: #f5f8ff;
-    font-family: "Segoe UI", sans-serif;
+    font-family: var(--emg-body);
 
     .season-intro {
         display: flex;
@@ -9750,7 +9755,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
         background: #102747;
         color: inherit;
         cursor: pointer;
-        font: 600 16px "Segoe UI", sans-serif;
+        font: 600 16px var(--emg-body);
     }
     .season-headline { border-radius:0; text-transform:none; box-shadow:none; }
     .season-headline:hover { background: #173966; }
@@ -9854,7 +9859,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
         padding: 0 12px;
         border-radius: 3px;
         border: 1px solid #294f78;
-        font: 600 15px "Segoe UI", sans-serif;
+        font: 600 15px var(--emg-body);
         background: #0d2140;
         color: #ebf6ff;
         cursor: pointer;
@@ -9944,7 +9949,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .scorer-columns { min-height: 34px; }
     .league-awards-list { gap: 0; }
     .bonus-row { min-height: 40px; }
-    .bonus-player, .bonus-tipo, .league-award-meta { font: 14px/1.35 "Segoe UI", sans-serif; text-shadow: none; }
+    .bonus-player, .bonus-tipo, .league-award-meta { font: 14px/1.35 var(--emg-body); text-shadow: none; }
     .bonus-pontos { font: 700 16px "Oxanium", sans-serif; border: 0; background: none; padding: 0; }
     .league-award-card { padding: 12px; }
     .league-award-name { font-size: 17px; }
@@ -10055,7 +10060,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
         .season-press .league-live-page.is-news .league-live-page-copy {
             max-width:92%;
             color:#d9e8fc;
-            font:400 clamp(15px,1.1vw,18px)/1.45 "Segoe UI",sans-serif;
+            font:400 clamp(15px,1.1vw,18px)/1.45 var(--emg-body);
         }
     }
     .league-season-layout { grid-template-columns:minmax(0,1fr); gap:24px; }
@@ -10121,7 +10126,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
 #leagueRaceModal[data-league="croatia"] .league-race-title { font:400 clamp(26px,3vw,48px)/1.15 Impact,'Arial Narrow',sans-serif; transform:skew(-5deg); text-transform:uppercase; letter-spacing:0; margin:6px 0 0 }
 #leagueRaceModal[data-league="croatia"] .league-race-kicker { color:var(--ice); letter-spacing:2px }
 #leagueRaceModal[data-league="croatia"] .league-race-frame { background:none; border:0; padding:0; box-shadow:none }
-#leagueRaceModal[data-league="croatia"] .league-race-frame-label { color:#ffda80; font:700 clamp(18px,2vw,28px) Oxanium }
+#leagueRaceModal[data-league="croatia"] .league-race-frame-label { color:#ffda80; font:700 clamp(18px,2vw,28px) Oxanium, sans-serif }
 #leagueRaceModal[data-league="croatia"] .league-race-body { padding:0 2.5% 18px }
 #leagueRaceModal[data-league="croatia"] :is(.league-race-chart,.league-race-legend) { border:0; border-top:1px solid #335276; border-radius:0; box-shadow:none; background:#091932 }
 #leagueRaceModal[data-league="croatia"] .league-race-legend { padding:12px 8px }
@@ -10131,16 +10136,16 @@ body:has(.fame-story[open]) { overflow:hidden; }
 #leagueRaceModal[data-league="croatia"] .league-race-controls { padding:14px 2.5%; background:#0b1c34; border-top:1px solid var(--line) }
 #leagueRaceModal[data-league="croatia"] :is(.league-race-step,.league-race-play) { border-radius:3px }
 #leagueRaceModal[data-league="croatia"] .league-race-play { background:var(--ice); color:#061125 }
-#raceLead { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:16px 2.5%; color:#c3d6ec; font:15px 'Segoe UI' }
-#raceLead b { color:#ffda80; font:700 13px Oxanium; letter-spacing:1.6px }
+#raceLead { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:16px 2.5%; color:#c3d6ec; font:15px var(--emg-body) }
+#raceLead b { color:#ffda80; font:700 13px Oxanium, sans-serif; letter-spacing:1.6px }
 #raceLead strong { color:white }
-#raceLead button { margin-left:auto; background:none; border:0; color:var(--ice); cursor:pointer; font:600 14px 'Segoe UI' }
+#raceLead button { margin-left:auto; background:none; border:0; color:var(--ice); cursor:pointer; font:600 14px var(--emg-body) }
 @media(max-width:700px) { #leagueRaceModal[data-league="croatia"] .league-race-head { align-items:flex-start; flex-direction:column; gap:8px }
 #raceLead { font-size:13px; gap:6px }
  }
 #leagueRaceModal[data-league="croatia"] :is(.league-race-frame-label,.league-race-legend-head,.league-race-legend-name,#raceLead button) { font-family:var(--nav-font, "Oswald", sans-serif); font-weight:500; letter-spacing:.035em }
 #leagueRaceModal[data-league="croatia"] .league-race-legend-name { font-size:14px }
-#leagueRaceModal[data-league="croatia"] :is(.league-race-legend-coach,.league-race-frame-date,.league-race-hint,.league-race-legend-pts,.league-race-legend-j,.league-race-legend-pos,.league-race-counter) { font-family:'Segoe UI',sans-serif; font-variant-numeric:tabular-nums; letter-spacing:0 }
+#leagueRaceModal[data-league="croatia"] :is(.league-race-legend-coach,.league-race-frame-date,.league-race-hint,.league-race-legend-pts,.league-race-legend-j,.league-race-legend-pos,.league-race-counter) { font-family:var(--emg-body); font-variant-numeric:tabular-nums; letter-spacing:0 }
 #leagueRaceModal[data-league="croatia"] .league-race-legend-coach { text-transform:none; font-weight:600 }
 #leagueRaceModal[data-league="croatia"] :is(.league-race-step,.league-race-play) { display:grid; place-items:center; line-height:0; padding:0; width:42px; height:42px; min-width:42px; box-sizing:border-box }
 #leagueRaceModal[data-league="croatia"] :is(.league-race-step,.league-race-play) svg { display:block; position:static; pointer-events:none }
@@ -10155,10 +10160,10 @@ body:has(.fame-story[open]) { overflow:hidden; }
 #leagueXiModal[data-league="croatia"] :is(.league-xi-select,.league-xi-toggle-btn) { font:500 15px var(--nav-font, "Oswald", sans-serif); text-transform:uppercase; letter-spacing:.035em; background:#0a1c35; color:#bfd0e6 }
 #leagueXiModal[data-league="croatia"] .league-xi-toggle-btn.active { background:#123357; color:#79ddff; box-shadow:inset 0 -2px #79ddff }
 #leagueXiModal[data-league="croatia"] .league-toty-pitch { background:repeating-linear-gradient(0deg,#ffffff03 0 50px,transparent 50px 100px),linear-gradient(140deg,#104046,#071d32); border:1px solid #2b6068 }
-#leagueXiModal[data-league="croatia"] .league-toty-shirt { background:#a4e7ff; color:#071a31; border:0; border-radius:0; clip-path:polygon(25% 0,40% 0,50% 9%,60% 0,75% 0,100% 24%,87% 51%,77% 43%,77% 100%,23% 100%,23% 43%,13% 51%,0 24%); width:35px; height:26px; font:bold 12px 'Segoe UI' }
-#leagueXiModal[data-league="croatia"] .league-toty-rating { background:#ffda80; color:#0a1b32; border-radius:2px; font:700 11px 'Segoe UI' }
-#leagueXiModal[data-league="croatia"] .league-toty-name { font:600 12px 'Segoe UI' }
-#leagueXiModal[data-league="croatia"] .league-toty-meta { color:#cae2ee; font:10px 'Segoe UI' }
+#leagueXiModal[data-league="croatia"] .league-toty-shirt { background:#a4e7ff; color:#071a31; border:0; border-radius:0; clip-path:polygon(25% 0,40% 0,50% 9%,60% 0,75% 0,100% 24%,87% 51%,77% 43%,77% 100%,23% 100%,23% 43%,13% 51%,0 24%); width:35px; height:26px; font:bold 12px var(--emg-body) }
+#leagueXiModal[data-league="croatia"] .league-toty-rating { background:#ffda80; color:#0a1b32; border-radius:2px; font:700 11px/1.15 var(--emg-body) }
+#leagueXiModal[data-league="croatia"] .league-toty-name { font:600 12px/1.15 var(--emg-body) }
+#leagueXiModal[data-league="croatia"] .league-toty-meta { color:#cae2ee; font:11px/1.15 var(--emg-body) }
 #raceLead button:last-child { margin-left: 0; }
 @media (min-width: 1100px) and (max-height: 820px) {
     #leagueRaceModal[data-league="croatia"] {
@@ -10192,13 +10197,13 @@ body:has(.fame-story[open]) { overflow:hidden; }
     @media (max-width:1050px) { .standings-row {
         grid-template-columns: 30px 22px minmax(145px, 1fr) 150px repeat(4, 26px) repeat(5, 34px) 52px;
     } }
-    .season-coverage { margin: 0; padding: 8px 20px 14px; color: #b6cbe4; font: 14px/1.5 "Segoe UI", sans-serif; }
+    .season-coverage { margin: 0; padding: 8px 20px 14px; color: #b6cbe4; font: 14px/1.5 var(--emg-body); }
     .season-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
     .side-stat-table { display: block; overflow: visible; border: 0; border-radius: 0; box-shadow: none; background: none; }
     .side-stat-head, .side-stat-row {
         grid-template-columns: 40px minmax(0, 1fr) 64px 44px 62px 68px;
         min-height: 44px;
-        font: 14px "Segoe UI", sans-serif;
+        font: 14px var(--emg-body);
         font-variant-numeric: tabular-nums;
         background: #091932;
         border-bottom: 1px solid var(--emg-divider);
@@ -10263,7 +10268,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .league-wc-bracket-title{text-align:center;color:#88cdfd;line-height:32px}
     .league-wc-bracket-matches{display:flex;flex-direction:column;justify-content:space-around;height:944px;position:relative}
     .league-wc-match{height:94px;position:relative;background:#0b1b38;border-top:1px solid #335883}
-    .league-wc-match-meta{display:block;color:#abc0de;font:11px/23px 'Segoe UI';text-align:center;white-space:nowrap;letter-spacing:-.25px}
+    .league-wc-match-meta{display:block;color:#abc0de;font:11px/23px var(--emg-body);text-align:center;white-space:nowrap;letter-spacing:-.25px}
     .league-wc-match-side{padding-left:6px;min-height:35px;color:#b9c9e6;font-size:12px;position:relative}
     .league-wc-match-side .league-wc-flag{width:19px;margin-right:5px}
     .league-wc-match-name{line-height:1.04}
@@ -10316,7 +10321,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     width: min(1410px, 96%);
     margin: auto;
     color: #f5f8ff;
-    font: 15px/1.45 "Segoe UI", sans-serif;
+    font: 15px/1.45 var(--emg-body);
     --a: #76deff;
     --b: #ffb477;
     --line: #8eb6eb30;
@@ -10365,7 +10370,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     #duelHero .duel-edit:focus-visible { outline-offset:1px; }
     #duelFaces .tile:disabled { cursor:default; color:var(--side); opacity:1; }
     .portrait.right{left:auto;right:0;mask-image:linear-gradient(270deg,black 35%,transparent 99%)}
-    .kicker,small,footer,.head,.score span,.card label{font:600 13px 'Oxanium','Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+    .kicker,small,footer,.head,.score span,.card label{font:600 13px 'Oxanium',sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
     .kicker{color:var(--a);margin:24px 0 12px}
     .kicker:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--a);box-shadow:0 0 12px var(--a);vertical-align:middle;margin-right:9px}
     .duel{display:grid;grid-template-columns:1fr 22% 1fr;width:68%;margin:auto;align-items:center}
@@ -10490,7 +10495,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     color: #eef7ff;
     border: 1px solid #33537a;
     text-align: center;
-    font: 16px "Segoe UI", sans-serif;
+    font: 16px var(--emg-body);
     &::backdrop { background: #020816ce; }
     form, .match, .teams { display: flex; align-items: center; justify-content: center; gap: 12px; }
     form { justify-content: space-between; border-bottom: 1px solid #33537a; padding-bottom: 16px; }
@@ -10506,7 +10511,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     --ice: #76ddff;
     --gold: #ffda80;
     --edge: #233e60;
-    font-family: "Segoe UI", sans-serif;
+    font-family: var(--emg-body);
     .profile-tools { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-block:18px; }
     .profile-tools button, .coach-modal-tab, .profile-bar button, .rail-controls button, .backstage {
         background:none; color:#c8d7ea; border:0; border-radius:0; padding:9px 5px;
@@ -10520,7 +10525,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .coaches-panel { width:min(1440px,96%); margin:auto; padding:0; }
     .coaches-intro, .coaches-stage, .coaches-rail-shell { margin:0; width:100%; max-width:none; padding:0; left:auto; transform:none; }
     .coaches-head>div, .rail-controls { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; flex-wrap:wrap; }
-    .coaches-head>div:before { content:"Liga EMG　 /　 Carreira"; color:var(--ice); width:100%; font:700 14px Oxanium; letter-spacing:.12em; text-transform:uppercase; }
+    .coaches-head>div:before { content:"Liga EMG　 /　 Carreira"; color:var(--ice); width:100%; font:700 14px Oxanium, sans-serif; letter-spacing:.12em; text-transform:uppercase; }
     .panel-title { font:italic 400 clamp(42px,5vw,76px)/1.12 var(--emg-display); letter-spacing:.025em; }
     .coaches-rail { padding:0; gap:16px; }
     .coach-card { flex:0 0 max(22%,230px); height:clamp(340px,51vh,580px); min-height:0; display:block; padding:0; border:0; border-radius:0; box-shadow:none; text-align:left; transform:none; background:#0b1c34; cursor:inherit; }
@@ -10539,7 +10544,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .profile-bar { position:sticky; top:0; z-index:12; display:flex; align-items:center; gap:22px; background:#061225; padding:4px 3%; border-bottom:1px solid var(--edge); }
     .profile-bar button { position:static; transform:none; width:auto; height:auto; font:26px Arial; }
     .profile-bar .prev { order:-1; }
-    .profile-bar .coach-modal-close { margin-left:auto; font:600 15px "Segoe UI"; }
+    .profile-bar .coach-modal-close { margin-left:auto; font:600 15px var(--emg-body); }
     .coach-modal-sidebar { position:relative; isolation:isolate; display:flex; align-items:center; min-height:clamp(270px,27vw,380px); overflow:hidden; background:repeating-linear-gradient(110deg,transparent 0 68px,#ffffff08 69px 70px),radial-gradient(ellipse at left,#133874,transparent 68%),#060f22; }
     .profile-bio { position:relative; padding:28px 4%; pointer-events:none; text-shadow:0 2px 12px #020719; }
     .profile-bio button { pointer-events:auto; background:var(--ice); color:#031128; font:500 17px var(--nav-font); text-transform:uppercase; border-radius:2px; }
@@ -10554,7 +10559,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .coach-modal-gallery:after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,#061225,transparent 29%); pointer-events:none; }
     .coach-modal-photo-nav, .photo-count, .backstage { position:absolute; z-index:3; top:auto; bottom:12px; right:22px; left:auto; transform:none; background:none; border:0; color:white; }
     .coach-modal-photo-nav.prev { right:158px; }
-    .photo-count { right:65px; bottom:20px; font:700 14px Oxanium; letter-spacing:.1em; }
+    .photo-count { right:65px; bottom:20px; font:700 14px Oxanium, sans-serif; letter-spacing:.1em; }
     .backstage { right:210px; font-size:14px; }
     .coach-modal-content, .coach-modal-wide-panel, .coach-modal-stats-wide { padding:0; margin:0; border:0; display:block; width:100%; max-height:none; overflow:visible; }
     .coach-modal-tabs { display:flex; flex-wrap:wrap; width:100%; max-width:none; gap:clamp(10px,1.65vw,26px); padding:0 4%; background:#081a33; border:0; border-radius:0; border-bottom:1px solid var(--edge); }
@@ -10564,12 +10569,12 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .coach-journey { grid-column:2; grid-row:1/4; width:100%; border-radius:0; border:0; border-top:1px solid var(--edge); box-shadow:none; }
     .coach-journey button, #coachModalStatsName, .coach-modal-kicker { display:none; }
     .coach-modal-highlight { grid-row:1; color:var(--gold); background:none; border:0; font:italic 400 29px/1.3 var(--emg-display); padding:0; }
-    .coach-modal-description { font:17px/1.65 "Segoe UI"; color:#ccdcf0; max-height:none; }
+    .coach-modal-description { font:17px/1.65 var(--emg-body); color:#ccdcf0; max-height:none; }
     [hidden] { display:none!important; }
     .coach-stat-card, .coach-insight-card, .coach-identity-card, .coach-achievement, .coach-legacy-stat-chip { border-radius:0; box-shadow:none; background:#0b1c35; border:0; border-bottom:1px solid var(--edge); }
     .coach-insight-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:14px; }
     .coach-insight-card { padding:18px; }
-    .coach-insight-meta { font:15px/1.55 "Segoe UI"; }
+    .coach-insight-meta { font:15px/1.55 var(--emg-body); }
     .coach-legacy-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
     .coach-legacy-stat-chip { display:flex; flex-direction:column; padding:6px; }
     #coachModalStats.active { display:block; }
@@ -10581,7 +10586,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .coach-stats-section { justify-items:stretch; padding:0; }
     .career-head, .coach-stats-scope, .career-win { display:flex; align-items:center; gap:14px; }
     .career-head { justify-content:space-between; flex-wrap:wrap; margin-bottom:12px; }
-    .coach-stats-scope { flex:none; margin:0; color:#acc4df; font:15px "Segoe UI",sans-serif; }
+    .coach-stats-scope { flex:none; margin:0; color:#acc4df; font:15px var(--emg-body); }
     .coach-stats-scope select, #radarOpponent {
         appearance:none; border:1px solid #375679; border-radius:0; padding:10px 38px 10px 14px; color:#eff6ff;
         background:linear-gradient(45deg,transparent 50%,var(--ice) 50%) right 17px center / 5px 5px no-repeat,
@@ -10598,7 +10603,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .coach-stat-value { font:italic 400 30px/1.1 var(--emg-display); margin:0; text-shadow:none; }
     .career-win { width:100%; padding:12px 0; background:none; border:0; border-bottom:1px solid var(--edge); text-align:left; color:white; cursor:pointer; }
     .career-win img { width:40px; height:40px; object-fit:contain; }
-    .career-win strong { display:block; margin-top:4px; font:600 17px "Segoe UI",sans-serif; }
+    .career-win strong { display:block; margin-top:4px; font:600 17px var(--emg-body); }
     .career-win span:last-child { margin-left:auto; color:var(--ice); font-size:22px; }
     .career-win:hover { background:#102748; }
     .career-cabinet { margin:16px 0; }
@@ -10614,7 +10619,7 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .profile-stories .coach-insight-grid { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:none; grid-auto-flow:row; gap:20px; }
     .profile-stories .coach-insight-card { display:block; grid-row:auto; padding:16px 0; border:0; border-top:1px solid var(--edge); }
     .coach-legacy-results, .coach-legacy-performance { display:block; width:100%; margin-top:10px; }
-    .legacy-table { width:100%; border-collapse:collapse; text-align:right; color:#ebf4ff; font:16px/1.4 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums; }
+    .legacy-table { width:100%; border-collapse:collapse; text-align:right; color:#ebf4ff; font:16px/1.4 var(--emg-body); font-variant-numeric:tabular-nums; }
     .legacy-table :is(td,th) { padding:9px 5px; border-bottom:1px solid var(--edge); }
     .legacy-table th { font:500 14px var(--nav-font); color:#a5bdd8; text-transform:uppercase; }
     .legacy-table :is(td,th):first-child { text-align:left; padding-left:0; font-weight:600; }

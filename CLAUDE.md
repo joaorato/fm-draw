@@ -19,7 +19,7 @@ No build step, bundler, framework or package install. The site must keep working
 
 External runtime dependencies:
 
-- Google Fonts (Cinzel, Michroma, Oxanium), via `<link>` in `index.html`.
+- Google Fonts (Cinzel, Michroma, Open Sans, Oswald, Oxanium), via `<link>` in `index.html`.
 - `html2canvas`, fetched from a CDN by `loadHtml2Canvas()` only when the draw's share button is
   pressed. It is not a `<script>` tag and does not affect page load.
 
