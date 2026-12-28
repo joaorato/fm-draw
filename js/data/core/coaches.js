@@ -471,7 +471,7 @@ const palmaresCountries = {
         ]
     },
     croacia: {
-        flag: "assets/flags/croatia.webp",
+        flag: "assets/flags/croatia-wave-hd.webp",
         label: "Croácia",
         available: true,
         items: [
@@ -494,7 +494,7 @@ const palmaresCountries = {
         ]
     },
     escocia: {
-        flag: "assets/flags/scotland.webp",
+        flag: "assets/flags/scotland-wave-hd.webp",
         label: "Escócia",
         available: true,
         items: [

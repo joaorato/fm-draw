@@ -35,7 +35,7 @@ const leagues = [
     },
     {
         id: "croatia",
-        championArtwork: "assets/flags/croatia.webp",
+        championArtwork: "assets/flags/croatia-wave-hd.webp",
         editionId: "fm26",
         status: "completed",
         statusLabel: "Concluída",
@@ -122,7 +122,7 @@ const leagues = [
     },
     {
         id: "scotland",
-        championArtwork: "assets/flags/scotland.webp",
+        championArtwork: "assets/flags/scotland-wave-hd.webp",
         editionId: "fm26",
         status: "completed",
         statusLabel: "Concluída",

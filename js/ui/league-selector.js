@@ -25,8 +25,8 @@ function showLeagueGallery(restoreFocus = false) {
 
 function competitionBand(league, subtitle, label, action) {
     const art = {
-        scotland: "assets/flags/scotland.webp",
-        croatia: "assets/flags/croatia.webp",
+        scotland: "assets/flags/scotland-wave-hd.webp",
+        croatia: "assets/flags/croatia-wave-hd.webp",
         mundial: "assets/logos/trophy_cabinet/worldcup/FIFA_World_Cup_Trophy.webp"
     };
     return `
