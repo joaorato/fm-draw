@@ -794,7 +794,13 @@ for (const [first, second, league, expected] of [
 // The collection preserves the original competition and rarity independently of the current catalogue.
 assert.equal(run("fameScope"), "all");
 assert.ok(run("calculatedFames.every(a => a.sample > 0)"));
-for (const [id, positive, negative] of [["chico",13,0],["painatal",12,4],["goncalo",8,0],["rato",5,4],["hugo",4,0],["gamy",4,1],["nabais",1,2],["cardoso",0,0]]) {
+for (const [id, positive, negative, leaguePositive, leagueNegative] of [
+    ["chico",13,0,4,8], ["painatal",12,4,4,13], ["goncalo",9,0,21,3], ["rato",7,4,4,5],
+    ["hugo",4,2,5,2], ["gamy",4,3,12,1], ["nabais",1,3,15,2], ["cardoso",0,0,14,4]
+]) {
+    const croatia = run(`coachFameHistory(getCoachById("${id}")).filter(r => r.competition === "croatia")`);
+    assert.equal(croatia.filter(r => !r.unlucky).length, leaguePositive, id + " Croatia feats");
+    assert.equal(croatia.filter(r => r.unlucky).length, leagueNegative, id + " Croatia misfortunes");
     const rows = run(`coachFameHistory(getCoachById("${id}")).filter(r => r.competition === "mundial")`);
     assert.equal(rows.filter(r => !r.unlucky).length, positive, id);
     assert.ok(!rows.some(r => r.id === "mundial-duelo") || !rows.some(r => r.id === "mundial-carrasco-da-emg"));
@@ -807,13 +813,58 @@ for (const [id, positive, negative] of [["chico",13,0],["painatal",12,4],["gonca
     assert.equal(rows.filter(r => r.unlucky).length, negative, id);
     assert.equal(rows.filter(r => run("worldMilestones").includes(r.id)).length, positive > 1 ? 1 : 0);
     const markup = run(`renderFameCollection(getCoachById("${id}"))`);
+    assert.match(markup, /Previsão FM/);
+    assert.doesNotMatch(markup, /<details class="fame-unlucky"/);
+    assert.match(markup, /<section class="fame-unlucky">/);
+    if (positive) assert.match(markup, /Ranking FIFA/);
+    if (id === "goncalo") assert.equal(rows.find(r => r.id === "mundial-bronze").earned.goncalo, "Brasil 2–0 Alemanha");
+    if (id === "hugo") assert.match(markup, /França 4–4 Nova Zelândia \(pen\.\).*85.º FIFA/);
     assert.doesNotMatch(markup, /undefined|NaN/);
     if (positive) assert.ok(markup.indexOf("Mundial 2026") < markup.indexOf("Liga Croata"));
     if (id === "rato") assert.match(markup, /mundial-elite[\s\S]*?fame-team[\s\S]*?Infortúnios · 4/);
     assert.match(run(`renderCoachAchievementsMarkup(getCoachById("${id}"))`), /achievement-catalog/);
 }
-for (const [group, total, unlucky] of [["universal",72,18],["carreira",12,2],["dinamarca",20,2]]) {
+for (const [group, total, unlucky] of [["universal",86,24],["carreira",12,2],["dinamarca",24,4],["mundial",42,15],["jogo",5,2]]) {
     const rules = run(`profileFames("${group}")`);
     assert.equal(rules.length, total);
     assert.equal(rules.filter(r => r.unlucky).length, unlucky);
 }
+assert.ok(run('leagues.find(l => l.id === "mundial").tabela.every(t => Number.isInteger(worldFifaRanks[t.codigo]))'));
+assert.equal(run("new Set(Object.values(worldFifaRanks)).size"), 48);
+assert.equal(run("new Set(fameRules.map(r => r.id)).size"), run("fameRules.length"));
+assert.deepEqual([...run("[4,5,10,11,20,21,40,41,60,61].map(fifaBand)")], [0,1,1,2,2,3,3,4,4,5]);
+const meeting = (code, rival, diff, round = "r16") => ({
+    fixture: { home: code, away: rival, round, homeGoals: 1 + diff, awayGoals: 1 },
+    opponent: { equipa: rival, codigo: rival }, diff, gf: 1 + diff, ga: 1
+});
+const forecast = (code, matches, closed = true) => run("worldExpectationAwards")({ equipa: code, codigo: code }, matches, closed);
+const upset = forecast("NZL", [meeting("NZL","IRQ",1),meeting("NZL","FRA",1,"final")]);
+assert.ok(upset.david && upset.historia && !upset.matador);
+const fall = forecast("FRA", [meeting("FRA","NZL",-1,"sf")]);
+assert.ok(fall["gigante-caiu"] && fall.montanha && !fall.ranking);
+assert.ok(!forecast("FRA", [meeting("FRA","NZL",-1,"sf")], false).montanha);
+assert.ok(!forecast("FRA", [meeting("FRA","NZL",-1,"3p")])["gigante-caiu"]);
+const leagueForecast = (prevista, pos, closed = true) => Object.keys(run("leagueExpectationAwards")({
+    team: { prevista, pos, zone: pos >= 11 ? "relegated" : "" }, league: { tabela: Array(12) }, matches: [], closed
+}));
+for (const [seed, position, key] of [[12,1,"invertida"],[12,12,"razao"],[12,3,"intruso"],[12,9,"jornalista"],
+    [1,5,"dinheiro"],[3,11,"plantel"],[5,12,"projeto"],[6,9,"minimo"],[3,1,"usurpador"]]) {
+    assert.deepEqual(leagueForecast(seed,position), [key]);
+}
+assert.deepEqual(leagueForecast(null,1), []);
+assert.deepEqual(leagueForecast(12,1,false), []);
+const trend = (...positions) => run("danishForecastStreak")(positions.map(pos => ({
+    team: { prevista: 6, pos }, closed: true, league: { tabela: Array(12) }
+})));
+assert.equal(trend(6,6,6), "nornas");
+assert.equal(trend(4,3,2), "destino");
+assert.equal(trend(7,8,7), "abandono");
+assert.equal(trend(7,8,6), null);
+assert.equal(trend(6,6), null);
+const exile = (split, prevista, pos) => run("danishSeasonFeats")(
+    { split, regularRows: [{ equipa: "Test", pos }], tabela: Array.from({length: 12}, () => ({})) },
+    { equipa: "Test", prevista }, [], false
+).exilio;
+assert.ok(exile(true,3,7));
+assert.ok(!exile(false,3,7) && !exile(true,3,6) && !exile(true,null,7));
+console.log("Expectations: 48 FIFA rankings, eight profiles, exclusions and Danish trends OK.");

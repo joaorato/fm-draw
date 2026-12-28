@@ -207,6 +207,29 @@ function coachFameHistory(coach) {
         || b.level - a.level || Object.keys(a.earned).length - Object.keys(b.earned).length);
 }
 
+function renderFameExpectation(league, team) {
+    if (!league || !team) return "";
+    const closed = league.status === "completed";
+    const stat = (label, value) => `<div><dt>${label}</dt><dd>${escapeAttribute(String(value))}</dd></div>`;
+    let stats;
+    if (league.id === "mundial") {
+        const run = worldCampaign(team, fameMatches(league, team));
+        if (!run?.expected) return "";
+        stats = stat("Ranking FIFA", run.rank + ".º · Escalão " + "SABCDE"[fifaBand(run.rank)]) + stat("Expectativa", run.expected) +
+            stat(closed ? "Resultado" : "Fase atual", run.result);
+        if (closed) {
+            const n = Math.abs(run.delta);
+            stats += stat("Balanço", !n ? "Cumpriu" : (run.delta > 0 ? "↑ " : "↓ ") + n + (n === 1 ? " fase" : " fases"));
+        }
+    } else {
+        if (!team.j || !validPrediction(team, league.tabela.length)) return "";
+        const delta = team.prevista - team.pos;
+        stats = stat("Previsão FM", team.prevista + ".º") + stat(closed ? "Posição final" : "Posição atual", team.pos + ".º") +
+            stat("Variação", delta ? (delta > 0 ? "↑ " : "↓ ") + Math.abs(delta) + (Math.abs(delta) === 1 ? " lugar" : " lugares") : "Sem alteração");
+    }
+    return `<dl class="fame-expectation">${stats}</dl>`;
+}
+
 function renderFameCollection(coach) {
     const select = (items, value, field, label) => `<select aria-label="${label}" data-filter="${field}" onchange="filterFame('${field}',this.value)">
         ${items.map(([id,text]) => `<option value="${id}"${id === value ? " selected" : ""}>${text}</option>`).join("")}
@@ -229,17 +252,20 @@ function renderFameCollection(coach) {
         const featured = catalog && key === "dinamarca" && fameLevel !== 0;
         const positive = rules.filter(r => !r.unlucky && !(featured && danishFeaturedIds.includes(r.id)));
         const negative = rules.filter(r => r.unlucky);
+        const count = rules.length - negative.length;
         const main = !catalog && fameLevel < 0 ? positive.shift() : null;
         const grid = rows => rows.length ? `<div class="profile-fames">${rows.map(r => fameCard(r, coach)).join("")}</div>` : "";
         const team = league?.tabela.find(t => t.jogador === coach.nome);
         const caption = [team?.equipa, league?.epoca !== title && league?.epoca].filter(Boolean).join(" · ");
         const hint = key === "secretas" ? (18 - profileFames(key).length) + " por descobrir"
-            : key === "mundial" ? "Vale apenas a fase mais alta alcançada." : "";
+            : key === "mundial" ? "Escalões FIFA · S 1–4 · A 5–10 · B 11–20 · C 21–40 · D 41–60 · E 61+" : "";
         return `<section class="fame-season">
             <header><h3>${title}</h3><span>${caption || hint}</span></header>
+            ${renderFameExpectation(league, team)}
+            ${count ? `<h4 class="fame-kind">Feitos · ${count}</h4>` : ""}
             ${featured ? danishHighlights(coach, list, fameLevel) : ""}
             ${main ? fameCard(main, coach, true) : ""}${grid(positive)}
-            ${negative.length ? `<details class="fame-unlucky"><summary>Infortúnios · ${negative.length}</summary>${grid(negative)}</details>` : ""}
+            ${negative.length ? `<section class="fame-unlucky"><h4 class="fame-kind">Infortúnios · ${negative.length}</h4>${grid(negative)}</section>` : ""}
         </section>`;
     }).join("");
     return `<div class="fame-filters">

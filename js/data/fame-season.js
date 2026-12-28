@@ -63,6 +63,7 @@ function danishSeasonFeats(league, team, matches, closed) {
     const position = round => rank(league.evolucao?.history?.find(frame => frame.round === round)?.rows);
     const top = start && start <= 6;
     return {
+        exilio: start > 6 && validPrediction(team, league.tabela.length) && team.prevista <= 3,
         saque: big.some(m => !m.isHome && m.diff > 0),
         valhala: top && team.prevista > 6,
         barco: closed && start >= 11 && team.pos <= 10,

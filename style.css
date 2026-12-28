@@ -10711,8 +10711,13 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .fame-season header { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:baseline; border-bottom:1px solid var(--edge); padding-bottom:10px; }
     .fame-season header span { color:var(--ice); }
     .fame-season .profile-fames { align-items:start; }
-    .fame-unlucky { border-top:1px solid var(--edge); }
-    .fame-unlucky > summary { color:#e4bed2; }
+    .fame-expectation { display:flex; flex-wrap:wrap; gap:12px 32px; margin:0 0 6px; }
+    .fame-expectation dt { color:#aac0d9; font:500 14px var(--nav-font); text-transform:uppercase; letter-spacing:.08em; }
+    .fame-expectation dd { margin:3px 0 0; font:600 16px "Segoe UI",sans-serif; color:#edf6ff; }
+    .fame-kind { margin:0; color:var(--ice); font:500 18px var(--nav-font); text-transform:uppercase; letter-spacing:.08em; }
+    .fame-unlucky { display:grid; gap:16px; margin-top:6px; }
+    .fame-unlucky .fame-kind { color:#ffafbb; }
+    .fame-unlucky .profile-fame { border-top-color:#bd6d81; background:linear-gradient(115deg,#331f35,#0b192e); }
     .achievement-catalog { margin-bottom:18px; }
     .achievement-catalog article { padding:14px; background:#0b1b34; margin-block:8px; overflow-x:auto; }
     .fame-filters { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }

@@ -105,7 +105,53 @@ defineFames("dinamarca", 2, [
     ["queda", "A queda dos deuses", "Ganhar todos os jogos contra FC Copenhaga e FC Midtjylland, num mínimo de quatro."],
     ["arvore", "A ascensão de Yggdrasil", "Passar de sétimo a campeão na época seguinte com o mesmo clube.", 2]
 ]);
+defineFames("mundial", 0, [
+    ["montanha", "A montanha pariu um rato", "Ficar uma fase abaixo da expectativa inicial."],
+    ["rezar", "Foi preciso rezar", "Eliminar nos penáltis uma seleção pelo menos três escalões abaixo."]
+]);
+defineFames("mundial", 1, [
+    ["bronze", "Antes bronze do que nada", "Vencer o jogo de atribuição do terceiro lugar."],
+    ["matador", "Matador de favoritos", "Eliminar uma seleção de escalão superior. A partir de três escalões vale David contra Golias."],
+    ["gigantes", "Entre os gigantes", "Chegar às meias-finais fora do top 8 do ranking FIFA."],
+    ["prometeram", "Prometeram o mundo", "Ficar duas ou três fases abaixo da expectativa inicial."],
+    ["ranking", "O ranking é uma sugestão", "Perder contra uma seleção pelo menos três escalões abaixo, salvo quando o mesmo jogo dá O gigante caiu."]
+]);
+defineFames("mundial", 2, [
+    ["david", "David contra Golias", "Eliminar uma seleção pelo menos três escalões acima."],
+    ["historia", "A história não estava escrita", "Ser campeão mundial fora do top 10 do ranking FIFA."],
+    ["fraude", "A fraude do século", "Ficar pelo menos quatro fases abaixo da expectativa inicial."],
+    ["gigante-caiu", "O gigante caiu", "Ser eliminado por uma seleção pelo menos quatro escalões abaixo."]
+]);
+defineFames("universal", 0, [
+    ["oraculo", "O oráculo do FM", "Terminar exatamente na posição prevista."],
+    ["jornais", "Não leram os jornais", "Superar a previsão em dois ou três lugares sem receber um Feito mais específico pela classificação."],
+    ["robin", "O Robin dos Bosques", "Vencer o primeiro previsto e perder contra o último previsto na mesma liga."],
+    ["razao", "O FM tinha razão", "Estar previsto em último e terminar em último."],
+    ["minimo", "Era só fazer o mínimo", "Ficar dois ou três lugares abaixo da previsão sem um Infortúnio de classificação mais específico."],
+    ["cliente", "O cliente tem sempre razão", "Perder pelo menos duas vezes contra o último previsto."]
+]);
+defineFames("universal", 1, [
+    ["jornalista", "O jornalista foi despedido", "Estar previsto em último e terminar acima do último quarto da tabela."],
+    ["intruso", "O intruso", "Chegar ao pódio com previsão na metade inferior. O título tem um Feito próprio."],
+    ["usurpador", "O usurpador", "Ser campeão com previsão de segundo ou terceiro lugar."],
+    ["imprensa", "O pesadelo da imprensa", "Com previsão na metade inferior, vencer cada um dos três favoritos pelo menos uma vez."],
+    ["dinheiro", "O dinheiro não joga", "Ser favorito ao título e terminar fora do pódio sem descer de divisão."],
+    ["projeto", "O projeto era a longo prazo", "Descer de divisão com previsão na metade superior, fora do pódio."]
+]);
+defineFames("universal", 2, [
+    ["invertida", "A profecia invertida", "Ser campeão com a equipa prevista em último."],
+    ["plantel", "O melhor plantel da segunda divisão", "Descer de divisão com uma equipa prevista no pódio."]
+]);
+defineFames("dinamarca", 1, [
+    ["destino", "O destino escreve-se à mão", "Superar a previsão em cada uma das três épocas.", 3],
+    ["exilio", "O exílio de Odin", "Estar previsto no pódio e ficar fora do grupo do título à jornada 22.", 1],
+    ["abandono", "Os deuses abandonaram-nos", "Terminar abaixo da previsão em cada uma das três épocas.", 3]
+]);
+defineFames("dinamarca", 2, [
+    ["nornas", "A profecia das Nornas", "Terminar exatamente na posição prevista nas três épocas.", 3]
+]);
 const unluckyKeys = new Set((
+    "montanha rezar prometeram ranking fraude gigante-caiu razao minimo cliente dinheiro projeto plantel exilio abandono " +
     "polvora-molhada portas-abertas dias-de-tempestade morreu-na-praia casa-assombrada intervalo-para-esquecer ja-estava-no-autocarro fugiu-entre-os-dedos vantagem-de-papel queda-livre o-apagao-final quarto-de-hora-fatal o-museu-dos-horrores " +
     "tres casa balneario baliza relvado trauma machado preco a-maldicao-de-loki o-trauma-nacional " +
     "turista-internacional ultimo-voo-para-casa pesadelo-defensivo a-maldicao-dos-penaltis despedida-amarga check-in-e-check-out a-medalha-de-chocolate colapso-nacional promessa-falhada defesa-em-teletrabalho o-importante-e-participar"
@@ -113,6 +159,10 @@ const unluckyKeys = new Set((
 const commonLeagueKeys = new Set("tres-e-o-minimo portas-abertas dias-de-tempestade bilhete-bem-pago o-rei-do-0-0 luvas-brancas a-bola-queima".split(" "));
 // Keep the origins separate from the criteria, including for reviewed legacy IDs.
 const danishFameStories = {
+    destino: "Nas sagas nórdicas, até os heróis têm um destino traçado. Durante três campanhas, reescreveste o teu.",
+    exilio: "Odin governa Asgard, a morada dos deuses. Tinhas lugar reservado entre os grandes e acabaste a disputar a manutenção entre os mortais.",
+    abandono: "Três campanhas, três previsões falhadas. Ao terceiro inverno, até os deuses deixaram de atender as tuas preces.",
+    nornas: "Na mitologia nórdica, as Nornas tecem o destino. Três épocas, três previsões, três destinos cumpridos. O Football Manager sabia de tudo.",
     saque: "O saque era o espólio de uma incursão viking. Aqui, o tesouro são os três pontos trazidos do terreno de um dos gigantes.",
     valhala: "Na mitologia nórdica, Odin recebia em Valhala guerreiros escolhidos entre os mortos em combate. A tua equipa entrou na elite contra todas as previsões.",
     barco: "Os navios vikings de pouco calado conseguiam navegar em águas pouco profundas. A tua equipa também escapou por pouco à descida.",

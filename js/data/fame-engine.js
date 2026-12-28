@@ -162,7 +162,8 @@ function worldFameMetrics(team, matches, closed = true) {
         "o-diplomata": group.filter(m => m.diff === 0).length >= 2,
         "a-medalha-de-chocolate": last?.fixture.round === "3p" && !won(last)
     };
-    return Object.fromEntries(Object.keys(rules).filter(key => rules[key]).map(key => [key, evidence[key] || team.equipa]));
+    const earned = Object.fromEntries(Object.keys(rules).filter(key => rules[key]).map(key => [key, evidence[key] || team.equipa]));
+    return { ...earned, ...worldExpectationAwards(team, matches, closed) };
 }
 
 function danishFameProgress(seasons, coach) {
@@ -206,6 +207,8 @@ function danishFameProgress(seasons, coach) {
         const previous = rows[index - 1];
         row.rules.arvore = previous?.closed && previous.team.pos === 7 && row.closed && row.team.pos === 1 && row.team.equipa === previous.team.equipa;
         if (index === 2 && finished) {
+            const trend = danishForecastStreak(rows);
+            if (trend) row.rules[trend] = true;
             row.rules.viking = rows[0].team.pos > 3 && rows[1].team.pos > 3 && row.team.pos === 1;
             row.rules["a-saga-de-ragnar"] = saga.every(s => s === "Confirmado");
             row.rules["o-imperio-de-knud"] = knud.earned;
@@ -213,7 +216,12 @@ function danishFameProgress(seasons, coach) {
             row.rules["harald-blatand-todos-emparelhados"] = harald.earned;
         }
         for (const [key, earned] of Object.entries(row.rules)) {
-            if (earned) awards.push({ key, league: row.league, evidence: row.team.equipa + " · Época " + row.year });
+            if (!earned) continue;
+            let evidence = row.team.equipa + " · Época " + row.year;
+            if (["nornas", "destino", "abandono"].includes(key)) {
+                evidence = rows.map(r => r.team.prevista + ".º → " + r.team.pos + ".º").join(" · ");
+            }
+            awards.push({ key, league: row.league, evidence });
         }
     }
     return { saga, awards, harald, knud, finished, started: played.length > 0,
@@ -239,12 +247,13 @@ function calculateFameAwards() {
         const scope = fameScopes[league.id] || "dinamarca";
         const world = scope === "mundial";
         const closed = league.status === "completed";
-        if (!world) {
-            for (const result of evaluateTableFames(league)) {
-                add(league, scope === "escocia" ? scope : "croacia", result.coachId, result.key, result.evidence, league.tabela[0].j);
+        const tableAwards = world ? [] : evaluateTableFames(league);
+        if (scope === "escocia") {
+            for (const result of tableAwards) {
+                add(league, scope, result.coachId, result.key, result.evidence, league.tabela[0].j);
             }
+            continue;
         }
-        if (scope === "escocia") continue;
         const history = league.evolucao?.history || (closed && league.evolucao
             ? buildStandingsHistory(league.fixtures, league.evolucao.equipas, league.evolucao) : []);
         for (const team of league.tabela) {
@@ -255,13 +264,26 @@ function calculateFameAwards() {
             const metrics = world ? worldFameMetrics(team, matches, closed)
                 : leagueFameMetrics(team, league.tabela, matches, scope === "dinamarca" ? 32 : 36, closed);
             for (const [key,value] of Object.entries(metrics)) {
-                add(league, world ? scope : "croacia", coach.id, key, String(value).replace(".", ","), matches.length);
+                const proof = typeof value === "number" ? String(value).replace(".", ",") : value;
+                add(league, world ? scope : "croacia", coach.id, key, proof, matches.length);
             }
             if (world) continue;
             for (const [key,earned] of Object.entries(singleGameFames(matches))) {
                 if (earned) add(league, "mundial", coach.id, key, team.equipa, matches.length);
             }
             const row = { team, league, matches, closed, history };
+            const forecast = leagueExpectationAwards(row);
+            for (const [key,proof] of Object.entries(forecast)) {
+                add(league, "universal", coach.id, key, proof, matches.length);
+            }
+            for (const result of tableAwards.filter(a => a.coachId === coach.id)) {
+                if (result.key === "o-golpe-de-estado" && forecast.invertida) continue;
+                if (result.key === "contra-as-previsoes" && (forecast.invertida || forecast.intruso || forecast.jornalista ||
+                    (team.pos === 1 && team.prevista > league.tabela.length / 2))) continue;
+                if (result.key === "queda-livre" && (forecast.dinheiro || forecast.plantel || forecast.projeto) &&
+                    !coachFameCatalog.some(r => r.id === scope + "-queda-livre" && Object.hasOwn(r.earned, coach.id))) continue;
+                add(league, "croacia", coach.id, result.key, result.evidence, matches.length);
+            }
             careers.get(coach.id).push(row);
             const feats = seasonFeats(row);
             for (const key of Object.keys(feats)) {
