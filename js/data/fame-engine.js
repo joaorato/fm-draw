@@ -111,6 +111,7 @@ function worldFameMetrics(team, matches, closed = true) {
     const knockout = matches.filter(m => !m.fixture.grupo && m.fixture.round !== "3p");
     const won = m => getWorldCupFixtureWinner(m.fixture) === team.equipa;
     const passed = knockout.filter(won);
+    const rounds = new Set(knockout.map(m => m.fixture.round));
     const last = matches.at(-1);
     const final = last?.fixture.round === "final";
     const eliminated = knockout.at(-1);
@@ -129,11 +130,11 @@ function worldFameMetrics(team, matches, closed = true) {
     const clean = group.length === 3 && group.every(m => m.diff > 0);
     const total = key => matches.reduce((sum,m) => sum + m[key], 0);
     const rules = {
-        missao: closed && last?.fixture.round === "r32",
-        dezasseis: closed && last?.fixture.round === "r16",
-        oito: closed && last?.fixture.round === "qf",
-        elite: closed && last?.fixture.round === "3p",
-        finalista: final && !won(last),
+        missao: rounds.has("r32"),
+        dezasseis: rounds.has("r16"),
+        oito: rounds.has("qf"),
+        elite: rounds.has("sf"),
+        finalista: final,
         sempre: closed && matches.length >= 3 && matches.every(m => m.gf > 0),
         ...singleGameFames(matches),
         marcha: fameStreak(matches, 5, m => m.diff >= 0),

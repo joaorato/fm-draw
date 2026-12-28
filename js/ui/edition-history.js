@@ -232,7 +232,7 @@ function renderFameNews(now = Date.now()) {
             <button type="button" data-coach="${escapeAttribute(coach.id)}" data-rule="${escapeAttribute(rule.id)}">Ver a descoberta no perfil de ${escapeAttribute(coach.nome)} →</button>
         </dialog>`;
     });
-    return `<section class="home-width fame-news" aria-label="Achievements descobertos">
+    return `<section class="home-width fame-news" aria-label="Descobertas do Legado">
         ${items.join("")}
         ${slides.length > 1 ? `<div class="fame-news-nav">
             <button type="button" aria-label="Notícia anterior" data-step="-1">‹</button>

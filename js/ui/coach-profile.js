@@ -243,6 +243,30 @@ function renderFameExpectation(league, team) {
     return `<dl class="fame-expectation">${stats}</dl>`;
 }
 
+function renderWorldProgress(coach, rules) {
+    const labels = ["16 avos", "Oitavos", "Quartos", "Meias-finais", "Final", "Campeão"];
+    const catalog = profileFames("mundial");
+    const step = (id, label) => {
+        const rule = catalog.find(r => r.id === id);
+        const unlocked = rules.find(r => r.id === id);
+        const proof = unlocked ? escapeAttribute(String(unlocked.earned[coach.id])) : "";
+        const status = unlocked ? "Desbloqueado" : "Por desbloquear";
+        const rarity = ["Normal", "Raro", "Lendário"][rule.level];
+        return `<div class="world-step fame-info${unlocked ? " earned" : ""}" tabindex="0" role="group"
+            aria-label="${label} · ${rule.name} · ${rarity} · ${status}" aria-description="${rule.description} ${proof}">
+            <span aria-hidden="true">${unlocked ? "✓" : "–"}</span>${label}
+            <template class="standings-tooltip-template"><span class="fame-origin-tip" role="tooltip">
+                <strong>${rule.name}</strong> · ${rarity}<br>${rule.description}<br><b>${proof || status}</b>
+            </span></template>
+        </div>`;
+    };
+    return `<div class="world-progress" role="group" aria-label="Percurso no Mundial">
+        <div class="world-track">${worldMilestones.map((id,i) => step(id, labels[i])).join("")}
+            ${step("mundial-bronze", "Bronze")}
+        </div>
+    </div>`;
+}
+
 function renderFameCollection(coach) {
     const select = (items, value, field, label) => `<select aria-label="${label}" data-filter="${field}" onchange="filterFame('${field}',this.value)">
         ${items.map(([id,text]) => `<option value="${id}"${id === value ? " selected" : ""}>${text}</option>`).join("")}
@@ -263,6 +287,7 @@ function renderFameCollection(coach) {
         });
         if (!rules.length) return "";
         const featured = catalog && key === "dinamarca" && fameLevel !== 0;
+        const progress = league?.id === "mundial" && fameLevel < 0;
         const positive = rules.filter(r => !r.unlucky && !(featured && danishFeaturedIds.includes(r.id)));
         const negative = rules.filter(r => r.unlucky);
         const count = rules.length - negative.length;
@@ -276,6 +301,7 @@ function renderFameCollection(coach) {
             <header><h3>${title}</h3><span>${caption || hint}</span></header>
             ${renderFameExpectation(league, team)}
             ${count ? `<h4 class="fame-kind">Feitos · ${count}</h4>` : ""}
+            ${progress ? renderWorldProgress(coach, rules) : ""}
             ${featured ? danishHighlights(coach, list, fameLevel) : ""}
             ${main ? fameCard(main, coach, true) : ""}${grid(positive)}
             ${negative.length ? `<section class="fame-unlucky"><h4 class="fame-kind">Infortúnios · ${negative.length}</h4>${grid(negative)}</section>` : ""}
@@ -292,7 +318,7 @@ function renderFameCollection(coach) {
         ${select([[-1,"Todas as raridades"],[0,"Normal"],[1,"Raro"],[2,"Lendário"]],fameLevel,"level","Raridade")}
         <button type="button" class="fame-info" data-filter="list" aria-description="${destinationHint}" onclick="filterFame('list','${catalog ? "won" : "all"}')">${catalog ? "← Coleção" : "Ver catálogo →"}${tooltip(destinationHint)}</button>
     </div>
-    ${sections || "<p>Sem achievements para esta seleção.</p>"}`;
+    ${sections || "<p>Sem registos no Legado para esta seleção.</p>"}`;
 }
 
 function filterFame(field, value) {
@@ -308,9 +334,4 @@ function filterFame(field, value) {
     removeStandingsTooltip();
     root.innerHTML = renderFameCollection(getCoachById(selectedCoachId));
     if (restoreFocus) root.querySelector(`[data-filter="${field}"]`)?.focus({ preventScroll: true });
-}
-
-function switchStory(button, section) {
-    button.closest(".profile-stories").dataset.story = section;
-    button.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
 }

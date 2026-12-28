@@ -7,7 +7,7 @@ function defineFames(scope, level, rows) {
 }
 defineFames("mundial", 0, [
     ["duelo", "Duelo EMG", "Eliminar um treinador EMG no Mundial. Ao segundo, vale Carrasco da EMG em vez deste Feito."],
-    ["missao", "Missão cumprida", "Chegar aos dezasseis avos de final."],
+    ["missao", "Para lá dos grupos", "Chegar aos dezasseis avos de final."],
     ["dezasseis", "Entre os dezasseis", "Chegar aos oitavos de final."],
     ["oito", "Entre os oito melhores", "Chegar aos quartos de final."],
     ["sempre", "Sempre a faturar", "Marcar em todos os jogos do torneio, num mínimo de três."],
@@ -15,8 +15,8 @@ defineFames("mundial", 0, [
 ]);
 defineFames("mundial", 1, [
     ["sem-penaltis", "Sem ir à marca", "Vencer três eliminatórias consecutivas sem recorrer ao desempate por penáltis."],
-    ["elite", "Elite mundial", "Terminar em terceiro ou quarto lugar."],
-    ["finalista", "A um passo da glória", "Ser vice-campeão mundial."],
+    ["elite", "Elite mundial", "Chegar às meias-finais."],
+    ["finalista", "A um passo da glória", "Chegar à final do Mundial."],
     ["marcha", "Marcha imparável", "Somar cinco jogos consecutivos sem perder antes dos penáltis."]
 ]);
 const worldMilestones = ["missao", "dezasseis", "oito", "elite", "finalista", "o-conquistador"].map(key => "mundial-" + key);

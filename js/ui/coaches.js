@@ -191,67 +191,76 @@ function renderCoachStatsWideMarkup(coach) {
     if (coachStatsScope === "fm27") {
         return `<div id="coachFames"></div><div class="coach-modal-stats-empty edition-empty">Sem jogos nesta edição.</div>${renderCoachAchievementsMarkup(coach)}`;
     }
-    let stats = getCoachStats(coach);
-    let extras = coachProfileExtras[coach.id];
-    let trophyMarkup = renderCoachTrophyCabinet(coach);
-    let narrative = getCoachNarrative(coach);
-    let legacy = getCoachLegacy(coach);
-    // Um só seletor de competição para a Narrativa e o Legado.
-    let competitions = [...new Set([...narrative, ...legacy].flatMap((item) => (item.performances?.length ? item.performances : [item])
-        .map((performance) => performance.context || "Sem competição registada")))];
-    let narrativeMarkup = renderCoachInsightGrid("Narrativa", narrative, competitions);
-    let legacyMarkup = renderCoachInsightGrid("Legado", legacy, competitions);
-    let identityMarkup = renderCoachIdentityMarkup(coach);
-
-    if (!stats && !extras) {
-        return `<div class="coach-modal-stats-empty">Stats em breve</div>`;
-    }
+    const [victim, win, loss, nemesis, chaotic] = getCoachNarrative(coach);
+    const narrative = [victim, nemesis, win, loss, chaotic];
+    const legacy = getCoachLegacy(coach);
+    const contexts = new Set([...narrative, ...legacy].flatMap(item => item.performances.map(entry => entry.context)));
+    const competitions = leagues.filter(league => league.tabela.some(team => team.jogador === coach.nome))
+        .map(league => getCoachCompetitionContext(league.id, coach.nome)).filter(context => contexts.has(context));
+    const trophyMarkup = getCoachStats(coach) || coachProfileExtras[coach.id] ? renderCoachTrophyCabinet(coach) : "";
 
     return `${trophyMarkup}
-        <section class="profile-stories" data-story="narrativa">
+        ${competitions.length ? `<section class="profile-stories">
             ${renderCoachCompetitionPicker(competitions)}
-            <div class="profile-tools"><button aria-pressed="true" onclick="switchStory(this, 'narrativa')">Narrativa</button>
-            <button aria-pressed="false" onclick="switchStory(this, 'legado')">Legado</button></div>
-            ${narrativeMarkup}${legacyMarkup}
-        </section>
-        <div class="profile-identity"><div id="coachRadars"></div>${identityMarkup}</div>
+            ${renderCoachInsightGrid("Narrativa", narrative, competitions)}
+            ${renderCoachInsightGrid("Legado", legacy, competitions)}
+        </section>` : ""}
+        <div class="profile-identity"><div id="coachRadars"></div>${renderCoachIdentityMarkup(coach)}</div>
         <div id="coachFames"></div>${renderCoachAchievementsMarkup(coach)}`;
 }
 
 function renderCoachIdentityMarkup(coach) {
-    const editionId = coachStatsScope;
-    const identity = buildCoachIdentity(coach, editionId);
-    const { totals, fame } = identity;
+    const { totals, fame, strongest, weakest } = buildCoachIdentity(coach, coachStatsScope);
     const authored = coachProfileExtras[coach.id]?.identity;
-    const number = (value) => value.toLocaleString("pt-PT", { maximumFractionDigits: 2 });
-    const percent = (value) => `${Math.round(value / (totals.matches || 1) * 100)}%`;
-    const evidence = !fame ? "Mínimo de 20 jogos registados para atribuir um achievement." : {
-        wins: `${totals.wins} vitórias em ${totals.matches} jogos · ${percent(totals.wins)}`,
-        cleanSheets: `${totals.cleanSheets} jogos sem sofrer em ${totals.matches} · ${percent(totals.cleanSheets)}`,
-        goalsFor: `${number(totals.goalsFor / totals.matches)} golos marcados por jogo · ${totals.goalsFor} golos`,
-        draws: `${totals.draws} empates em ${totals.matches} jogos · ${percent(totals.draws)}`,
-        spectacle: `${number((totals.goalsFor + totals.goalsAgainst) / totals.matches)} golos por jogo · marcados e sofridos`
-    }[fame.key];
-    const rivalry = (entry, label) => entry ? `<button type="button" class="coach-identity-rival" onclick="openCoachIdentityRivalry('${escapeAttribute(coach.id)}', '${escapeAttribute(entry.coach.id)}')"><span>${label}</span><strong>${escapeAttribute(entry.coach.nome)} ↗</strong><small>${entry.wins}V · ${entry.draws}E · ${entry.losses}D em ${entry.matches} jogos</small></button>` : "";
+    const number = value => value.toLocaleString("pt-PT", { maximumFractionDigits: 2 });
+    const rate = value => number(value / totals.matches);
+    const formatTrait = value => ["goalsFor", "spectacle"].includes(fame.key)
+        ? number(value) : number(value * 100) + "%";
+    const metric = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+    const results = record => {
+        const losses = record.matches - record.wins - record.draws;
+        const count = (n, label) => n + " " + label + (n === 1 ? "" : "s");
+        return `<div class="identity-results">
+            <div class="identity-strip" aria-hidden="true">
+                <i style="flex:${record.wins}"></i><i style="flex:${record.draws}"></i><i style="flex:${losses}"></i>
+            </div>
+            <div class="identity-split"><span>${count(record.wins,"vitória")}</span><span>${count(record.draws,"empate")}</span><span>${count(losses,"derrota")}</span></div>
+        </div>`;
+    };
+    const rivalry = (entry, label) => entry ? `<article class="identity-duel">
+        <button type="button" class="coach-identity-rival" onclick="openCoachIdentityRivalry('${escapeAttribute(coach.id)}', '${escapeAttribute(entry.coach.id)}')">
+            <span>${label}</span><strong>${escapeAttribute(entry.coach.nome)} ↗</strong>
+            <span>${entry.matches} jogos</span>
+        </button>
+        ${results(entry)}
+    </article>` : "";
+    const labels = { wins: "Vitórias", cleanSheets: "Jogos sem sofrer", goalsFor: "Golos marcados por jogo",
+        draws: "Empates", spectacle: "Golos por jogo das duas equipas" };
+    const scope = coachStatsScope === "all" ? "Histórico EMG" : coachStatsScope.toUpperCase();
     return `<section class="coach-stats-section coach-identity-section">
-        <h4 class="coach-stats-section-title">Identidade</h4>
+        <div class="career-head"><h4 class="coach-stats-section-title">Identidade</h4>
+            <span>${scope} · ${totals.matches} jogos publicados</span></div>
         <div class="coach-identity-grid">
             <article class="coach-identity-card">
-                <span class="coach-identity-label">Tendência · jogos publicados</span>
-                <details class="coach-identity-proof"><summary><strong>${fame ? fame.title : "Uma história por escrever"}</strong><span>Ver fundamento ↓</span></summary><p>O traço com maior desvio acima da média dos treinadores na mesma seleção, entre vitórias, jogos sem sofrer, golos marcados, empates e golos totais por jogo. Cada taxa usa os jogos registados de cada treinador; mínimo de 20 jogos. “Espetáculo garantido” exige também pelo menos 1,5 golos sofridos por jogo.</p></details>
-                <p>${fame ? fame.description : "Ainda faltam jogos para os números ganharem personalidade."}</p>
-                <strong class="coach-identity-evidence">${evidence}</strong>
-                ${(identity.strongest || identity.weakest) ? `<div class="coach-identity-rivals">${rivalry(identity.strongest, "Onde faz estragos")}${rivalry(identity.weakest, "Onde a coisa complica")}</div>` : ""}
+                <span class="coach-identity-label">Tendência em campo</span>
+                <h5>${fame?.title || "Uma história por escrever"}</h5>
+                <p>${fame?.description || "São necessários pelo menos 20 jogos para identificar uma tendência."}</p>
+                ${fame ? `<dl class="identity-metrics">${metric(labels[fame.key], formatTrait(fame.value))}${metric("Média EMG", formatTrait(fame.mean))}</dl>` : ""}
             </article>
             <article class="coach-identity-card">
-                <span class="coach-identity-label">Assinatura editorial</span>
+                <span class="coach-identity-label">Assinatura tática · Descrição editorial</span>
                 <h5>${escapeAttribute(authored?.specialty?.value || "Identidade por definir")}</h5>
                 <p>${escapeAttribute(authored?.tactical?.value || "A assinatura tática ainda não foi definida.")}</p>
-                <span class="coach-identity-editorial">Descrição editorial · não inferida dos resultados</span>
-                ${totals.matches ? `<strong class="coach-identity-evidence">${number(totals.goalsFor / totals.matches)} marcados · ${number(totals.goalsAgainst / totals.matches)} sofridos por jogo</strong><small>O que aconteceu em campo, independentemente do estilo.</small>` : ""}
+                ${totals.matches ? `<dl class="identity-metrics">${metric("Marcados / jogo",rate(totals.goalsFor))}${metric("Sofridos / jogo",rate(totals.goalsAgainst))}</dl>` : ""}
             </article>
         </div>
-        <p class="coach-identity-source">${totals.matches} jogos publicados · ${editionId === "all" ? "Histórico EMG" : editionId.toUpperCase()}. Inclui ligas e taças. Escócia: calendário parcial. Os penáltis de desempate não contam como golos nem alteram o registo V/E/D. Confrontos destacados: mínimo de 5 jogos; saldo de vitórias e derrotas por jogo.</p>
+        ${totals.matches ? `<div class="identity-record"><h5>Resultados</h5>${results(totals)}</div>` : ""}
+        ${strongest || weakest ? `<div class="identity-duels">${rivalry(strongest,"Onde faz estragos")}${rivalry(weakest,"Onde a coisa complica")}</div>` : ""}
+        <details class="coach-identity-proof"><summary>Como se calcula a tendência?</summary>
+            <p>Comparamos as taxas de vitórias, empates e jogos sem sofrer, os golos marcados por jogo e o total de golos por jogo. A tendência corresponde ao maior desvio relativo à média EMG, medido em desvios padrão. Para «Espetáculo garantido» é preciso sofrer pelo menos 1,5 golos por jogo.</p>
+            <p>A média dá o mesmo peso a cada treinador com pelo menos 20 jogos no período selecionado. Os confrontos destacam os maiores saldos positivo e negativo de vitórias menos derrotas por jogo, com um mínimo de cinco encontros.</p>
+            <p>Contam os jogos publicados, incluindo taças. A Escócia tem um calendário parcial. Os penáltis de desempate não alteram os golos nem o registo de vitórias, empates e derrotas.</p>
+        </details>
     </section>`;
 }
 
@@ -571,7 +580,7 @@ function renderCoachInsightGrid(title, items, competitions = []) {
 
     return `
         <div class="coach-stats-section coach-stats-section--${sectionSlug}">
-            <div class="coach-stats-section-title">${title}</div>
+            <h4 class="coach-stats-section-title">${sectionSlug === "legado" ? "Destaques individuais" : "Jogos e adversários"}</h4>
             <div class="coach-insight-grid coach-insight-grid--${sectionSlug}">
                 ${safeItems.map((item) => hasCompetitionPicker
                     ? renderLegacyCard(item)
@@ -622,7 +631,7 @@ function setCoachModalView(view) {
         fames.innerHTML = renderFameCollection(getCoachById(selectedCoachId));
         bindFloatingTooltips(fames, ".fame-info");
     }
-    if (view === "stories") requestAnimationFrame(() => fitNarrativeNames(modal));
+    if (view === "stats") requestAnimationFrame(() => fitNarrativeNames(modal));
 }
 
 function fitNarrativeNames(scope = document) {
@@ -635,7 +644,7 @@ function fitNarrativeNames(scope = document) {
         let availableWidth = target.clientWidth;
         if (!availableWidth) return;
 
-        const sizes = [13, 12, 11, 10, 9];
+        const sizes = [18, 17, 16, 15, 14, 13];
         link.style.fontSize = `${sizes[0]}px`;
 
         for (let i = 1; i < sizes.length && link.scrollWidth > availableWidth; i += 1) {

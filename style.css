@@ -1638,40 +1638,7 @@ body.modal-open {
     padding: 28px 22px;
 }
 
-.coach-identity-section { margin-top: 12px; }
-.coach-identity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; }
-.coach-identity-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    min-width: 0;
-    padding: 20px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: linear-gradient(145deg, rgba(var(--c-glow), 0.07), rgba(var(--c-night-1), 0.35));
-}
 .coach-identity-label { color: rgb(var(--c-glow)); font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
-.coach-identity-card h5, .coach-identity-proof summary strong { margin: 0; color: var(--text); font: 600 20px/1.35 "Oxanium", sans-serif; }
-.coach-identity-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
-.coach-identity-card small, .coach-identity-editorial { color: var(--muted); font-size: 11px; line-height: 1.6; }
-.coach-identity-evidence { display: block; width: 100%; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text); font-size: 15px; line-height: 1.5; }
-.coach-identity-proof { width: 100%; }
-.coach-identity-proof summary { display: grid; gap: 6px; cursor: pointer; list-style: none; }
-.coach-identity-proof summary::-webkit-details-marker { display: none; }
-.coach-identity-proof summary span { color: rgb(var(--c-glow)); font-size: 11px; }
-.coach-identity-proof[open] p { margin-top: 12px; }
-.coach-identity-rivals { display: grid; gap: 8px; width: 100%; }
-.coach-identity-rival { display: grid; gap: 3px; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(var(--c-glow), 0.03); color: var(--text); text-align: left; font: inherit; cursor: pointer; }
-.coach-identity-rival span { color: var(--muted); font-size: 10px; }
-.coach-identity-rival strong { color: rgb(var(--c-glow)); font-size: 13px; }
-.coach-identity-rival:hover { background: rgba(var(--c-glow), 0.09); }
-.coach-identity-proof summary:focus-visible, .coach-identity-rival:focus-visible { outline: 2px solid rgb(var(--c-glow)); outline-offset: 4px; }
-.coach-identity-source { width: 100%; margin: 2px 0 12px; color: var(--muted); font-size: 11px; line-height: 1.65; }
-@media (max-width: 760px) {
-    .coach-identity-grid { grid-template-columns: 1fr; }
-    .coach-identity-card { padding: 16px; }
-}
 
 /* --- Conquistas --- */
 /* A cor de cada tier pinta o nome do tier, a barra, o contorno do emblema
@@ -10668,11 +10635,67 @@ body:has(.fame-story[open]) { overflow:hidden; }
     }
     .coach-palmares-flag-item.active, .coach-achievement-tile.is-active, .coach-identity-rival:hover, .coach-achievement-tile:hover,
     .coach-palmares-flag-item:not(:disabled):hover, .coach-achievement-proof.is-clickable:hover { background:#12325a; border-color:var(--ice); }
-    .profile-stories .coach-stats-section-title { display:none; }
+    .coach-identity-section { margin-top:28px; gap:16px; }
+    .coach-identity-section .career-head { margin:0; color:#bcd0e6; font:15px "Segoe UI",sans-serif; }
+    .coach-identity-grid, .identity-duels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:16px; }
+    .coach-identity-grid .coach-identity-card {
+        display:flex; flex-direction:column; gap:8px; padding:clamp(16px,2vw,26px); min-width:0;
+        border-top:2px solid var(--ice);
+        background:repeating-linear-gradient(110deg,transparent 0 42px,#ffffff05 43px,transparent 44px),
+            linear-gradient(115deg,#14345a,#0a192f);
+    }
+    .coach-identity-grid .coach-identity-card + .coach-identity-card { border-top-color:var(--gold); background:linear-gradient(115deg,#172943,#111b2e); }
+    .coach-identity-section .coach-identity-label, .identity-metrics dt, .coach-identity-rival span, .identity-record h5 {
+        color:var(--ice); font:500 15px/1.35 var(--nav-font); text-transform:uppercase; letter-spacing:.075em;
+    }
+    .coach-identity-card + .coach-identity-card .coach-identity-label { color:var(--gold); }
+    .coach-identity-card h5, .coach-identity-rival strong {
+        color:#f4f8ff; font:italic 400 clamp(23px,2vw,32px)/1.15 var(--emg-display); text-transform:uppercase; margin:0;
+    }
+    .coach-identity-card p, .coach-identity-proof p { color:#c6d9ee; font:16px/1.5 "Segoe UI",sans-serif; margin:0 0 10px; }
+    .identity-metrics { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:auto 0 0; border-top:1px solid var(--edge); padding-top:14px; }
+    .identity-metrics div { display:flex; flex-direction:column; gap:4px; }
+    .identity-metrics dt { color:#b6cbe2; letter-spacing:.03em; }
+    .identity-metrics dd { margin:auto 0 0; color:#fff; font:600 26px/1.25 Oxanium,sans-serif; font-variant-numeric:tabular-nums; }
+    .identity-record { display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; padding:12px 0; }
+    .identity-record h5 { margin:0; }
+    .identity-results { flex:1 1 270px; }
+    .identity-strip, .identity-split { display:flex; justify-content:space-between; }
+    .identity-strip { height:6px; background:#0b1c35; transform:skewX(-14deg); }
+    .identity-strip i, .identity-split span { color:var(--ice); }
+    .identity-strip i:nth-child(2), .identity-split span:nth-child(2) { color:#c3d2e8; }
+    .identity-strip i:last-child, .identity-split span:last-child { color:#ff9baa; }
+    .identity-strip i { background:currentColor; }
+    .identity-split { gap:4px; flex-wrap:wrap; margin-top:8px; font:600 14px/1.4 "Segoe UI",sans-serif; }
+    .identity-duel { padding:16px 18px; background:#0b1c35; }
+    .identity-duel .coach-identity-rival {
+        width:100%; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; padding:0 0 13px;
+        border:0; text-align:left; cursor:pointer; background:none;
+    }
+    .coach-identity-rival span:first-child { width:100%; }
+    .coach-identity-rival span:last-child { margin-left:auto; color:#b6cbe2; }
+    .coach-identity-rival:is(:hover,:focus-visible) strong { color:var(--ice); }
+    .coach-identity-section .coach-identity-proof { background:none; border:0; border-top:1px solid var(--edge); }
+    .profile-stories { margin-top:26px; }
+    .profile-stories .coach-stats-section { margin-top:24px; }
+    .profile-stories .coach-stats-section-title { font-size:23px; }
+    .profile-stories .story-heading { border-bottom:1px solid var(--edge); padding-bottom:12px; }
+    .profile-stories .coach-insight-label span { padding:0; background:none; border:0; font:inherit; letter-spacing:inherit; color:inherit; }
+    .profile-stories .coach-insight-card::before { display:none; }
+    .profile-stories .coach-insight-grid--narrativa > :last-child { grid-column:1/-1; }
+    .profile-stories .coach-insight-value, .profile-stories .coach-narrative-team { color:#f3f8ff; font:600 18px/1.4 "Segoe UI",sans-serif; text-shadow:none; }
+    .profile-stories .coach-narrative-link { background:none; border:0; font-family:"Segoe UI",sans-serif; font-weight:600; color:var(--ice); }
+    .profile-stories .coach-narrative-score { border:0; background:#173760; min-width:72px; padding:6px 12px; }
+    .profile-stories .coach-narrative-score-value { font:600 22px/1.2 Oxanium,sans-serif; }
+    .profile-stories .coach-narrative-score-label { display:none; }
+    .profile-stories .coach-insight-meta { color:#b5c9e0; margin-top:10px; font-size:14px; }
+    .profile-stories .coach-legacy-results { overflow-x:auto; }
+    .profile-stories .coach-legacy-performance { margin:0; }
+    .profile-stories .coach-insight-grid--legado .coach-insight-label { color:var(--gold); }
     .profile-stories .profile-tools { gap:6px; margin:8px 0 18px; }
     .profile-stories .profile-tools button[aria-pressed=true] { background:#123768; }
     .profile-stories .coach-insight-grid { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:none; grid-auto-flow:row; gap:20px; }
-    .profile-stories .coach-insight-card { display:block; grid-row:auto; padding:16px 0; border:0; border-top:1px solid var(--edge); }
+    .profile-stories .coach-insight-card { display:block; grid-row:auto; padding:18px; background:linear-gradient(115deg,#102848,#0a192f); border:0; border-top:1px solid var(--edge); }
     .coach-legacy-results, .coach-legacy-performance { display:block; width:100%; margin-top:10px; }
     .legacy-table { width:100%; border-collapse:collapse; text-align:right; color:#ebf4ff; font:16px/1.4 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums; }
     .legacy-table :is(td,th) { padding:9px 5px; border-bottom:1px solid var(--edge); }
@@ -10686,11 +10709,10 @@ body:has(.fame-story[open]) { overflow:hidden; }
         .legacy-table :is(td,th) { padding:7px 2px; }
     }
     .coach-modal-stats-wide > * { display:none; }
-    &[data-page="identity"] .profile-identity, &[data-page="stories"] .profile-stories,
+    &[data-page="identity"] .profile-identity, &[data-page="stats"] .profile-stories,
     &[data-page="stats"] .coach-modal-stats-wide > .coach-stats-section:not(.coach-achievements-section),
     &[data-page="achievements"] .coach-achievements-section, &[data-page="fames"] #coachFames,
     &:not([data-page="achievements"],[data-page="fames"]) .coach-modal-stats-empty { display:block; }
-    [data-story="legado"] .coach-stats-section--narrativa, [data-story="narrativa"] .coach-stats-section--legado { display:none; }
     .profile-radars, .profile-fames { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
     .profile-radars section { text-align:center; }
     .profile-radars svg { width:100%; max-width:540px; }
@@ -10707,7 +10729,28 @@ body:has(.fame-story[open]) { overflow:hidden; }
     select { background:#091e3c; color:white; padding:9px; border:1px solid #356098; }
     summary { cursor:pointer; color:var(--ice); padding:10px 0; }
     .profile-fame, .saga-steps>div { background:linear-gradient(115deg,#11284a,#09172e); padding:18px; border-top:1px solid var(--tone,#436491); }
-    .fame-season { display:grid; gap:16px; margin-top:32px; }
+    .fame-season { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; margin-top:32px; }
+    .world-progress { overflow-x:auto; background:linear-gradient(105deg,#132d50,#09182c); border-top:1px solid var(--edge); }
+    .world-track { display:grid; grid-template-columns:repeat(6,1fr); min-width:570px; padding:18px 4px 12px; }
+    .world-step {
+        position:relative; isolation:isolate; display:grid; justify-items:center; gap:7px;
+        color:#98acc5; font:700 13px/1.3 Oxanium,sans-serif; text-transform:uppercase; cursor:help;
+    }
+    .world-step > span {
+        display:grid; place-items:center; width:26px; height:26px; box-sizing:border-box;
+        border:1px solid currentColor; border-radius:50%; background:#0b1c34;
+    }
+    .world-step.earned { color:var(--ice); }
+    .world-step.earned:nth-child(6) { color:#ffda79; }
+    .world-step.earned:last-child { color:#ffb584; }
+    .world-step.earned > span { background:currentColor; -webkit-text-fill-color:#07152a; box-shadow:0 0 14px #60d4ff44; }
+    .world-step:not(:first-child)::before {
+        content:""; position:absolute; z-index:-1; top:12px; right:50%; width:calc(100% - 13px); height:2px; background:#405575;
+    }
+    .world-step.earned::before { background:currentColor; }
+    .world-step:last-child { grid-column:4; margin-top:20px; }
+    .world-step:last-child::before { top:-17px; width:2px; height:17px; }
+    .world-step:is(:hover,:focus-visible) > span { outline:2px solid white; outline-offset:3px; }
     .fame-season header { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:baseline; border-bottom:1px solid var(--edge); padding-bottom:10px; }
     .fame-season header span { color:var(--ice); }
     .fame-season .profile-fames { align-items:stretch; grid-auto-rows:1fr; }
@@ -10756,6 +10799,13 @@ body:has(.fame-story[open]) { overflow:hidden; }
     }
     .profile-fame.main .fame-art { width:40%; }
     .profile-fame.main .fame-team { opacity:.48; right:4%; }
+    #coachFames .profile-fame:has(.is-flag) { overflow:clip; }
+    #coachFames .fame-art.is-flag {
+        bottom:auto; height:200px;
+        mask-image:linear-gradient(100deg,transparent 5%,#000 85%),linear-gradient(#000 70%,transparent);
+        mask-composite:intersect;
+    }
+    #coachFames .profile-fame.main .fame-art.is-flag { height:240px; }
     .fame-art.is-flag .fame-team {
         width:138%; height:137%; top:-18%; right:-19%; object-fit:fill;
         transform:rotate(-9deg); opacity:.38; filter:saturate(.95);
