@@ -793,6 +793,16 @@ for (const [first, second, league, expected] of [
 }
 // The collection preserves the original competition and rarity independently of the current catalogue.
 assert.equal(run("fameScope"), "all");
+const chicoOverview = run('renderCoachOverview(getCoachById("chico"))');
+assert.match(chicoOverview, /openCoachHighlight\(event,'fames','secretas-nove-para-a-historia','mundial'\)/);
+assert.match(run('renderFameCollection(getCoachById("chico"))'), /data-fame-id="secretas-nove-para-a-historia" class="profile-fame level-2 main"/);
+assert.doesNotMatch(run('renderCoachOverview(getCoachById("painatal"))'), /secretas-o-trauma-nacional/);
+const compareHighlights = run("compareFameHighlights");
+const milestone = { id: "mundial-elite", level: 1, earned: { a: 1, b: 1 }, competition: "mundial" };
+const ordinary = { ...milestone, id: "other" };
+assert.ok(compareHighlights({ ...ordinary, earned: { a: 1 } }, milestone) < 0);
+assert.ok(compareHighlights(milestone, ordinary) < 0);
+assert.ok(compareHighlights(ordinary, { ...ordinary, competition: "croatia" }) < 0);
 assert.ok(run("calculatedFames.every(a => a.sample > 0)"));
 for (const [id, positive, negative, leaguePositive, leagueNegative] of [
     ["chico",13,0,4,8], ["painatal",12,4,4,13], ["goncalo",9,0,21,3], ["rato",7,4,4,5],

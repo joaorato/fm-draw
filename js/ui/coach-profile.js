@@ -33,10 +33,10 @@ function frameCoachPhoto(media, src, index, length) {
 
 const formatRadarValue = (v, i) => Number.isFinite(v) ? v.toLocaleString("pt-PT", {maximumFractionDigits: 2}) + (radarLabels[i][2] || "") : "Sem dados";
 
-function openCoachHighlight(event, view, id) {
+function openCoachHighlight(event, view, id, scope) {
     event.preventDefault();
     if (view === "fames") {
-        fameScope = "croacia";
+        fameScope = scope;
         fameLevel = -1;
         showAllFames = false;
     } else {
@@ -64,14 +64,15 @@ function renderCoachOverview(coach) {
             <div><small>${a.tier.nome}</small><h4><a class="overview-link" href="#coachModalStatsWide" onclick="openCoachHighlight(event,'achievements','${a.definition.id}')">${a.definition.nome}</a></h4>
             <span>${formatAchievementCount(a)}</span></div>
         </article>`).join("")}</div></section>` : "";
-    if (!current) return badges;
+    const signature = coachFameHistory(coach).find(rule => !rule.unlucky);
+    const highlight = signature ? fameCard(signature, coach, true, "", true) : "";
+    if (!current) return highlight + badges;
     const styles = ["Criador de oportunidades", "Pontaria afinada", "Muralha defensiva", "Jogo limpo", "Passe seguro", "Controlo da posse"];
     const best = current.scores.slice(0, 6).reduce((max, score, i) => score > (current.scores[max] ?? 50) ? i : max, -1);
-    const signature = coachFameHistory(coach).find(rule => rule.competition === "croatia" && !rule.unlucky);
     return `<div class="profile-fames">
         <article class="profile-fame"><small>Estilo de jogo · Liga Croata</small><h3>${styles[best] || "Sem traço dominante"}</h3>
             ${best >= 0 ? radarLabels[best][1] + " · " + formatRadarValue(current.values[best], best) : "Nenhum indicador tático acima da média"}</article>
-        ${signature ? fameCard(signature, coach, true, "", true) : ""}
+        ${highlight}
     </div>${badges}`;
 }
 
@@ -123,7 +124,8 @@ function changeRadar(name) {
 }
 
 function fameCard(rule, coach, main = false, progress = "", overview = false) {
-    const title = overview ? `<a class="overview-link" href="#coachFames" onclick="openCoachHighlight(event,'fames','${rule.id}')">${rule.name}</a>` : rule.name;
+    const scope = fameScopes[rule.competition] || rule.competition || "outros";
+    const title = overview ? `<a class="overview-link" href="#coachFames" onclick="openCoachHighlight(event,'fames','${rule.id}','${scope}')">${rule.name}</a>` : rule.name;
     const evidence = rule.earned[coach.id];
     const earned = Object.hasOwn(rule.earned, coach.id);
     const leagueId = rule.competition || calculatedFames.findLast(a => a.ruleId === rule.id && a.coachId === coach.id)?.competition;
@@ -188,6 +190,18 @@ function danishHighlights(coach, list, level) {
     return `<div class="saga">${ragnar}<div class="profile-fames">${haraldCard}${knudCard}</div></div>`;
 }
 
+function compareFameHighlights(a, b) {
+    // The league list is newest first. Undated discoveries lose recency ties.
+    const order = rule => {
+        const index = leagues.findIndex(league => league.id === rule.competition);
+        return index < 0 ? leagues.length : index;
+    };
+    return b.level - a.level
+        || Object.keys(a.earned).length - Object.keys(b.earned).length
+        || Number(worldMilestones.includes(b.id)) - Number(worldMilestones.includes(a.id))
+        || order(a) - order(b);
+}
+
 function coachFameHistory(coach) {
     const awards = calculatedFames.filter(a => a.coachId === coach.id);
     for (const rule of profileFames("secretas")) {
@@ -203,8 +217,7 @@ function coachFameHistory(coach) {
         const rule = publicFameRules.find(r => r.id === a.ruleId);
         return { ...rule, level: a.level, competition: a.competition, provisional: a.provisional,
             earned: { ...rule.earned, [coach.id]: a.evidence } };
-    }).sort((a,b) => Number(worldMilestones.includes(b.id)) - Number(worldMilestones.includes(a.id))
-        || b.level - a.level || Object.keys(a.earned).length - Object.keys(b.earned).length);
+    }).sort(compareFameHighlights);
 }
 
 function renderFameExpectation(league, team) {
