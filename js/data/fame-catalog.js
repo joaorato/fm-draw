@@ -6,6 +6,7 @@ function defineFames(scope, level, rows) {
     }
 }
 defineFames("mundial", 0, [
+    ["duelo", "Duelo EMG", "Eliminar um treinador EMG no Mundial. Ao segundo, vale Carrasco da EMG em vez deste Feito."],
     ["missao", "Missão cumprida", "Chegar aos dezasseis avos de final."],
     ["dezasseis", "Entre os dezasseis", "Chegar aos oitavos de final."],
     ["oito", "Entre os oito melhores", "Chegar aos quartos de final."],
@@ -13,6 +14,7 @@ defineFames("mundial", 0, [
     ["resposta", "Resposta imediata", "Sofrer primeiro e vencer sem recorrer a penáltis."]
 ]);
 defineFames("mundial", 1, [
+    ["sem-penaltis", "Sem ir à marca", "Vencer três eliminatórias consecutivas sem recorrer ao desempate por penáltis."],
     ["elite", "Elite mundial", "Terminar em terceiro ou quarto lugar."],
     ["finalista", "A um passo da glória", "Ser vice-campeão mundial."],
     ["marcha", "Marcha imparável", "Somar cinco jogos consecutivos sem perder antes dos penáltis."]
@@ -109,6 +111,30 @@ const unluckyKeys = new Set((
     "turista-internacional ultimo-voo-para-casa pesadelo-defensivo a-maldicao-dos-penaltis despedida-amarga check-in-e-check-out a-medalha-de-chocolate colapso-nacional promessa-falhada defesa-em-teletrabalho o-importante-e-participar"
 ).split(" "));
 const commonLeagueKeys = new Set("tres-e-o-minimo portas-abertas dias-de-tempestade bilhete-bem-pago o-rei-do-0-0 luvas-brancas a-bola-queima".split(" "));
+// Keep the origins separate from the criteria, including for reviewed legacy IDs.
+const danishFameStories = {
+    saque: "O saque era o espólio de uma incursão viking. Aqui, o tesouro são os três pontos trazidos do terreno de um dos gigantes.",
+    valhala: "Na mitologia nórdica, Odin recebia em Valhala guerreiros escolhidos entre os mortos em combate. A tua equipa entrou na elite contra todas as previsões.",
+    barco: "Os navios vikings de pouco calado conseguiam navegar em águas pouco profundas. A tua equipa também escapou por pouco à descida.",
+    thor: "Mjölnir é o martelo de Thor, inimigo dos gigantes. Cada golo é uma martelada num dos dois gigantes da liga.",
+    asgard: "Asgard é a morada fortificada dos deuses. A última jornada da fase regular é a derradeira oportunidade de passar os portões.",
+    midgard: "Midgard é o mundo dos humanos. Enquanto os deuses disputam o título, o sétimo classificado reina sobre os mortais.",
+    banquete: "Em Valhala, os guerreiros de Odin combatiam de dia e festejavam à noite. Venceste todos os rivais à mesa do grupo do título.",
+    ponte: "Bifröst é a ponte do arco-íris que liga o mundo dos humanos ao dos deuses. Nesta travessia, subiste pelo menos três lugares.",
+    revolta: "Os dois favoritos fazem de gigantes nesta saga. Quem começou entre os pequenos acabou por olhar para ambos de cima.",
+    inverno: "Na mitologia nórdica, o Fimbulvetr é um inverno de três anos sem verão. Aqui, a provação dura dez jornadas sem uma derrota.",
+    preco: "A coroa representa o poder de um rei. Lideraste nas duas etapas decisivas e perdeste o trono no último dia.",
+    vinganca: "Na lenda do martelo roubado, Thor recupera Mjölnir e vira o jogo contra os gigantes. Também tu acertaste contas na segunda fase.",
+    viking: "É o último capítulo da campanha dinamarquesa. Depois de duas épocas fora do pódio, o teu primeiro lugar de honra é o trono.",
+    ragnarok: "O Ragnarök anuncia a queda de vários deuses e o nascimento de um novo mundo. O último dos seis tornou-se campeão.",
+    queda: "No Ragnarök caem até deuses como Odin e Thor. Aqui, os dois grandes da liga caíram em todos os confrontos contigo.",
+    arvore: "Yggdrasil é a árvore que liga os mundos da mitologia nórdica. Com o mesmo clube, subiste do grupo de manutenção ao topo da liga.",
+    "a-saga-de-ragnar": "As sagas contam as aventuras do lendário Ragnar Lothbrok. A tua saga tem três capítulos com o mesmo clube, da metade inferior até ao título.",
+    "o-imperio-de-knud": "Knud, o Grande, reinou sobre Inglaterra, Dinamarca e Noruega. A cada um dos três reinos corresponde um título com o mesmo clube.",
+    "harald-blatand-todos-emparelhados": "O rei Harald Blåtand inspirou o nome Bluetooth. Para completar o emparelhamento, tens de vencer cada rival elegível.",
+    "a-maldicao-de-loki": "Loki é conhecido pelos seus enganos na mitologia nórdica. A partida repete-se durante três épocas quando os pontos escapam nos minutos finais."
+};
+
 const retainedDanishRules = ["a-saga-de-ragnar", "o-imperio-de-knud", "harald-blatand-todos-emparelhados", "a-maldicao-de-loki"];
 const gameFameKeys = ["arrasador", "isto-nao-e-futebol-e-tenis", "resposta", "colapso-nacional", "defesa-em-teletrabalho"];
 const fameRules = [...coachFameCatalog.filter(r => !r.id.startsWith("dinamarca-") || retainedDanishRules.includes(r.id.slice(10))), ...fameAdditions].map(rule => {
@@ -117,9 +143,7 @@ const fameRules = [...coachFameCatalog.filter(r => !r.id.startsWith("dinamarca-"
     const level = universal && commonLeagueKeys.has(key) ? 0 : rule.level;
     const unlucky = key === "tres" ? rule.id === "universal-tres" : unluckyKeys.has(key);
     const group = universal ? "universal" : gameFameKeys.includes(key) ? "jogo" : rule.id.split("-")[0];
-    const story = key === "harald-blatand-todos-emparelhados"
-        ? "O nome Bluetooth homenageia o rei Harald Blåtand, que uniu a Dinamarca e a Noruega. Aqui, o emparelhamento só termina quando venceres todos os rivais elegíveis."
-        : rule.story;
+    const story = group === "dinamarca" ? danishFameStories[key] : rule.story;
     return { ...rule, level, unlucky, group, story };
 });
 

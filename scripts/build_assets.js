@@ -258,7 +258,7 @@ function verificar() {
     const ficheiros = ["index.html", "style.css", ...listar(path.join(root, "js")).map((f) => "js/" + f)];
     for (const f of ficheiros) {
         const texto = fs.readFileSync(path.join(root, f), "utf8");
-        for (const m of texto.matchAll(/assets\/[^"'`\s)]+\.(?:png|webp|jpg|jpeg|mp3)/gi)) {
+        for (const m of texto.matchAll(/assets\/[^"'`\s)]+\.(?:png|webp|jpg|jpeg|mp3|svg)/gi)) {
             // Um modelo como `assets/achievements/${id}/...`, ou o mesmo escrito
             // num comentário com <id>, não é um caminho: os que gera entram abaixo.
             if (!/\$\{|</.test(m[0])) pedidos.add(m[0]);

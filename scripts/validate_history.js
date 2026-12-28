@@ -794,9 +794,16 @@ for (const [first, second, league, expected] of [
 // The collection preserves the original competition and rarity independently of the current catalogue.
 assert.equal(run("fameScope"), "all");
 assert.ok(run("calculatedFames.every(a => a.sample > 0)"));
-for (const [id, positive, negative] of [["chico",12,0],["painatal",10,4],["goncalo",7,0],["rato",3,4],["hugo",4,0],["gamy",4,1],["nabais",1,2],["cardoso",0,0]]) {
+for (const [id, positive, negative] of [["chico",13,0],["painatal",12,4],["goncalo",8,0],["rato",5,4],["hugo",4,0],["gamy",4,1],["nabais",1,2],["cardoso",0,0]]) {
     const rows = run(`coachFameHistory(getCoachById("${id}")).filter(r => r.competition === "mundial")`);
     assert.equal(rows.filter(r => !r.unlucky).length, positive, id);
+    assert.ok(!rows.some(r => r.id === "mundial-duelo") || !rows.some(r => r.id === "mundial-carrasco-da-emg"));
+    if (id === "rato") {
+        assert.equal(rows.find(r => r.id === "mundial-duelo").earned.rato, "Alemanha 2–1 França");
+        const overview = run('renderCoachOverview(getCoachById("rato"))');
+        assert.match(overview, /openCoachHighlight\(event,'fames'/);
+        assert.equal(overview.match(/openCoachHighlight\(event,'achievements'/g).length, 3);
+    }
     assert.equal(rows.filter(r => r.unlucky).length, negative, id);
     assert.equal(rows.filter(r => run("worldMilestones").includes(r.id)).length, positive > 1 ? 1 : 0);
     const markup = run(`renderFameCollection(getCoachById("${id}"))`);

@@ -31,6 +31,50 @@ function frameCoachPhoto(media, src, index, length) {
     if (counter) counter.textContent = String(index + 1).padStart(2, "0") + " / " + String(length).padStart(2, "0");
 }
 
+const formatRadarValue = (v, i) => Number.isFinite(v) ? v.toLocaleString("pt-PT", {maximumFractionDigits: 2}) + (radarLabels[i][2] || "") : "Sem dados";
+
+function openCoachHighlight(event, view, id) {
+    event.preventDefault();
+    if (view === "fames") {
+        fameScope = "croacia";
+        fameLevel = -1;
+        showAllFames = false;
+    } else {
+        activeCoachAchievement = id;
+        document.querySelector("[data-coach-achievements]").outerHTML = renderCoachAchievementsMarkup(getCoachById(selectedCoachId));
+    }
+    setCoachModalView(view);
+    const target = document.querySelector(view === "fames"
+        ? `#coachFames [data-fame-id="${id}"]` : ".coach-achievement-detail");
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "center" });
+}
+
+function renderCoachOverview(coach) {
+    const league = leagues.find(l => l.id === "croatia");
+    const current = league && buildTeamRadars(league).rows.find(row => row.team.jogador === coach.nome);
+    const top = buildCoachAchievements(coach).filter(a => a.tier)
+        .sort((a,b) => b.nivel - a.nivel || b.progresso - a.progresso).slice(0, 3);
+    const badges = top.length ? `<section class="overview-awards">
+        <h3>Conquistas em destaque</h3>
+        <div>${top.map(a => `<article>
+            ${renderAchievementIcon(a, "overview-medal")}
+            <div><small>${a.tier.nome}</small><h4><a class="overview-link" href="#coachModalStatsWide" onclick="openCoachHighlight(event,'achievements','${a.definition.id}')">${a.definition.nome}</a></h4>
+            <span>${formatAchievementCount(a)}</span></div>
+        </article>`).join("")}</div></section>` : "";
+    if (!current) return badges;
+    const styles = ["Criador de oportunidades", "Pontaria afinada", "Muralha defensiva", "Jogo limpo", "Passe seguro", "Controlo da posse"];
+    const best = current.scores.slice(0, 6).reduce((max, score, i) => score > (current.scores[max] ?? 50) ? i : max, -1);
+    const signature = coachFameHistory(coach).find(rule => rule.competition === "croatia" && !rule.unlucky);
+    return `<div class="profile-fames">
+        <article class="profile-fame"><small>Estilo de jogo · Liga Croata</small><h3>${styles[best] || "Sem traço dominante"}</h3>
+            ${best >= 0 ? radarLabels[best][1] + " · " + formatRadarValue(current.values[best], best) : "Nenhum indicador tático acima da média"}</article>
+        ${signature ? fameCard(signature, coach, true, "", true) : ""}
+    </div>${badges}`;
+}
+
 function renderProfileRadar(coach, rival = "") {
     const league = getEditionLeagues(coachStatsScope).find(l => l.id === "croatia");
     if (!league) return "<p>Sem jogos nesta edição.</p>";
@@ -38,7 +82,7 @@ function renderProfileRadar(coach, rival = "") {
     const current = rows.find(row => row.team.jogador === coach.nome);
     if (!current) return "<p>Sem jogos nesta competição.</p>";
     const other = rows.find(row => row.team.jogador === rival && row !== current);
-    const format = (v, i) => Number.isFinite(v) ? v.toLocaleString("pt-PT", {maximumFractionDigits: 2}) + (radarLabels[i][2] || "") : "Sem dados";
+    const format = formatRadarValue;
     const draw = (title, start) => {
         const axes = radarLabels.slice(start, start + 6);
         const point = (i, radius) => [240 + Math.sin(i * Math.PI / 3) * radius, 185 - Math.cos(i * Math.PI / 3) * radius];
@@ -65,14 +109,7 @@ function renderProfileRadar(coach, rival = "") {
                     ${other ? other.team.jogador + " · " + format(other.values[i], i) + "　" : ""}Média EMG · ${format(means[i], i)}</div>`;
             }).join("")}</details></section>`;
     };
-    const styles = ["Criador de oportunidades", "Pontaria afinada", "Muralha defensiva", "Jogo limpo", "Passe seguro", "Controlo da posse"];
-    const best = current.scores.slice(0, 6).reduce((max, score, i) => score > (current.scores[max] ?? 50) ? i : max, -1);
-    const signature = coachFameHistory(coach).find(rule => rule.competition === "croatia" && !rule.unlucky);
-    return `<div class="profile-fames">
-        <article class="profile-fame"><small>Estilo de jogo · Liga Croata</small><h3>${styles[best] || "Sem traço dominante"}</h3>
-            ${best >= 0 ? radarLabels[best][1] + " · " + format(current.values[best], best) : "Nenhum indicador tático acima da média"}</article>
-        ${signature ? fameCard(signature, coach, true) : ""}
-    </div><div class="profile-tools"><div><h3>ADN em campo</h3>${current.team.equipa} · ${league.nome} · ${league.epoca} · ${current.games} jogos</div>
+    return `<div class="profile-tools"><div><h3>ADN em campo</h3>${current.team.equipa} · ${league.nome} · ${league.epoca} · ${current.games} jogos</div>
         <label>Comparar com　<select id="radarOpponent" onchange="changeRadar(this.value)"><option value="">Média EMG</option>
         ${rows.filter(row => row !== current).map(row => `<option ${row === other ? "selected" : ""}>${row.team.jogador}</option>`).join("")}</select></label></div>
         <p class="radar-key">● ${coach.nome}　 <span class="${other ? "radar-rival" : ""}">${other ? "● " + other.team.jogador : "┅ Média EMG · 50"}</span></p>
@@ -85,7 +122,8 @@ function changeRadar(name) {
     document.getElementById("radarOpponent")?.focus({ preventScroll: true });
 }
 
-function fameCard(rule, coach, main = false, progress = "") {
+function fameCard(rule, coach, main = false, progress = "", overview = false) {
+    const title = overview ? `<a class="overview-link" href="#coachFames" onclick="openCoachHighlight(event,'fames','${rule.id}')">${rule.name}</a>` : rule.name;
     const evidence = rule.earned[coach.id];
     const earned = Object.hasOwn(rule.earned, coach.id);
     const leagueId = rule.competition || calculatedFames.findLast(a => a.ruleId === rule.id && a.coachId === coach.id)?.competition;
@@ -97,10 +135,10 @@ function fameCard(rule, coach, main = false, progress = "") {
     const others = coachProfiles.filter(c => c.id !== coach.id && Object.hasOwn(rule.earned, c.id));
     return `<article data-fame-id="${rule.id}" class="profile-fame level-${rule.level}${main ? " main" : ""}">
         ${main ? `<small>Feito em destaque　/　${escapeAttribute(coach.nome)}</small>` : ""}
-        ${team?.logo ? `<img class="fame-team" src="${escapeAttribute(team.logo)}" alt="${escapeAttribute(team.equipa)}">` : ""}
+        ${team?.logo ? `<span class="fame-art${source.torneio ? " is-flag" : ""}"><img class="fame-team" src="${escapeAttribute(team.logo)}" alt="${escapeAttribute(team.equipa)}"></span>` : ""}
         <span class="fame-seal"><i aria-hidden="true">${"◆".repeat(rule.level + 1)}</i> ${["Normal", "Raro", "Lendário"][rule.level]}</span>
-        <h3>${rule.name}</h3><p>${description}</p>${variation}
-        ${rule.story ? `<details class="fame-story"><summary title="${escapeAttribute(rule.story)}">Porquê este nome?</summary><p>${rule.story}</p></details>` : ""}
+        <h3>${title}${rule.story ? ` <button type="button" class="fame-info" aria-label="Origem do nome" aria-description="${escapeAttribute(rule.story)}">i<template class="standings-tooltip-template"><span class="fame-origin-tip" role="tooltip">${escapeAttribute(rule.story)}</span></template></button>` : ""}</h3>
+        <p>${description}</p>${variation}
         ${rule.provisional ? "<small>Provisório</small>" : ""}
         ${progress}
         ${earned || !progress ? `<b>${earned ? escapeAttribute(String(evidence)) : rule.season ? "A partir da " + rule.season + ".ª época" : "Por desbloquear"}</b>` : ""}
@@ -170,7 +208,9 @@ function coachFameHistory(coach) {
 }
 
 function renderFameCollection(coach) {
-    const controls = (items, value, field) => items.map(([id, label]) => `<button type="button" aria-pressed="${id === value}" onclick="filterFame('${field}','${id}')">${label}</button>`).join("");
+    const select = (items, value, field, label) => `<select aria-label="${label}" data-filter="${field}" onchange="filterFame('${field}',this.value)">
+        ${items.map(([id,text]) => `<option value="${id}"${id === value ? " selected" : ""}>${text}</option>`).join("")}
+    </select>`;
     const history = coachFameHistory(coach);
     const catalog = showAllFames;
     const groups = [["universal","Universais"],["jogo","Jogo"],["carreira","Carreira"],["hnl","Croácia"],["dinamarca","Dinamarca"],["mundial","Mundial"],["secretas","Secretas"]];
@@ -202,12 +242,12 @@ function renderFameCollection(coach) {
             ${negative.length ? `<details class="fame-unlucky"><summary>Infortúnios · ${negative.length}</summary>${grid(negative)}</details>` : ""}
         </section>`;
     }).join("");
-    return `<div class="profile-tools fame-filters">
-        ${controls([["won","Coleção"],["all","Catálogo"]],catalog ? "all" : "won","list")}
-        ${controls([[-1,"Todos"],[0,"Normal"],[1,"Raro"],[2,"Lendário"]], fameLevel, "level")}
+    return `<div class="fame-filters">
+        <h3>${catalog ? "Catálogo" : "Coleção"}</h3>
+        ${select([["all",catalog ? "Todas as categorias" : "Todas as competições"],...options],fameScope,"scope",catalog ? "Categoria" : "Competição")}
+        ${select([[-1,"Todas as raridades"],[0,"Normal"],[1,"Raro"],[2,"Lendário"]],fameLevel,"level","Raridade")}
+        <button type="button" data-filter="list" onclick="filterFame('list','${catalog ? "won" : "all"}')">${catalog ? "← Coleção" : "Ver catálogo →"}</button>
     </div>
-    <div class="profile-tools">${controls([["all",catalog ? "Todas as categorias" : "Todas as competições"],...options],fameScope,"scope")}</div>
-    ${catalog ? "<p>Os Infortúnios só aparecem depois de acontecerem. A coleção preserva a raridade original de cada desbloqueio.</p>" : ""}
     ${sections || "<p>Sem achievements para esta seleção.</p>"}`;
 }
 
@@ -220,9 +260,8 @@ function filterFame(field, value) {
         fameLevel = -1;
     }
     const root = document.getElementById("coachFames");
-    const index = [...root.querySelectorAll("button")].indexOf(document.activeElement);
     root.innerHTML = renderFameCollection(getCoachById(selectedCoachId));
-    if (index >= 0) root.querySelectorAll("button")[index]?.focus({ preventScroll: true });
+    root.querySelector(`[data-filter="${field}"]`)?.focus({ preventScroll: true });
 }
 
 function switchStory(button, section) {

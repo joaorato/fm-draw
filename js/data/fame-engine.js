@@ -117,6 +117,15 @@ function worldFameMetrics(team, matches, closed = true) {
     const groupExit = closed && group.length === 3 && !knockout.length;
     const groupTable = worldCupGroupTables.find(g => g.id === team.grupo);
     const penalties = m => /^p\s/.test(m.fixture.displayScore || "");
+    const duels = passed.filter(m => m.opponent?.jogador);
+    const direct = m => m.diff > 0 && !penalties(m) && won(m);
+    const start = knockout.findIndex((_, i) => i + 3 <= knockout.length && knockout.slice(i, i + 3).every(direct));
+    const result = m => `${team.equipa} ${m.gf}–${m.ga} ${m.opponent.equipa}${penalties(m) ? " (pen.)" : ""}`;
+    const evidence = {
+        duelo: duels.length === 1 ? result(duels[0]) : "",
+        "sem-penaltis": start < 0 ? "" : knockout.slice(start, start + 3).map(result).join(" · "),
+        elite: last?.fixture.round === "3p" ? team.equipa + (won(last) ? " · Bronze" : " · 4.º lugar") : ""
+    };
     const clean = group.length === 3 && group.every(m => m.diff > 0);
     const total = key => matches.reduce((sum,m) => sum + m[key], 0);
     const rules = {
@@ -133,7 +142,9 @@ function worldFameMetrics(team, matches, closed = true) {
         "passeio-na-fase-de-grupos": clean,
         "especialista-em-eliminatorias": passed.length >= 4,
         "renascido-das-cinzas": matches[0]?.diff < 0 && final,
-        "carrasco-da-emg": passed.filter(m => m.opponent?.jogador).length >= 2,
+        duelo: closed && duels.length === 1,
+        "carrasco-da-emg": duels.length >= 2,
+        "sem-penaltis": start >= 0,
         "promessa-falhada": clean && knockout.length === 1 && !passed.length,
         "quase-imortal": final && !won(last) && matches.slice(0,-1).every(m => m.diff >= 0),
         "cardiologista-oficial": passed.filter(m => m.diff === 1).length >= 3,
@@ -151,7 +162,7 @@ function worldFameMetrics(team, matches, closed = true) {
         "o-diplomata": group.filter(m => m.diff === 0).length >= 2,
         "a-medalha-de-chocolate": last?.fixture.round === "3p" && !won(last)
     };
-    return Object.fromEntries(Object.keys(rules).filter(key => rules[key]).map(key => [key, key === "elite" ? team.equipa + (won(last) ? " · Bronze" : " · 4.º lugar") : team.equipa]));
+    return Object.fromEntries(Object.keys(rules).filter(key => rules[key]).map(key => [key, evidence[key] || team.equipa]));
 }
 
 function danishFameProgress(seasons, coach) {

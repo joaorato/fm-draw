@@ -9467,6 +9467,11 @@ button:disabled {
     font:16px/1.6 "Segoe UI",sans-serif; text-align:left; border-radius:0; margin:auto;
     padding:clamp(20px,4vw,48px); width:min(92vw,640px); max-height:90dvh; overscroll-behavior:contain;
 }
+.fame-origin-tip {
+    position:fixed; z-index:10100; pointer-events:none; width:min(270px,calc(100vw - 24px));
+    box-sizing:border-box; padding:10px 12px; border:1px solid #416787; border-radius:6px;
+    color:#edf6ff; background:#08172c; box-shadow:0 6px 18px #0006; font:14px/1.45 "Segoe UI",sans-serif;
+}
 .fame-story::backdrop { background:#010818d9; }
 .fame-story small { display:block; color:var(--tone); text-transform:uppercase; letter-spacing:1.6px; font:bold 12px Oxanium,sans-serif; margin-bottom:7px; }
 .fame-story h2 { font:italic 400 clamp(22px,2vw,30px)/1.2 var(--emg-display); letter-spacing:.025em; text-transform:uppercase; }
@@ -10600,7 +10605,23 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .coach-modal-tab { flex:none; padding:14px 0; font-size:16px; }
     .coach-modal-panel.active, .coach-modal-wide-panel.active { padding:22px 4%; }
     #coachModalPresentation.active { display:grid; grid-template-columns:1.55fr 1fr; gap:16px 6%; align-items:start; }
-    .coach-journey { grid-column:2; grid-row:1/4; width:100%; border-radius:0; border:0; border-top:1px solid var(--edge); box-shadow:none; }
+    .coach-intro, .coach-summary { min-width:0; display:grid; gap:16px; }
+    #coachOverview .profile-fames { grid-template-columns:minmax(0,1fr); gap:10px; }
+    #coachOverview .profile-fame { padding:14px 16px; }
+    #coachOverview .profile-fame.main:has(.fame-art) { padding-right:16px; }
+    #coachOverview:empty { display:none; }
+    #coachOverview article { position:relative; }
+    .overview-link { color:inherit; text-decoration:none; }
+    .overview-link::after { content:""; position:absolute; inset:0; z-index:1; }
+    .overview-link:is(:hover,:focus-visible) { color:var(--ice); text-decoration:underline; text-underline-offset:4px; }
+    #coachOverview :is(.fame-info,details) { position:relative; z-index:2; }
+    .overview-awards { margin-top:24px; }
+    .overview-awards > div { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin-top:12px; }
+    .overview-awards article { display:flex; gap:14px; align-items:center; padding:8px 14px; background:linear-gradient(115deg,#11284a,#09172e); border-top:1px solid var(--edge); }
+    .overview-medal { width:56px; aspect-ratio:1; object-fit:contain; }
+    .overview-awards h4 { margin:4px 0; font:500 19px/1.2 var(--nav-font); text-transform:uppercase; }
+    .overview-awards span { color:#bdd1e9; font:14px "Segoe UI",sans-serif; }
+    .coach-journey { margin-top:0; width:100%; border-radius:0; border:0; border-top:1px solid var(--edge); box-shadow:none; }
     .coach-journey button, #coachModalStatsName, .coach-modal-kicker { display:none; }
     .coach-modal-highlight { grid-row:1; color:var(--gold); background:none; border:0; font:italic 400 29px/1.3 var(--emg-display); padding:0; }
     .coach-modal-description { font:17px/1.65 "Segoe UI"; color:#ccdcf0; max-height:none; }
@@ -10694,25 +10715,54 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .fame-unlucky > summary { color:#e4bed2; }
     .achievement-catalog { margin-bottom:18px; }
     .achievement-catalog article { padding:14px; background:#0b1b34; margin-block:8px; overflow-x:auto; }
-    .fame-story summary { text-decoration:underline dotted; text-underline-offset:4px; }
-    .fame-story p { background:#06142a; border-left:2px solid var(--tone); padding:12px; }
+    .fame-filters { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+    .fame-filters select, .fame-filters button {
+        min-width:0; max-width:100%; min-height:36px; border:1px solid #284260;
+        padding:6px 10px; background:#0b1c34; color:#d5e5f7; font:600 14px "Segoe UI",sans-serif;
+        cursor:pointer; box-shadow:none; border-radius:4px;
+    }
+    .fame-filters button { color:var(--ice); background:transparent; border-color:transparent; }
+    .fame-filters :is(button,select):hover { border-color:var(--ice); }
+    @media(max-width:720px) {
+        .fame-filters button { order:-1; }
+        .fame-filters h3 { order:-2; }
+        .fame-filters select { flex:1 1 40%; font-size:13px; padding-inline:4px; }
+    }
+    .profile-fame .fame-info {
+        display:inline-grid; place-items:center; vertical-align:middle; width:19px; height:19px;
+        min-width:0; padding:0; margin-left:3px; border:1px solid currentColor; border-radius:50%;
+        font:italic bold 14px/1 Georgia,serif; color:var(--ice); text-transform:none;
+        background:#0b1b32; box-shadow:none; cursor:help;
+    }
+    .profile-fame .fame-info:is(:hover,:focus) { color:#081831; background:var(--ice); }
     .profile-fame { position:relative; isolation:isolate; min-width:0; overflow-wrap:anywhere; }
     .profile-fame.main { position:relative; isolation:isolate; background:linear-gradient(115deg,#173359,#0a1529); border-left:3px solid var(--tone); }
-    .fame-team {
-        position:absolute;
-        z-index:-1;
-        right:0;
-        top:0;
-        width:52%;
-        height:100%;
-        object-fit:contain;
-        object-position:right center;
-        opacity:.2;
-        mask-image:linear-gradient(90deg,transparent,#000 86%);
-        pointer-events:none;
+    .fame-art {
+        position:absolute; inset:0 0 0 auto; width:46%; overflow:hidden; z-index:-1;
+        pointer-events:none; mask-image:linear-gradient(100deg,transparent 5%,#000 85%);
+        background:radial-gradient(ellipse at 85% 50%,#498fc337,transparent 76%);
     }
-    .profile-fame.main .fame-team { width:42%; opacity:.32; }
-    .profile-fame.main:has(.fame-team) { padding-right:20%; }
+    .fame-art .fame-team {
+        position:absolute; width:100%; height:152%; top:-26%; right:-9%;
+        object-fit:contain; object-position:right center; opacity:.34;
+        filter:saturate(.85); transform:rotate(-9deg);
+    }
+    .profile-fame.main .fame-art { width:40%; }
+    .profile-fame.main .fame-team { opacity:.48; right:4%; }
+    .fame-art.is-flag .fame-team {
+        width:138%; height:137%; top:-18%; right:-19%; object-fit:fill;
+        transform:rotate(-9deg); opacity:.38; filter:saturate(.95);
+    }
+    .fame-art.is-flag::after {
+        content:""; position:absolute; inset:0;
+        background:repeating-linear-gradient(112deg,transparent 0 30px,#ffffff0c 31px,transparent 32px),
+            linear-gradient(0deg,#07152d99,transparent 65%);
+    }
+    .profile-fame.main:has(.fame-art) { padding-right:24%; }
+    @media(max-width:600px) {
+        .profile-fame.main:has(.fame-art) { padding-right:16px; }
+        .profile-fame .fame-art { opacity:.58; }
+    }
     #coachFames .profile-fame.main h3 { font-size:clamp(28px,3vw,46px); color:var(--tone); }
     .fame-filters h3 { margin-right:auto; }
     :is(.fame-filters,.career-head) h3::before, .coach-stats-section-title::before { content:"/ "; color:var(--ice); }
@@ -10743,7 +10793,6 @@ body:has(.fame-story[open]) { overflow:hidden; }
         .coach-modal-sidebar { padding-top:55vw; }
         .coach-modal-media { width:100%; height:58vw; mask-image:none; }
         .profile-radars, .profile-fames, .saga-steps, #coachModalPresentation.active { grid-template-columns:1fr; }
-        .coach-journey { grid-area:auto; }
         .profile-bar { gap:8px; }
     }
 }

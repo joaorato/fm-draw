@@ -618,7 +618,10 @@ function setCoachModalView(view) {
     const radars = document.getElementById("coachRadars");
     if (view === "identity" && radars && !radars.innerHTML) changeRadar("");
     const fames = document.getElementById("coachFames");
-    if (view === "fames" && fames) fames.innerHTML = renderFameCollection(getCoachById(selectedCoachId));
+    if (view === "fames" && fames) {
+        fames.innerHTML = renderFameCollection(getCoachById(selectedCoachId));
+        bindFloatingTooltips(fames, ".fame-info");
+    }
     if (view === "stories") requestAnimationFrame(() => fitNarrativeNames(modal));
 }
 
@@ -670,6 +673,9 @@ function renderCoachModal(coach) {
     mediaEl.dataset.images = JSON.stringify(images);
     mediaEl.dataset.imagePositions = JSON.stringify(imagePositions);
     document.getElementById("coachModalJourney").innerHTML = renderCoachJourney(coach);
+    const overview = document.getElementById("coachOverview");
+    overview.innerHTML = renderCoachOverview(coach);
+    bindFloatingTooltips(overview, ".fame-info");
     document.getElementById("coachModalName").textContent = coach.nomePerfil || coach.nome;
     document.getElementById("coachModalRole").textContent = coach.cargo;
     document.getElementById("coachModalDescription").innerHTML = formatCoachDescription(coach.descricao);
