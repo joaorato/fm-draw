@@ -61,6 +61,8 @@ const REGRAS = [
     // Antes da regra geral das bandeiras: as do Mundial são ícones quadrados e
     // aparecem a 48 nos cards de escolha de seleção e a 22 na lista dos grupos.
     { teste: (rel) => rel.startsWith("flags/mundial/"), largura: 96 },           // card 48
+    // Waving flags also appear in the wide competition and draw galleries.
+    { teste: (rel) => /^flags\/(croatia|scotland)\.png$/i.test(rel), largura: 768 },
     { teste: (rel) => rel.startsWith("flags/"), largura: 150 }                   // 72x46
 ];
 
