@@ -10526,10 +10526,20 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .coach-modal-media { overflow:hidden; isolation:isolate; }
     .coach-modal-gallery { height:100%; width:100%; position:relative; mask-image:none; }
     .coach-modal-photo-main {
-        width:100%;
-        height:100%;
+        /* Fit the mask to the photo instead of the gallery's empty space. */
+        position:absolute;
+        inset:0;
+        margin:auto;
+        width:auto;
+        height:auto;
+        max-width:100%;
+        max-height:100%;
         object-fit:contain;
         object-position:center;
+        mask-image:
+            linear-gradient(90deg, transparent, #0002 5%, #000d 15%, black 20% 80%, #000d 85%, #0002 95%, transparent),
+            linear-gradient(black 76%, #000d 83%, #0002 97%, transparent);
+        mask-composite:intersect;
     }
     .coach-modal-photo-nav, .photo-count, .backstage { position:absolute; z-index:3; top:auto; bottom:12px; right:22px; left:auto; transform:none; background:none; border:0; color:white; }
     .coach-modal-photo-nav.prev { right:158px; }
