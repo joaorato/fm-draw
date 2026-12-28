@@ -80,6 +80,13 @@ function getCoachLinkMarkup(name, className = "") {
     return `<button class="coach-link${safeClass}" type="button" data-coach-id="${coach.id}">${coach.nome}</button>`;
 }
 
+function coachInitialsImage(name) {
+    const initials = name.split(" ").map(part => part[0]).join("").slice(0, 2).toUpperCase();
+    return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240">
+        <rect width="200" height="240" fill="#102b4c"/>
+        <text x="100" y="130" text-anchor="middle" fill="#7bddff" font-family="sans-serif" font-weight="bold" font-size="68">${escapeAttribute(initials)}</text></svg>`);
+}
+
 function resolveCoachMedia(coach) {
     let folder = coach.assetFolder;
     let files = coachAssetFiles[folder] || [];
@@ -108,7 +115,7 @@ function resolveCoachMedia(coach) {
     }
 
     return {
-        cardPhoto: cardFile ? `assets/treinadores/${folder}/${cardFile}` : "",
+        cardPhoto: cardFile ? `assets/treinadores/${folder}/${cardFile}` : coachInitialsImage(coach.nome),
         profilePhotos: profileFiles.map((file) => `assets/treinadores/${folder}/${file}`)
     };
 }

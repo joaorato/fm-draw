@@ -5,11 +5,7 @@ let remainingPlayers = [];
 let currentRound = 0;
 let resultados = [];
 
-const DRAW_COMPLETED = true;
-
-// Resultado do sorteio já realizado. Vem da seed table da liga em curso — quando
-// houver novo sorteio, basta trocar croatiaSeedTable pela seed table da liga nova.
-const FINAL_RESULTS = croatiaSeedTable
+const croatiaDrawResults = croatiaSeedTable
     .filter((entry) => entry.jogador)
     .map((entry) => ({
         jogador: entry.jogador,
@@ -18,7 +14,6 @@ const FINAL_RESULTS = croatiaSeedTable
         rank: entry.prevista
     }));
 
-const TOTAL_ROUNDS = jogadores.length;
 const ITEM_WIDTH_TEAM = 178;
 const ITEM_WIDTH_PLAYER = 178;
 const SPIN_DURATION = 7000;
@@ -116,13 +111,11 @@ function animateRoulette(strip, cycleWidth, finalX, duration, onComplete, startX
     return finish;
 }
 
-function start() {
-    if (DRAW_COMPLETED) return;
+function startDenmarkDraw(teams, players) {
     document.getElementById("drawHeader").hidden = true;
-    document.getElementById("drawBtn").hidden = true;
 
-    shuffledTeams = [...equipas];
-    shuffledPlayers = [...jogadores];
+    shuffledTeams = [...teams];
+    shuffledPlayers = [...players];
     shuffle(shuffledTeams);
     shuffle(shuffledPlayers);
 
@@ -176,7 +169,7 @@ function prepareRoulette(parent, items, targetIndex, itemWidth, spinLoops, rende
     strip.style.transform = `translateX(${-itemWidth / 2}px)`;
 
     let randomOffset = (Math.random() - 0.5) * (itemWidth - 2);
-    let fullCycleWidth = TOTAL_ROUNDS * itemWidth;
+    const fullCycleWidth = Math.max(items.length, jogadores.length) * itemWidth;
     let totalDistance = spinLoops * fullCycleWidth;
     let adjustedLoops = Math.ceil(totalDistance / cycleWidth);
     // Anchor the strip to the centre, so fullscreen changes cannot move the winner.
@@ -210,13 +203,13 @@ function updateRemainingSidebars() {
     let remainingPlayerNames = [...remainingPlayers];
 
     teamsEl.innerHTML = `<div class="remaining-title">Equipas</div>` +
-        [...equipas].sort((a, b) => a.rank - b.rank).map((team) => {
+        denmark.clubs.filter(team => shuffledTeams.includes(team)).map((team) => {
             let used = !remainingTeamNames.includes(team.nome);
             return `<div class="remaining-chip${used ? " used" : ""}"><img class="remaining-chip-logo" src="${team.img}" alt="${team.nome}"><span>${team.nome}</span></div>`;
         }).join("");
 
     playersEl.innerHTML = `<div class="remaining-title">Jogadores</div>` +
-        jogadores.map((player) => {
+        coachProfiles.filter(coach => shuffledPlayers.includes(coach.nome)).map(({ nome: player }) => {
             let used = !remainingPlayerNames.includes(player);
             return `<div class="remaining-chip${used ? " used" : ""}">${player}</div>`;
         }).join("");
@@ -238,9 +231,9 @@ function startTeamRoulette() {
     const player = shuffledPlayers[currentRound];
     const targetIndex = items.indexOf(targetTeam);
     current.innerHTML = `
-        <header><div><small>FM26　/　Liga Croata</small>
-        <h2>Sorteio de clubes</h2></div><aside><small>Ronda</small>${String(currentRound + 1).padStart(2,"0")} / ${String(TOTAL_ROUNDS).padStart(2,"0")}</aside></header>
-        <div class="draw-progress">${jogadores.map((_, i) => `<i class="${i < currentRound ? "past" : i === currentRound ? "now" : ""}"></i>`).join("")}</div>
+        <header><div><small>FM27　/　Liga Dinamarquesa</small>
+        <h2>Sorteio de clubes</h2></div><aside><small>Ronda</small>${String(currentRound + 1).padStart(2,"0")} / ${String(shuffledPlayers.length).padStart(2,"0")}</aside></header>
+        <div class="draw-progress">${shuffledPlayers.map((_, i) => `<i class="${i < currentRound ? "past" : i === currentRound ? "now" : ""}"></i>`).join("")}</div>
         <div class="draw-phase"><b>01　Clube</b><i></i><b>02　Treinador</b><i></i><b>03　Dupla</b></div>
         <small aria-live="polite">Clubes disponíveis · ${items.length}</small>`;
     current.dataset.phase = "club";
@@ -258,7 +251,7 @@ function startTeamRoulette() {
     }, () => {
         remainingTeams = remainingTeams.filter((item) => item.nome !== targetTeam.nome);
         updateRemainingSidebars();
-        current.querySelector(":scope > small").textContent = targetTeam.nome + " · Previsão " + targetTeam.rank + ".º";
+        current.querySelector(":scope > small").textContent = targetTeam.nome;
         current.dataset.phase = "coach";
         hint.textContent = "Quem fica com o " + targetTeam.nome + "?";
         button.textContent = "Sortear treinador";
@@ -306,7 +299,7 @@ function onPlayerLanded(team, player) {
     resultados.push({
         equipa: team.nome,
         jogador: player,
-        rank: team.rank,
+        rank: currentRound + 1,
         img: team.img
     });
 
@@ -319,48 +312,26 @@ function onPlayerLanded(team, player) {
     });
     const button = document.createElement("button");
     button.className = "action-btn";
-    button.textContent = currentRound < TOTAL_ROUNDS ? "Próxima ronda" : "Ver resultado final";
-    button.onclick = currentRound < TOTAL_ROUNDS ? startTeamRoulette : showResults;
+    button.textContent = currentRound < shuffledPlayers.length ? "Próxima ronda" : "Ver resultado final";
+    button.onclick = currentRound < shuffledPlayers.length ? startTeamRoulette : () => showDenmarkResults(resultados, false);
     current.appendChild(button);
 }
 
 function renderDrawHistory() {
     document.getElementById("table").innerHTML = resultados.length ? `
-        <div class="draw-history"><small>Duplas confirmadas · ${resultados.length} / ${TOTAL_ROUNDS}</small>
+        <div class="draw-history"><small>Duplas confirmadas · ${resultados.length} / ${shuffledPlayers.length}</small>
         ${resultados.map((entry,i) => `<span>${i+1} <img src="${entry.img}" alt=""><b>${entry.jogador}</b> ${entry.equipa}</span>`).join("")}</div>` : "";
 }
 
 function showCompletedDraw() {
-    document.getElementById("drawBtn").hidden = true;
-    document.getElementById("muteBtn").style.display = "none";
-    showRemainingSidebars(false);
-    resultados = [...FINAL_RESULTS];
-    showResults();
+    renderClubResults(document.getElementById("croatiaResults"),
+        [...croatiaDrawResults].sort((a, b) => a.rank - b.rank), "Treinadores e clubes por ordem de classificação prevista");
 }
 
-function showResults() {
-    showRemainingSidebars(false);
-    let current = document.getElementById("current");
-    let table = document.getElementById("table");
-
-    current.innerHTML = "";
-    const header = document.getElementById("drawHeader");
-    header.hidden = false;
-    header.querySelector("h2").textContent = DRAW_COMPLETED ? "Resultado oficial" : "Resultados finais";
-    table.innerHTML = `<p>Treinadores e clubes por ordem de classificação prevista</p>` +
-        [...resultados].sort((a,b) => a.rank - b.rank).map(entry => `
+function renderClubResults(table, entries, caption) {
+    table.innerHTML = "<p>" + caption + "</p>" + entries.map(entry => `
             <div class="draw-line"><b>${entry.rank}.º</b>${drawPortrait(entry.jogador)}
             <strong>${getCoachLinkMarkup(entry.jogador, "results-player-link")}</strong><i></i>
             <img class="draw-badge" src="${entry.img}" alt=""><span>${entry.equipa}</span></div>`).join("");
     bindCoachLinks(table);
-    if (DISCORD_WEBHOOK) {
-        let shareBtn = document.createElement("button");
-        shareBtn.className = "action-btn gold";
-        shareBtn.textContent = "Partilhar";
-        shareBtn.onclick = () => shareToDiscord(shareBtn);
-        table.appendChild(shareBtn);
-    }
-
-    if (!DRAW_COMPLETED) scrollToElement(header);
-    document.getElementById("drawBtn").innerText = "Sorteio Terminado";
 }

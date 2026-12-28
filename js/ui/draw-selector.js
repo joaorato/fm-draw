@@ -1,19 +1,23 @@
-// Escolha entre os sorteios da aba Sorteios. Espelha o js/ui/league-selector.js
-// e reaproveita as classes .league-main-* do menu das ligas, para haver um só
-// desenho de dropdown no site.
-//
-// Carrega depois do draw.js e do draw-groups.js: o activeDrawId abaixo é código
-// de carregamento e lê as flags DRAW_COMPLETED e WORLDCUP_DRAW_COMPLETED, que
-// só existem depois desses dois ficheiros correrem.
+// Draw availability is independent of the league dashboard during preseason.
 const draws = [
+    {
+        id: denmark.id,
+        nome: denmark.nome,
+        competition: denmark,
+        statusLabel: () => denmark.results.length ? "sorteado" : "por sortear",
+        slot: "denmarkDrawSlot",
+        track: "./assets/audio/ucl.mp3",
+        completed: () => denmark.results.length > 0,
+        render: renderDenmarkDraw
+    },
     {
         id: "croatia",
         nome: "Liga Croata",
         statusLabel: () => "2025/26",
         slot: "croatiaDrawSlot",
         track: "./assets/audio/ucl.mp3",
-        completed: () => DRAW_COMPLETED,
-        render: () => { if (DRAW_COMPLETED) showCompletedDraw(); }
+        completed: () => true,
+        render: showCompletedDraw
     },
     {
         id: "mundial",
@@ -39,7 +43,7 @@ function showDrawGallery(restoreFocus = false) {
         <small>Liga EMG</small>
         <h2>Sorteios</h2>
         ${draws.map(draw => {
-            const league = leagues.find(item => item.id === draw.id);
+            const league = draw.competition || leagues.find(item => item.id === draw.id);
             const subtitle = league.torneio ? "Seleções" : "Clubes · " + draw.statusLabel();
             return competitionBand(league, subtitle, draw.completed() ? "Ver resultado" : "Abrir sorteio", "selectDraw");
         }).join("")}

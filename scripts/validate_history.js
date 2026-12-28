@@ -186,7 +186,7 @@ const profileChecks = run(`(() => {
 })()`);
 assert.deepEqual([...profileChecks.failures], []);
 assert.equal(profileChecks.count, 92);
-console.log("Achievements: 92 awards verified in the eight coach profiles.");
+console.log("Achievements: 92 awards verified in the coach profiles.");
 const danishCheck = run(`(() => {
     const coach = coachProfiles[0];
     const seasons = [4,2,1].map((pos,i) => ({
@@ -289,7 +289,7 @@ for (const [id, scope] of [["croatia", "croacia"], ["scotland", "escocia"]]) {
         .includes(r.id.slice("${scope}-".length))).flatMap(r => Object.keys(r.earned).map(c => r.id + "/" + c))`);
     assert.deepEqual(awards.map(a => scope + "-" + a.key + "/" + a.coachId).sort(), expected.sort());
 }
-assert.equal(run("getRankedCoaches().map(coach => coach.nome).join('|')"), run("buildGeneralStandings(leagues).map(entry => entry.jogador).join('|')"));
+assert.equal(run("getRankedCoaches().map(coach => coach.nome).join('|')"), run("buildGeneralStandings(leagues).map(entry => entry.jogador).concat('Filipe Duarte','Rúben Rodrigues').join('|')"));
 assert.equal(run("getAdjacentCoachId(getRankedCoaches()[0].id, 1)"), run("getRankedCoaches()[1].id"));
 
 // O percurso usa os clubes reais e o atalho abre o treinador no histórico.
@@ -371,7 +371,13 @@ for (const coach of run("coachProfiles")) {
     const all = run(`buildCoachIdentity(getCoachById('${coach.id}'), 'all')`);
     const fm26 = run(`buildCoachIdentity(getCoachById('${coach.id}'), 'fm26')`);
     assert.deepEqual(all.totals, fm26.totals);
-    assert.ok(all.fame && Number.isFinite(all.fame.score));
+    if (["filipe", "ruben"].includes(coach.id)) {
+        assert.equal(all.totals.matches, 0);
+        assert.equal(all.fame, null);
+        run(`openCoachModal('${coach.id}'); closeCoachModal()`);
+    } else {
+        assert.ok(all.fame && Number.isFinite(all.fame.score));
+    }
     assert.ok(all.totals.cleanSheets <= all.totals.matches);
     assert.ok(all.totals.wins + all.totals.draws <= all.totals.matches);
     for (const rival of [all.strongest, all.weakest].filter(Boolean)) assert.ok(rival.matches >= 5);
@@ -701,28 +707,64 @@ for (const [first, second, league, expected] of [
     elements.get("drawHeader").querySelector = makeTile;
     elements.set("table", makeTile());
     run("showCompletedDraw()");
-    const official = elements.get("table").innerHTML;
+    const official = elements.get("croatiaResults").innerHTML;
     assert.equal((official.match(/draw-line/g) || []).length, 8);
-    assert.doesNotMatch(official, /Nova simulação|onclick="start\(\)"/);
-    run("start()");
-    assert.equal(elements.get("table").innerHTML, official);
-    assert.equal(current.children.length, 0);
-    // Exercise a future open draw without changing the historical flag in the site.
-    const openDraw = fs.readFileSync(path.join(root, "js/ui/draw.js"), "utf8")
-        .replace("const DRAW_COMPLETED = true;", "const DRAW_COMPLETED = false;");
-    const readPairs = run(`(() => { ${openDraw}\n start(); return () => resultados; })()`);
-    for (let i = 0; i < 8; i++) {
-        assert.equal(current.children.at(-1).textContent, "Sortear clube");
-        current.children.at(-1).onclick();
-        assert.equal(current.children.at(-1).textContent, "Sortear treinador");
-        current.children.at(-1).onclick();
-        assert.equal(readPairs().length, i + 1);
-        current.children.at(-1).onclick();
+    assert.doesNotMatch(official, /Simular/);
+    assert.match(drawGallery, /Liga Dinamarquesa/);
+    elements.get("denmarkActions").querySelector = makeTile;
+    const setup = elements.get("denmarkSetup");
+    const submit = makeTile();
+    const clubs = run("denmark.clubs.filter(c => c.eligible)").map(team => ({ value: team.nome, checked: true }));
+    const coaches = run("coachProfiles").map((coach, i) => ({ value: coach.id, checked: i < 8 }));
+    setup.elements = { mode: { value: "open" } };
+    setup.querySelector = selector => selector.startsWith("button") ? submit : makeTile();
+    setup.querySelectorAll = selector => (selector.includes("club") ? clubs : coaches)
+        .filter(input => !selector.includes(":checked") || input.checked);
+    const originalQuery = context.document.querySelector;
+    context.document.querySelector = makeTile;
+    run("renderDenmarkDraw()");
+    assert.match(setup.innerHTML, /Filipe Duarte/);
+    assert.match(setup.innerHTML, /Rúben Rodrigues/);
+    assert.ok(!submit.disabled && clubs.every(input => input.disabled));
+    setup.elements.mode.value = "exact";
+    setup.onchange();
+    assert.ok(submit.disabled && clubs.every(input => !input.disabled));
+    clubs[0].checked = clubs[1].checked = false;
+    setup.onchange();
+    assert.ok(!submit.disabled);
+    context.document.querySelector = originalQuery;
+    assert.equal(run("denmark.clubs.length"), 12);
+    for (const n of [7, 8, 9, 10]) {
+        for (const exact of [true, false]) {
+            const pool = run(`denmarkSelection(coachProfiles.slice(-${n}).map(c => c.id),
+                denmark.clubs.filter(c => c.eligible).slice(0, ${n}).map(c => c.nome), ${exact})`);
+            assert.equal(pool.valid, n === 8 || n === 9);
+            if (!pool.valid) continue;
+            assert.equal(pool.teams.length, exact ? n : 10);
+            assert.ok(pool.teams.every(team => !/Midtjylland|Copenhaga/.test(team.nome)));
+            context.pool = pool;
+            run("startDenmarkDraw(pool.teams, pool.players)");
+            for (let i = 0; i < n; i++) {
+                assert.equal(current.children.at(-1).textContent, "Sortear clube");
+                current.children.at(-1).onclick();
+                assert.equal(current.children.at(-1).textContent, "Sortear treinador");
+                current.children.at(-1).onclick();
+                assert.equal(run("resultados.length"), i + 1);
+                current.children.at(-1).onclick();
+            }
+            assert.equal(run("new Set(resultados.map(entry => entry.jogador)).size"), n);
+            assert.equal(run("new Set(resultados.map(entry => entry.equipa)).size"), n);
+            assert.equal(run("remainingTeams.length"), exact ? 0 : 10 - n);
+            assert.match(elements.get("denmarkActions").innerHTML, /Guardar resultado/);
+            assert.equal(run("denmark.results.length"), 0);
+        }
     }
-    assert.equal(new Set(readPairs().map(entry => entry.jogador)).size, 8);
-    assert.equal(new Set(readPairs().map(entry => entry.equipa)).size, 8);
-    run("showCompletedDraw()");
-    assert.equal(elements.get("table").innerHTML, official);
+    assert.ok(!run("denmarkSelection(coachProfiles.slice(0,8).map(c => c.id), denmark.clubs.map(c => c.nome), true).valid"));
+    run("denmark.results.push(...resultados.map(r => ({coachId: getCoachByShortName(r.jogador).id, club: r.equipa}))); renderDenmarkDraw()");
+    assert.match(elements.get("denmarkActions").innerHTML, /Simular sorteio/);
+    assert.equal(elements.get("table").innerHTML.match(/draw-line/g).length, 9);
+    run("denmark.results.length = 0");
+    assert.equal(elements.get("croatiaResults").innerHTML, official);
     run("renderWorldCupDraw()");
     const world = elements.get("wcStage").innerHTML;
     const before = savedPreferences.get("fm-draw-worldcup");
@@ -742,5 +784,5 @@ for (const [first, second, league, expected] of [
     run("toggleWcSimulation()");
     assert.equal(elements.get("wcStage").innerHTML, world);
     assert.equal(savedPreferences.get("fm-draw-worldcup"), before);
-    console.log("Draws: 72 landings, eight pairings, World Cup choices and official result isolation — OK.");
+    console.log("Draws: 72 landings, Danish draws in both modes with eight and nine coaches, World Cup choices and official result isolation — OK.");
 }

@@ -6411,10 +6411,38 @@ button:disabled {
     color: var(--muted);
 }
 
-.draw-actions {
-    display: flex;
-    justify-content: center;
-    margin: 20px 0 4px;
+#denmarkSetup, #denmarkActions { text-align:center; padding:20px 4% 0 }
+#denmarkDrawSlot header { padding-right:78px }
+#denmarkSetup fieldset { border:0; min-width:0; margin:0; padding:0; text-align:left }
+#denmarkSetup legend { color:#7bddff; padding:0 0 10px; text-transform:uppercase; font:bold 13px "Segoe UI"; letter-spacing:1.2px }
+.dk-columns, .dk-mode, .dk-columns fieldset { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px }
+.dk-columns { gap:22px; margin:24px 0 15px }
+#denmarkSetup label {
+    display:flex; align-items:center; gap:9px; padding:6px 10px; min-height:48px;
+    background:#091a32; color:#b5c5d8; border-left:3px solid transparent; cursor:pointer;
+    font:600 15px "Segoe UI",sans-serif;
+}
+#denmarkSetup label:has(:checked) { background:#102946; color:white; border-color:#7bddff }
+#denmarkSetup label:has(:disabled) { cursor:default; border-color:#294a69 }
+#denmarkSetup label:has(:focus-visible) { outline:2px solid #ffda80 }
+#denmarkSetup input { margin:0; width:17px; height:17px; accent-color:#7bddff; flex:none }
+#denmarkSetup label img { width:35px; height:36px; object-fit:contain; border-radius:0 }
+#denmarkSetup label img.wc-result-photo { object-fit:cover; object-position:top }
+#denmarkSetup output { display:block; font-weight:700; color:#ffda80 }
+#denmarkSetup button:disabled, #denmarkActions button:disabled { opacity:.5; cursor:not-allowed }
+#denmarkActions button + button { margin-inline:6px; background:#142c48; color:#99e4ff }
+#denmarkSetup p, #denmarkActions p { color:#b5c5d8; font-size:14px }
+@media (max-width:1000px) {
+    .dk-columns fieldset { grid-template-columns:1fr }
+}
+@media (max-width:610px) {
+    .dk-columns, .dk-mode { grid-template-columns:1fr }
+    .dk-columns fieldset { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    #denmarkSetup label { font-size:13px; padding:5px; gap:4px; overflow-wrap:anywhere }
+    #denmarkSetup label img { width:26px }
+    #denmarkDrawSlot header h2 { font-size:26px }
+    .club-draw .draw-line { overflow-wrap:anywhere }
+    .club-draw .draw-badge { max-width:100% }
 }
 
 .action-btn {
@@ -6489,20 +6517,19 @@ button:disabled {
 
 /* Draw ceremony and C2 results */
 #drawView [hidden] { display:none }
-#croatiaDrawSlot .page-panel, #drawView:has(#croatiaDrawSlot.active) .draw-selector { width:min(1140px,94vw); max-width:100% }
-#croatiaDrawSlot .page-panel { background:#061125; border:0; border-radius:0; padding:0 0 24px; box-shadow:none; font-family:"Segoe UI",sans-serif }
-#drawHeader img.draw-league-logo { width:21%; height:auto; max-height:76px; object-fit:contain }
-#croatiaDrawSlot :is(.current,.table) { width:100%; max-width:none; margin:0; padding:0; gap:0 }
-#croatiaDrawSlot .draw-actions:has(button[hidden]) { display:none }
-#croatiaDrawSlot header {
+.club-draw .page-panel, #drawView:has(.club-draw.active) .draw-selector { width:min(1140px,94vw); max-width:100% }
+.club-draw .page-panel { background:#061125; border:0; border-radius:0; padding:0 0 24px; box-shadow:none; font-family:"Segoe UI",sans-serif }
+.club-draw header img.draw-league-logo { width:21%; height:auto; max-height:76px; object-fit:contain }
+.club-draw :is(.current,.table) { width:100%; max-width:none; margin:0; padding:0; gap:0 }
+.club-draw header:not([hidden]) {
     display:flex; align-items:center; justify-content:space-between; padding:24px 4%; text-align:left;
     background:repeating-linear-gradient(110deg,transparent 0 64px,#ffffff08 65px 66px),radial-gradient(ellipse at 16% 0,#23518d,transparent 70%),#091c39;
     border-block:1px solid #264463;
 }
-#drawHeader img { max-width:21%; height:auto }
-#croatiaDrawSlot small { display:block; color:#7bddff; font:700 13px "Segoe UI"; letter-spacing:1.6px; text-transform:uppercase }
-#croatiaDrawSlot header h2, #current h3 { font:400 clamp(36px,5vw,65px)/1.12 var(--emg-display); transform:skew(-6deg); text-transform:uppercase; margin:8px 0 0; letter-spacing:.025em }
-#croatiaDrawSlot aside { text-align:right; color:#ffda80; font:bold 26px "Segoe UI" }
+.club-draw header img { max-width:21%; height:auto }
+.club-draw small { display:block; color:#7bddff; font:700 13px "Segoe UI"; letter-spacing:1.6px; text-transform:uppercase }
+.club-draw header h2, #current h3 { font:400 clamp(36px,5vw,65px)/1.12 var(--emg-display); transform:skew(-6deg); text-transform:uppercase; margin:8px 0 0; letter-spacing:.025em }
+.club-draw aside { text-align:right; color:#ffda80; font:bold 26px "Segoe UI" }
 #current h3 { color:#ffda80; font-size:clamp(25px,3vw,40px); margin-top:18px }
 #current > small { margin:20px auto 9px }
 .draw-progress { display:flex; gap:4px }
@@ -6513,11 +6540,11 @@ button:disabled {
 .draw-phase i { width:5%; height:1px; background:#325277 }
 [data-phase=club] .draw-phase b:first-child,[data-phase=coach] .draw-phase b:nth-child(3) { color:#7bddff }
 [data-phase=pair] .draw-phase b:last-child { color:#ffda80 }
-#drawView :is(.action-btn,#drawBtn,.draw-skip,.wc-preview button) { border-radius:3px; font:700 16px "Segoe UI"; padding:12px 26px; width:auto; letter-spacing:0; text-transform:none }
-#croatiaDrawSlot :is(.action-btn,#drawBtn) { margin:15px auto 0; background:linear-gradient(#92e6ff,#54c5ff); color:#061125; border:0 }
+#drawView :is(.action-btn,.draw-skip,.wc-preview button) { border-radius:3px; font:700 16px "Segoe UI"; padding:12px 26px; width:auto; letter-spacing:0; text-transform:none }
+.club-draw .action-btn { margin:15px auto 0; background:linear-gradient(#92e6ff,#54c5ff); color:#061125; border:0 }
 #drawView :is(.draw-skip,.wc-preview button) { color:#7bddff; background:transparent; border:0; cursor:pointer }
 #drawView button:hover { filter:brightness(1.13) }
-#table p { color:#9db6ce; font-size:14px }
+.club-draw .table p { color:#9db6ce; font-size:14px }
 .draw-line { display:grid; align-items:center; grid-template-columns:9% 12% 23% 10% 12% 34%; border-bottom:1px solid #264463; min-height:clamp(64px,8vh,86px); background:#09172b; font-size:clamp(15px,2vw,22px); text-align:left }
 .draw-line b { color:#ffda80; text-align:center }
 .draw-line i { height:1px; background:linear-gradient(90deg,transparent,#7bddff,transparent) }
@@ -6555,8 +6582,8 @@ button:disabled {
     .draw-line { grid-template-columns:10% 16% 23% 3% 12% 36%; font-size:13px }
     .draw-badge { width:28px; height:28px }
     .draw-line .wc-result-photo { height:55px }
-    #croatiaDrawSlot small { font-size:10px }
-    #croatiaDrawSlot aside { font-size:17px }
+    .club-draw small { font-size:10px }
+    .club-draw aside { font-size:17px }
 }
 
 #wcDrawSlot{--ice:#7bddff;--gold:#ffda80;--nav-font:"Oswald","Arial Narrow",sans-serif}

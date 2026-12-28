@@ -85,10 +85,14 @@ const coachProfiles = [
         descricao: "Não nasci treinador… acho que virei por acidente.\n\nLembro-me perfeitamente: estava numa aula de educação física, mais preocupado em não me cansar muito, quando olho para um grupo de miúdos a jogar. E não era um jogo qualquer — aquilo parecia futebol a sério, com passes, entreajuda, espírito de equipa… quase digno de FC Barcelona. Foi aí que pensei: “Espera… isto até é bonito.”\n\nO mais irónico? Na altura, eu era campeão em França… mas em voleibol. Saltava mais do que corria, e sinceramente dava menos trabalho. Mas a verdade é que o futebol sempre esteve ali, a puxar por mim.\n\nSou benfiquista daqueles a sério, dos que sofrem mais do que celebram. O sonho? Um dia treinar o SL Benfica… mesmo sabendo que isso vem com um pacote completo de pressão, nervos e anos de vida perdidos.\n\nDecidi complicar a minha vida e mudei-me para o futebol. Passei pelo Falkirk FC, na Escócia, onde fiz uma excelente época — e onde, entre nós, ainda estou a tentar perceber metade do que dizem.\n\nHoje sou treinador de futebol. Não sei se foi a decisão mais fácil… mas de certeza foi a mais divertida.",
         destaque: "\" O meu streamer é melhor que o teu.\"",
         assetFolder: "hugo"
-    }
+    },
+    { id: "filipe", nome: "Filipe Duarte", assetFolder: "filipe", cargo: "Treinador", descricao: "", destaque: "" },
+    { id: "ruben", nome: "Rúben Rodrigues", assetFolder: "ruben", cargo: "Treinador", descricao: "", destaque: "" }
 ];
 
 const coachAssetFiles = {
+    filipe: [],
+    ruben: [],
     "goncalo": [
         "goncalo_card.webp",
         "goncalo_profile.webp",

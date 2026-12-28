@@ -91,7 +91,16 @@
 
         <div class="draw-selector" id="drawSelector"></div>
 
-        <div class="draw-slot" id="croatiaDrawSlot">
+        <div class="draw-slot club-draw" id="croatiaDrawSlot">
+            <div class="page-panel">
+                <header>
+                    <div><small>FM26　/　Liga Croata　·　Época 25/26</small><h2>Resultado oficial</h2></div>
+                    <img class="draw-league-logo" src="assets/logos/teams/croacia/supersport_hnl.webp" alt="SuperSport HNL">
+                </header>
+                <div class="table" id="croatiaResults"></div>
+            </div>
+        </div>
+        <div class="draw-slot club-draw" id="denmarkDrawSlot">
             <div class="page-panel" style="position:relative">
                 <button class="mute-btn" id="muteBtn" onclick="toggleMute()" aria-label="Silenciar música">
                     <svg class="mute-icon unmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -106,13 +115,12 @@
                     </svg>
                 </button>
                 <header id="drawHeader">
-                    <div><small>FM26　/　Liga Croata　·　Época 25/26</small><h2>Sorteio de clubes</h2></div>
-                    <img class="draw-league-logo" src="assets/logos/teams/croacia/supersport_hnl.webp" alt="SuperSport HNL" width="360" height="113">
+                    <div><small>FM27　/　Liga Dinamarquesa</small><h2>Sorteio de clubes</h2></div>
+                    <img class="draw-league-logo" src="assets/logos/teams/dinamarca/superliga-denmark-satin-silver-footylogos.svg" alt="Superliga">
                 </header>
 
-                <div class="draw-actions">
-                    <button id="drawBtn" onclick="start()">Começar Sorteio</button>
-                </div>
+                <form id="denmarkSetup" hidden></form>
+                <div id="denmarkActions" hidden></div>
 
                 <div class="current" id="current"></div>
                 <div class="table" id="table"></div>
@@ -317,6 +325,7 @@
 <script src="js/data/worldcup/worldcup-fixtures.js"></script>
 <script src="js/data/worldcup/worldcup-reports.js"></script>
 <script src="js/data/worldcup/worldcup-standings.js"></script>
+<script src="js/data/denmark.js"></script>
 <script src="js/data/leagues.js"></script>
 <script src="js/data/coach-stats.js"></script>
 <script src="js/data/edition-history.js"></script>
@@ -343,6 +352,7 @@
 <script src="js/ui/league-panel.js"></script>
 <script src="js/ui/draw.js"></script>
 <script src="js/ui/draw-groups.js"></script>
+<script src="js/ui/denmark-draw.js"></script>
 <script src="js/ui/draw-selector.js"></script>
 <script src="js/ui/share.js"></script>
 <script src="js/ui/edition-numbers.js"></script>
