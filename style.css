@@ -9707,8 +9707,8 @@ body:has(.fame-story[open]) { overflow:hidden; }
 }
 
 /* Season layout: use the same template for other leagues only after checking coverage. */
-#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"])),
-#leaguePanel:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"]) {
+#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"], [data-league^="dinamarca-"])),
+#leaguePanel:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"], [data-league^="dinamarca-"]) {
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -9716,10 +9716,10 @@ body:has(.fame-story[open]) { overflow:hidden; }
     box-shadow: none;
     backdrop-filter: none;
 }
-#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"])) {
+#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"], [data-league^="dinamarca-"])) {
     width: min(1540px, 100%);
 }
-#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"])) > .panel-head { display: none; }
+#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"], [data-league^="dinamarca-"])) > .panel-head { display: none; }
 :is(#pastView,#drawView,#editionSelector,#headToHead,#coachModal) .league-main-select-wrap :is(.league-main-select,.league-main-menu,.league-main-option) {
     border-radius:2px; box-shadow:none; font:500 16px var(--nav-font); letter-spacing:.04em;
 }
@@ -9729,12 +9729,12 @@ body:has(.fame-story[open]) { overflow:hidden; }
 :is(#pastView,#drawView,#editionSelector,#headToHead,#coachModal) .league-main-select {
     background-color:#0a1c35;
 }
-#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"])) .league-main-select {
+#pastView .page-panel:has(:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"], [data-league^="dinamarca-"])) .league-main-select {
     border-radius: 3px;
     font: 500 16px var(--nav-font);
 }
 
-#leaguePanel:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"]) {
+#leaguePanel:is([data-league="croatia"], [data-league="scotland"], [data-league="mundial"], [data-league^="dinamarca-"]) {
     margin-top: 16px;
     color: #f5f8ff;
     font-family: "Segoe UI", sans-serif;
@@ -9793,6 +9793,18 @@ body:has(.fame-story[open]) { overflow:hidden; }
         font: 500 15px var(--nav-font);
         text-transform: uppercase;
     }
+    .season-cup-logo { width: 18px; height: 20px; object-fit: contain; vertical-align: middle; margin-right: 5px; }
+    .season-group {
+        margin: 0;
+        padding: 10px 16px;
+        background: #102747;
+        color: var(--emg-accent);
+        border-left: 3px solid currentColor;
+        font: 600 16px var(--nav-font);
+        text-transform: uppercase;
+    }
+    .season-regular { columns: 2 240px; line-height: 1.8; font-variant-numeric: tabular-nums; }
+    .season-regular li { break-inside: avoid; }
     .standings-standings, .bonuses-list, .league-fixture-list, .league-scorer-rows { gap: 0; }
     .standings-row, .bonus-row, .league-fixture-row, .league-award-card, .league-scorer-row {
         border: 0;

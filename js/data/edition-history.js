@@ -1,7 +1,7 @@
 const emgEditions = [
     { id: "all", nome: "Histórico EMG", estado: "Todas as edições" },
     { id: "fm26", nome: "FM26", estado: "Edição concluída" },
-    { id: "fm27", nome: "FM27", estado: "À espera do primeiro sorteio" }
+    { id: "fm27", nome: "FM27", estado: leagues.some(league => league.editionId === "fm27") ? "Liga Dinamarquesa" : "À espera do primeiro sorteio" }
 ];
 
 function getEditionLeagues(editionId) {
@@ -66,7 +66,10 @@ function getHistoryTitleDecision(league) {
         played.push(fixture);
         const rows = buildStandingsFromFixtures(played, teams);
         const leader = rows.find((row) => row.equipa === champion.equipa);
-        if (rows.every((row) => row === leader || leader.pts > row.pts + (scheduled.get(row.equipa) - row.j) * 3)) {
+        const contenders = league.split && played.length >= 132
+            ? rows.filter(row => league.regularRows.some(team => team.pos <= 6 && team.equipa === row.equipa))
+            : rows;
+        if (contenders.every((row) => row === leader || leader.pts > row.pts + (scheduled.get(row.equipa) - row.j) * 3)) {
             return { league, fixture, champion };
         }
     }
@@ -77,7 +80,7 @@ function buildEditionRetrospective(editionId) {
     const competitions = getEditionLeagues(editionId);
     const matches = getEditionFixtures(editionId);
     const humanMatches = matches.filter((match) => match.homeCoach || match.awayCoach);
-    const surprises = competitions.filter((league) => !league.torneio).flatMap((league) => league.tabela
+    const surprises = competitions.filter((league) => !league.torneio && league.status === "completed").flatMap((league) => league.tabela
         .filter((team) => team.jogador && Number.isFinite(team.prevista) && Number.isFinite(team.pos))
         .map((team) => ({ league, team, gain: team.prevista - team.pos })));
     const bestGain = Math.max(0, ...surprises.map((entry) => entry.gain));

@@ -5,7 +5,7 @@ function renderSeasonHeader(league) {
     return `
         <nav class="season-links" aria-label="Secções da liga">
             <button type="button" onclick="jumpToSeasonSection('.league-calendar-card')">Calendário</button>
-            ${scottish ? `<button type="button" onclick="jumpToSeasonSection('.season-comparison')">Estatísticas</button>` : `<button type="button" onclick="jumpToSeasonSection('.season-market')">Transferências</button>`}
+            ${scottish ? `<button type="button" onclick="jumpToSeasonSection('.season-comparison')">Estatísticas</button>` : league.transfers?.length ? `<button type="button" onclick="jumpToSeasonSection('.season-transfers')">Transferências</button>` : ""}
             ${latest ? `<button type="button" onclick="jumpToSeasonSection('.season-press')">Notícias</button>` : ""}
         </nav>
         <div class="season-intro">
@@ -101,7 +101,7 @@ function renderSeasonSections(league) {
         ${renderLeagueAwards(league)}
         ${renderLeagueTeamOfYear(league)}
         ${league.transfers?.length ? `
-            <details class="season-market">
+            <details class="season-market season-transfers">
                 <summary>Transferências <span>${league.transfers.length} movimentos</span></summary>
                 ${renderLeagueTransfers(league)}
             </details>` : ""}
@@ -242,7 +242,7 @@ function setupLeagueSideStats(scope = document) {
 function renderLeague(leagueId) {
     let league = leagues.find((l) => l.id === leagueId);
     let panel = document.getElementById("leaguePanel");
-    const useSeasonLayout = ["croatia", "scotland"].includes(league.id);
+    const useSeasonLayout = league.countryId === "dinamarca" || ["croatia", "scotland"].includes(league.id);
     panel.releaseTree?.();
     panel.releaseTree = null;
     const sameLeague = panel.dataset.league === league.id;
@@ -272,15 +272,18 @@ function renderLeague(leagueId) {
             : "";
         let infState = entry.inf === "↑" ? "up" : entry.inf === "↓" ? "down" : "";
 
+        if (league.split && (entry.pos === 1 || entry.pos === 7)) {
+            rows += `<h3 class="season-group">${entry.pos === 1 ? "Grupo do campeão" : "Grupo de manutenção"}</h3>`;
+        }
         rows += `
             <div class="standings-row ${showForm ? "has-form" : ""} ${entry.zone ? `zone-${entry.zone}` : ""}">
-                <div class="standings-cell-center standings-pos" data-col="1">${entry.pos}</div>
+                <div class="standings-cell-center standings-pos" data-col="1">${league.countryId === "dinamarca" && !league.evolucao ? "—" : entry.pos}</div>
                 <div class="standings-cell-center standings-inf ${infState}" data-col="2">${entry.inf}</div>
                 <div class="standings-team" data-col="3">
                     <img class="standings-team-logo" src="${entry.logo}" alt="${entry.equipa}">
                     <div class="standings-team-stack">
                         <span class="standings-team-name">${entry.equipa}</span>
-                        <span class="standings-team-sub">Classificação Final</span>
+                        <span class="standings-team-sub">${isLive ? league.statusLabel : "Classificação Final"}</span>
                     </div>
                 </div>
                 ${playerMarkup}
@@ -292,7 +295,7 @@ function renderLeague(leagueId) {
                 <div class="standings-cell-center" data-col="10">${entry.gs}</div>
                 <div class="standings-cell-center" data-col="11">${entry.dg}</div>
                 <div class="standings-cell-center" data-col="12">${entry.pts}</div>
-                <div class="standings-cell-center" data-col="13">${entry.prevista}</div>
+                <div class="standings-cell-center" data-col="13">${entry.prevista ?? "—"}</div>
                 ${emgMarkup}
                 ${formMarkup}
             </div>
@@ -385,6 +388,10 @@ function renderLeague(leagueId) {
                         ${rows}
                     </div>
                 </div>
+                ${league.split ? `<details class="season-market">
+                    <summary>Classificação no fim da fase regular <span>22 jornadas</span></summary>
+                    <ol class="season-regular">${league.regularRows.map(row => `<li>${row.equipa} · ${row.pts} pts · DG ${row.dg}</li>`).join("")}</ol>
+                </details>` : ""}
                 ${useSeasonLayout && hasMatchRecords ? '<section class="season-records" hidden></section>' : ""}
             </div>
             ${isLive ? "" : `<aside class="league-bonuses-column">

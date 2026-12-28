@@ -36,9 +36,16 @@ Desktop review notes
 
 ### Denmark preseason
 
-The FM27 draw is available independently of the league list. Keep the 12 clubs in js/data/denmark.js. Copenhagen and Midtjylland are excluded from both modes. Select eight or nine coaches and either all ten eligible clubs or one club per coach. Simulations stay in memory. Every PNG uses the same layout without a simulation watermark. Only the live Discord ceremony counts. Enter its ordered coachId and club pairs in denmark.results before activating the league separately. Keep the official result accessible alongside simulations. Leave the historical jogadores roster unchanged.
+The FM27 draw is available independently of the league list. Keep the 12 clubs in js/data/denmark.js. Copenhagen and Midtjylland are excluded from both modes. Select eight or nine coaches and either all ten eligible clubs or one club per coach. Simulations stay in memory. Every PNG uses the same layout without a simulation watermark. Only the live Discord ceremony counts. Enter its ordered coachId and club pairs in denmark.results to activate the first season. Keep the official result accessible alongside simulations. Leave the historical jogadores roster unchanged.
 
 For Filipe Duarte and Rúben Rodrigues, use the filipe and ruben folders under assets-src/treinadores and register the converted card and profile filenames in coachAssetFiles.
+
+### Danish seasons
+
+- js/data/denmark/seasons.js builds three independent FM27 seasons (2026/27 through 2028/29). Only a recorded eight- or nine-coach draw opens season one. For each later season override clubs, assignments and predictions in its config, then set published after the previous season closes. The initial club lists for years two and three are templates. Do not edit the first draw to reflect promotions or coach changes.
+- In season-N-fixtures.js use createLeagueMatch with the correct year, chronological order, competition "Superliga" and numeric round 1–32. Use a separate round key and competition for each cup stage ("Taça…") or European play-off. Pair season-N-reports.js entries by fixtureKey. Each postponed replacement needs its own date and key.
+- The [2026/27 calendar](https://cms.superliga.dk/media/wx2hyvhr/datoplan-for%C3%A5r-2027.pdf) and [competition rules, sections 5 and 8](https://divisionsforeningen.dk/wp-content/uploads/2023/02/Turneringsregler-for-Herrer-2022-2023-F2023-endelig.pdf) inform the defaults. Check them against the FM save. After 132 played matches freeze positions 1–6 and 7–12 into two groups. Carry all statistics forward, play ten further rounds and close at 192 matches. Use regularOrder or finalOrder as full [team, points] snapshots for a confirmed FM tie-break when necessary. Alphabetical order is the display fallback after all sporting criteria.
+- predictions maps club names to preseason positions. Position scoring waits for results and all managed clubs' forecasts. Run node scripts/validate_denmark.js for the simulated seasons and node scripts/validate_history.js for published data.
 
 ## Identity metrics
 

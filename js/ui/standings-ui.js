@@ -5,7 +5,7 @@
 // todos de `tacas`, e calcPositionBonuses daria campeão e último a quem calhasse
 // ficar nas pontas da lista de equipas.
 function calcBonuses(league) {
-    if (league.torneio) return calcCupBonuses(league.tacas);
+    if (league.torneio || league.scoringReady === false) return calcCupBonuses(league.tacas);
     return [...calcCupBonuses(league.tacas), ...calcPositionBonuses(league.tabela)];
 }
 

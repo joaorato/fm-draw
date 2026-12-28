@@ -121,7 +121,7 @@ function resolveCoachMedia(coach) {
 }
 
 function getCoachStats(coach) {
-    if (coachStatsScope === "fm27") return null;
+    if (coachStatsScope !== "all") return buildCoachCareerStats(coach, coachStatsScope);
     return coachCareerStats[coach.id] || null;
 }
 
@@ -130,6 +130,7 @@ function renderCoachJourney(coach) {
         const team = league.tabela.find((entry) => entry.jogador === coach.nome);
         if (!team) return [];
         const result = league.id === "mundial" ? getWorldCupTeamStatus(team.equipa).texto
+            : league.countryId === "dinamarca" && !team.j ? "Por iniciar"
             : `${team.pos}.º lugar${league.status === "completed" ? "" : " · Em curso"}`;
         return `<li><img src="${escapeAttribute(team.logo || league.logo)}" alt="" loading="lazy"><div><span>${escapeAttribute(league.nome)} · ${escapeAttribute((league.editionId || "").toUpperCase())}</span><strong>${escapeAttribute(team.equipa)}</strong><small>${escapeAttribute(result)}</small></div></li>`;
     });
@@ -183,6 +184,10 @@ function renderCoachStatsMarkup(coach) {
 
 function renderCoachStatsWideMarkup(coach) {
     // As conquistas são globais: aparecem mesmo numa edição ainda sem jogos.
+    if (coachStatsScope === "fm27" && getCoachStats(coach)) {
+        return `<div class="profile-identity"><div id="coachRadars"></div>${renderCoachIdentityMarkup(coach)}</div>
+            <div id="coachFames"></div>${renderCoachAchievementsMarkup(coach)}`;
+    }
     if (coachStatsScope === "fm27") {
         return `<div id="coachFames"></div><div class="coach-modal-stats-empty edition-empty">Sem jogos nesta edição.</div>${renderCoachAchievementsMarkup(coach)}`;
     }

@@ -72,6 +72,7 @@ const standingsCriteria = {
     h2hPts: (a, b, ctx) => ctx.mini(b).pts - ctx.mini(a).pts,
     h2hDg: (a, b, ctx) => ctx.mini(b).dg - ctx.mini(a).dg,
     h2hGm: (a, b, ctx) => ctx.mini(b).gm - ctx.mini(a).gm,
+    h2hAwayGoals: (a, b, ctx) => ctx.awayGoals(b) - ctx.awayGoals(a),
     equipa: (a, b) => a.equipa.localeCompare(b.equipa)
 };
 
@@ -88,6 +89,10 @@ function sortTiedGroup(group, chain, fixtures, isLeagueMatch, leagueName) {
     let names = group.map((row) => row.equipa);
     let miniTable = null;
     let ctx = {
+        awayGoals(row) {
+            return fixtures.reduce((sum, f) => sum + (f.away === row.equipa && names.includes(f.home)
+                && isLeagueMatch(f) && getFixtureOutcome(f, f.away) ? f.awayGoals : 0), 0);
+        },
         mini(row) {
             if (!miniTable) {
                 miniTable = new Map(buildStandingsFromFixtures(fixtures, names, {

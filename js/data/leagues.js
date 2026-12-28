@@ -1,4 +1,5 @@
 const leagues = [
+    ...denmarkSeasons.filter(season => season.published).reverse(),
     {
         id: "mundial",
         championArtwork: "assets/logos/trophy_cabinet/worldcup/FIFA_World_Cup_Trophy.webp",

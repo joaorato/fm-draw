@@ -1,0 +1,2 @@
+const denmarkSeason1Fixtures = [
+];

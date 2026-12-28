@@ -106,7 +106,7 @@ function scrollLeagueCalendarToGroup(groupKey) {
 }
 
 function renderLeagueCalendar(league) {
-    if (["croatia", "scotland", "mundial"].includes(league.id)) return renderSeasonCalendar(league);
+    if (league.countryId === "dinamarca" || ["croatia", "scotland", "mundial"].includes(league.id)) return renderSeasonCalendar(league);
     if (!league.fixtures?.length) return "";
     let groups = getLeagueCalendarGroups(league);
     let selectedRound = activeLeagueCalendarRound[league.id] || "all";
@@ -187,7 +187,7 @@ function renderSeasonFixture(league, fixture) {
     return `
         <div class="season-game" data-fixture-key="${escapeAttribute(fixture.fixtureKey)}">
             ${open}
-            <div class="season-date">${fixture.date}<small>${fixture.competition}</small></div>
+            <div class="season-date">${fixture.date}<small>${league.cupLogo && fixture.competition.startsWith("Taça") ? `<img class="season-cup-logo" src="${league.cupLogo}" alt="">` : ""}${fixture.groupLabel || fixture.competition}</small></div>
             <div class="season-pair">
                 ${renderLeagueTeamName(league, home, homeGoals > awayGoals || fixture.winner === "home" ? "winner" : "")}
                 <strong>${score}</strong>
@@ -232,7 +232,7 @@ function renderSeasonCalendar(league, coach = "") {
                 ${groups.map(g => `<section data-calendar-group="${escapeAttribute(g.key)}">
                     <h3>${escapeAttribute(g.label)}</h3>
                     ${g.matches.map(f => renderSeasonFixture(league, f)).join("")}
-                </section>`).join("") || "<p>Sem jogos para este treinador.</p>"}
+                </section>`).join("") || (coach ? "<p>Sem jogos para este treinador.</p>" : "<p>Calendário por anunciar.</p>")}
             </div>
         </section>`;
 }

@@ -10,13 +10,18 @@ function getCoachCompetitionContext(leagueId, coachName) {
     return `${coachCompetitionNames[leagueId] || league?.nome || leagueId}${team ? ` · ${team.equipa}` : ""}`;
 }
 
-function buildCoachCareerStats(coach) {
-    const base = coachStats[coach.id];
-    if (!base) return null;
-    const stats = { ...base };
+function buildCoachCareerStats(coach, edition = "all") {
+    const base = edition === "fm27" ? null : coachStats[coach.id];
+    const stats = base ? { ...base } : {
+        "Jogos Disputados": 0, "Jogos Vencidos": 0, "Jogos Empatados": 0, "Jogos Perdidos": 0,
+        "Golos Marcados": 0, "Golos Sofridos": 0, "Diferença de Golos": 0, "% de Vitórias": "0%",
+        "Taças": 0, "Vit. na Liga": 0, "Promoções": 0, "Despromoções": 0
+    };
     const resultLabels = { V: "Jogos Vencidos", E: "Jogos Empatados", D: "Jogos Perdidos" };
 
-    for (const league of leagues.filter((entry) => entry.id === "croatia" || entry.id === "mundial")) {
+    for (const league of leagues) {
+        if (edition !== "all" && league.editionId !== edition) continue;
+        if (league.id !== "croatia" && league.id !== "mundial" && league.countryId !== "dinamarca") continue;
         const team = league.tabela.find((entry) => entry.jogador === coach.nome);
         if (!team) continue;
 
@@ -40,6 +45,7 @@ function buildCoachCareerStats(coach) {
         }
     }
 
+    if (!base && !stats["Jogos Disputados"]) return null;
     stats["Diferença de Golos"] = stats["Golos Marcados"] - stats["Golos Sofridos"];
     stats["% de Vitórias"] = `${stats["Jogos Disputados"] ? Math.floor(stats["Jogos Vencidos"] / stats["Jogos Disputados"] * 100) : 0}%`;
     return stats;

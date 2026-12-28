@@ -1,0 +1,2 @@
+const denmarkSeason2Reports = [
+];

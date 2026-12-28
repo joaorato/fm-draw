@@ -31,6 +31,7 @@ function getRaceTeamColor(league, equipa) {
 }
 
 function getLeagueRaceHistory(league) {
+    if (league.evolucao?.history) return league.evolucao.history;
     if (raceHistoryCache[league.id]) return raceHistoryCache[league.id];
 
     let config = league.evolucao;
