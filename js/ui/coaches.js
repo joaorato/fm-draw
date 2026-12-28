@@ -640,6 +640,11 @@ function fitNarrativeNames(scope = document) {
     });
 }
 
+function getCoachPhotoPosition(coach, photoPath) {
+    let file = photoPath.split("/").pop();
+    return coach.profilePhotoPositions?.[file] || "center";
+}
+
 function renderCoachModal(coach) {
     let initials = coach.nome.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
     let mediaAssets = resolveCoachMedia(coach);
@@ -647,11 +652,12 @@ function renderCoachModal(coach) {
     const images = mediaAssets.profilePhotos.filter(src => src !== backstage);
     document.getElementById("coachCount").textContent = "Treinador　" + String(getCoachIndex(coach.id) + 1).padStart(2, "0") + " / " + String(coachProfiles.length).padStart(2, "0");
     document.getElementById("coachTag").textContent = "Liga EMG　 /　 " + coach.nome;
+    let imagePositions = Object.fromEntries(images.map((image) => [image, getCoachPhotoPosition(coach, image)]));
     let media = images.length
         ? `
             <div class="coach-modal-gallery" data-photo-index="0">
                 ${images.length > 1 ? `<button class="coach-modal-photo-nav prev" type="button" aria-label="Foto anterior de ${coach.nome}">‹</button>` : ""}
-                <img src="${images[0]}" alt="${coach.nome}" class="coach-card-photo coach-modal-photo-main" draggable="false">
+                <img src="${images[0]}" alt="${coach.nome}" class="coach-card-photo coach-modal-photo-main" style="object-position: ${imagePositions[images[0]]};" draggable="false">
                 ${images.length > 1 ? `<button class="coach-modal-photo-nav next" type="button" aria-label="Foto seguinte de ${coach.nome}">›</button>` : ""}
             </div>
         `
@@ -660,8 +666,9 @@ function renderCoachModal(coach) {
     let mediaEl = document.getElementById("coachModalMedia");
     mediaEl.innerHTML = media + '<span class="photo-count"></span>' + (backstage ? '<button class="backstage">Bastidores ↗</button>' : "");
     if (backstage) mediaEl.querySelector(".backstage")?.addEventListener("click", () => openPhotoLightbox(backstage, coach.nome));
-    if (images.length) updateCoachPhotoCount(mediaEl, 0, images.length);
+    if (images.length) frameCoachPhoto(mediaEl, images[0], 0, images.length);
     mediaEl.dataset.images = JSON.stringify(images);
+    mediaEl.dataset.imagePositions = JSON.stringify(imagePositions);
     document.getElementById("coachModalJourney").innerHTML = renderCoachJourney(coach);
     const overview = document.getElementById("coachOverview");
     overview.innerHTML = renderCoachOverview(coach);
@@ -874,10 +881,13 @@ function setupCoachModalGallery() {
     if (!image) return;
 
     let images = [];
+    let imagePositions = {};
     try {
         images = JSON.parse(mediaEl.dataset.images || "[]");
+        imagePositions = JSON.parse(mediaEl.dataset.imagePositions || "{}");
     } catch (_) {
         images = [];
+        imagePositions = {};
     }
     image.addEventListener("click", () => {
         openPhotoLightbox(image.src, image.alt);
@@ -891,7 +901,8 @@ function setupCoachModalGallery() {
             gallery.dataset.photoIndex = String(nextIndex);
         }
         image.src = images[nextIndex];
-        updateCoachPhotoCount(mediaEl, nextIndex, images.length);
+        frameCoachPhoto(mediaEl, images[nextIndex], nextIndex, images.length);
+        image.style.objectPosition = imagePositions[images[nextIndex]] || "center";
     }
 
     prevTrigger?.addEventListener("click", (event) => {

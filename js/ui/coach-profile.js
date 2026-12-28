@@ -22,7 +22,10 @@ function stepCoachGallery(direction) {
     rail.scrollBy({ left: direction * (width + 16), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 }
 
-function updateCoachPhotoCount(media, index, length) {
+function frameCoachPhoto(media, src, index, length) {
+    const [size, offset] = coachPhotoFrames[src] || [110, 50];
+    media.style.setProperty?.("--size", size + "%");
+    media.style.setProperty?.("--offset", -offset + "%");
     const counter = media.querySelector(".photo-count");
     if (counter) counter.textContent = String(index + 1).padStart(2, "0") + " / " + String(length).padStart(2, "0");
 }

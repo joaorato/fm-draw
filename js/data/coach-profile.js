@@ -172,6 +172,149 @@ function evaluateTableFames(league) {
     return results;
 }
 
+const coachPhotoFrames = {
+    "assets/treinadores/goncalo/zepjobes_taca.webp": [
+        125,
+        60
+    ],
+    "assets/treinadores/goncalo/goncalo_profile.webp": [
+        200,
+        50
+    ],
+    "assets/treinadores/goncalo/goncalo_profile2.webp": [
+        124,
+        50
+    ],
+    "assets/treinadores/goncalo/goncalo_profile3.webp": [
+        187,
+        50
+    ],
+    "assets/treinadores/goncalo/goncalo_profile4.webp": [
+        335,
+        50
+    ],
+    "assets/treinadores/goncalo/goncalo_profile5.webp": [
+        105,
+        50
+    ],
+    "assets/treinadores/goncalo/goncalo_profile6.webp": [
+        220,
+        54
+    ],
+    "assets/treinadores/goncalo/zeprijeka2_profile.webp": [
+        230,
+        50
+    ],
+    "assets/treinadores/rato/rato_profile.webp": [
+        365,
+        50
+    ],
+    "assets/treinadores/rato/rato_profile2.webp": [
+        140,
+        59
+    ],
+    "assets/treinadores/rato/rato_profile5.webp": [
+        125,
+        50
+    ],
+    "assets/treinadores/rato/rato_profile6.webp": [
+        123,
+        48
+    ],
+    "assets/treinadores/chico/chico_profile.webp": [
+        117,
+        50
+    ],
+    "assets/treinadores/chico/chico_profile2.webp": [
+        112,
+        50
+    ],
+    "assets/treinadores/chico/chico_profile3.webp": [
+        122,
+        50
+    ],
+    "assets/treinadores/nabais/nabais_profile_png.webp": [
+        184,
+        50
+    ],
+    "assets/treinadores/nabais/nabais_profile1.webp": [
+        350,
+        50
+    ],
+    "assets/treinadores/nabais/nabais_profile2.webp": [
+        191,
+        50
+    ],
+    "assets/treinadores/gamy/gamy_profile.webp": [
+        171,
+        50
+    ],
+    "assets/treinadores/gamy/gamy_profile2.webp": [
+        135,
+        50
+    ],
+    "assets/treinadores/gamy/gamy_profile3.webp": [
+        174,
+        50
+    ],
+    "assets/treinadores/gamy/gamy_profile4.webp": [
+        190,
+        50
+    ],
+    "assets/treinadores/painatal/painatal_profile.webp": [
+        350,
+        50
+    ],
+    "assets/treinadores/painatal/painatal_profile1.webp": [
+        210,
+        50
+    ],
+    "assets/treinadores/painatal/painatal_profile2.webp": [
+        195,
+        50
+    ],
+    "assets/treinadores/painatal/painatal_profile3.webp": [
+        146,
+        50
+    ],
+    "assets/treinadores/cardoso/cardoso_profile.webp": [
+        154,
+        50
+    ],
+    "assets/treinadores/cardoso/cardoso2_profile.webp": [
+        186,
+        50
+    ],
+    "assets/treinadores/cardoso/cardoso_profile4.webp": [
+        135,
+        50
+    ],
+    "assets/treinadores/cardoso/cardoso_profile5.webp": [
+        140,
+        50
+    ],
+    "assets/treinadores/hugo/hugo_profile.webp": [
+        100,
+        50
+    ],
+    "assets/treinadores/hugo/hugo_profile2.webp": [
+        113,
+        50
+    ],
+    "assets/treinadores/hugo/hugo_profile3.webp": [
+        115,
+        50
+    ],
+    "assets/treinadores/hugo/hugo_profile4.webp": [
+        179,
+        50
+    ],
+    "assets/treinadores/hugo/hugo_profile5.webp": [
+        143,
+        50
+    ]
+};
+
 // Championship reports only. Each axis uses its own eligible observations.
 const radarLabels = [
     ["Criação", "xG a favor por jogo"], ["Precisão", "Remates à baliza / remates", "%"],
