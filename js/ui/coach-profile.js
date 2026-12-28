@@ -281,11 +281,16 @@ function renderFameCollection(coach) {
             ${negative.length ? `<section class="fame-unlucky"><h4 class="fame-kind">Infortúnios · ${negative.length}</h4>${grid(negative)}</section>` : ""}
         </section>`;
     }).join("");
+    const collectionHint = "Mostra os Feitos e Infortúnios deste treinador por competição, da mais recente à mais antiga.";
+    const catalogHint = "Mostra os Feitos por categoria, incluindo os que faltam desbloquear, e os critérios de cada um. Só aparecem os Infortúnios que este treinador já teve.";
+    const hint = catalog ? catalogHint : collectionHint;
+    const destinationHint = catalog ? collectionHint : catalogHint;
+    const tooltip = text => `<template class="standings-tooltip-template"><span class="fame-origin-tip" role="tooltip">${text}</span></template>`;
     return `<div class="fame-filters">
-        <h3>${catalog ? "Catálogo" : "Coleção"}</h3>
+        <h3 class="fame-info" tabindex="0" aria-description="${hint}">${catalog ? "Catálogo" : "Coleção"} <span aria-hidden="true">ⓘ</span>${tooltip(hint)}</h3>
         ${select([["all",catalog ? "Todas as categorias" : "Todas as competições"],...options],fameScope,"scope",catalog ? "Categoria" : "Competição")}
         ${select([[-1,"Todas as raridades"],[0,"Normal"],[1,"Raro"],[2,"Lendário"]],fameLevel,"level","Raridade")}
-        <button type="button" data-filter="list" onclick="filterFame('list','${catalog ? "won" : "all"}')">${catalog ? "← Coleção" : "Ver catálogo →"}</button>
+        <button type="button" class="fame-info" data-filter="list" aria-description="${destinationHint}" onclick="filterFame('list','${catalog ? "won" : "all"}')">${catalog ? "← Coleção" : "Ver catálogo →"}${tooltip(destinationHint)}</button>
     </div>
     ${sections || "<p>Sem achievements para esta seleção.</p>"}`;
 }
@@ -299,8 +304,10 @@ function filterFame(field, value) {
         fameLevel = -1;
     }
     const root = document.getElementById("coachFames");
+    const restoreFocus = field !== "list" || document.activeElement?.matches(":focus-visible");
+    removeStandingsTooltip();
     root.innerHTML = renderFameCollection(getCoachById(selectedCoachId));
-    root.querySelector(`[data-filter="${field}"]`)?.focus({ preventScroll: true });
+    if (restoreFocus) root.querySelector(`[data-filter="${field}"]`)?.focus({ preventScroll: true });
 }
 
 function switchStory(button, section) {

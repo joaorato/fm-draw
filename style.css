@@ -10771,7 +10771,8 @@ body:has(.fame-story[open]) { overflow:hidden; }
         .profile-fame .fame-art { opacity:.58; }
     }
     #coachFames .profile-fame.main h3 { font-size:clamp(28px,3vw,46px); color:var(--tone); }
-    .fame-filters h3 { margin-right:auto; }
+    .fame-filters h3 { margin-right:auto; cursor:help; }
+    .fame-filters h3 span { color:var(--ice); font:16px/1 "Segoe UI Symbol",sans-serif; vertical-align:middle; }
     :is(.fame-filters,.career-head) h3::before, .coach-stats-section-title::before { content:"/ "; color:var(--ice); }
     #coachRadars .profile-tools { justify-content:space-between; }
     .profile-fame.main.level-2 { background:radial-gradient(ellipse at 86% 30%,#91734355,transparent 60%),linear-gradient(115deg,#182035,#0a1429); }
