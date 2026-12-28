@@ -13,12 +13,7 @@ const coachProfiles = [
         descricao: "Sou José Empregos. No futebol, chamam-me Zép Jóbes — e não é por estética, é por impacto. Enquanto muitos seguem ideias, eu crio-as. Enquanto outros estudam tendências, eu pergunto-me quanto tempo vão demorar até copiarem as minhas. Comecei onde todos começam: em baixo. A diferença é que eu nunca achei que pertencesse lá. No Real de Massamá, percebi rapidamente que a formação tinha um pequeno problema: era demasiado pequena para o meu talento. Ultrapassei etapas cedo demais, subi depressa demais e deixei para trás treinadores que ainda hoje devem estar a tentar perceber o que aconteceu. Não era arrogância. Era apenas uma avaliação extremamente precisa das minhas próprias capacidades.\n\nDepois veio o estágio com Pep Guardiola. Oficialmente, fui lá para aprender. Na prática, gosto de pensar que houve uma troca de conhecimentos bastante desequilibrada. Guardiola viu em mim aquilo que o resto do futebol demorou a perceber: inevitabilidade. Foi então que apareceu o Aberdeen. Disseram que era cedo. Disseram que não tinha experiência. Disseram que o futebol escocês me ia pôr no meu lugar. Tinham razão numa coisa: encontrei o meu lugar. No pódio. Duas taças. Foi aí que nasceu o nome que ainda hoje me acompanha: “O Predador de Taças.” Porque quando chega o mata-mata, enquanto outros treinadores sentem pressão, eu sinto familiaridade. Uns preparam penáltis. Outros preparam discursos. Eu preparo espaço na vitrine.\n\nAgora estou na Croácia. Há quem diga que foi um passo atrás na carreira. Acho curioso. Dizem sempre que um campeonato é pequeno antes de eu chegar. Depois, se tudo correr normalmente, chamam-lhe revolução. Não vim para a Croácia aprender o campeonato. Vim ensinar o campeonato a lidar comigo. Eu não sigo tendências. Eu começo-as. Eu não me adapto ao jogo. O jogo adapta-se a mim. Não sou apenas um treinador. Sou o padrão que os outros tentam alcançar. Eu sou Zép Jóbes.",
         destaque: "\"O que gosto mais do que ganhar taças? Ganhar outra e explicar que não foi sorte.\"",
         assetFolder: "goncalo",
-        profilePhoto: "zepjobes_taca.webp",
-        profilePhotoPositions: {
-            "goncalo_profile3.webp": "50% 14%",
-            "goncalo_profile5.webp": "50% 0%",
-            "zepjobes_taca.webp": "64% top"
-        }
+        profilePhoto: "zepjobes_taca.webp"
     },
     {
         id: "rato",
@@ -47,11 +42,7 @@ const coachProfiles = [
         cargo: "Prodígio milagreiro",
         descricao: "Vim de uma aldeia tão pequena que até as ovelhas ficavam aborrecidas. Em criança, treinava a correr atrás de galinhas e a discutir com uma baliza que estava sempre torta. De alguma forma, à base de teimosia, táticas duvidosas e litros absurdos de chá, acabei na Escócia como treinador de alto nível. Ainda hoje ninguém percebe muito bem como.\n\nE aqui estou eu, a gritar instruções à chuva como se tivesse nascido para isto — a prova de que se pode sair do nada e chegar a algum lado… mesmo sem fazer grande ideia do que se está a fazer.",
         destaque: "\"Um pastor não escolhe o rebanho… mas escolhe até onde ele pode chegar.\"",
-        assetFolder: "nabais",
-        profilePhotoPositions: {
-            "nabais_profile_png.webp": "50% 8%",
-            "nabais_profile2.webp": "50% 8%"
-        }
+        assetFolder: "nabais"
     },
     {
         id: "gamy",
@@ -61,12 +52,7 @@ const coachProfiles = [
         tag: "Traz confiança, trash talk e vontade real de transformar qualquer sorteio numa storyline.",
         descricao: "Sou o Gamy Chambelito, nascido no Entroncamento, onde dei os primeiros passos no futebol — ainda longe dos holofotes, mas já com uma personalidade impossível de ignorar.\n\nDepois de me destacar a nível local, dei o salto para Leiria, onde comecei a chamar a atenção pela minha leitura de jogo e, sobretudo, pela forma como ajusto equipas durante as partidas. Mas nunca fui de ficar confortável: a ambição levou-me mais longe e emigrei para a Bélgica, onde assumi os sub-23 do Royal Saint-Gilloise.\n\nFoi aí que comecei realmente a construir o meu nome. Entre resultados consistentes e um estilo comunicativo provocador, conquistei jogadores e dirigentes — muito também pela minha capacidade negocial, assumindo um papel ativo nas transferências.\n\nEsse impacto abriu-me as portas do Dundee United. Entrei forte, com uma identidade clara: intensidade, ajustes táticos constantes e muito “trash talk” para mexer com qualquer adversário.\n\nMas nem tudo foi perfeito. Uma fase pessoal complicada afetou a minha ética de trabalho, refletindo-se nos resultados e acabando por levar à minha saída após uma época abaixo do esperado.\n\nAgora, procuro redenção na Liga Croata. Quero relançar a minha carreira e provar que o meu talento nunca desapareceu. Ainda não se sabe que clube vou liderar — mas uma coisa é certa: onde eu chegar, vou deixar marca.\n\nCarismático, provocador e mestre nas negociações — dentro ou fora de campo, nunca passo despercebido.",
         destaque: "\"Se não ganhamos no campo, ganhamos na negociação.\"",
-        assetFolder: "gamy",
-        profilePhotoPositions: {
-            "gamy_profile.webp": "50% 16%",
-            "gamy_profile3.webp": "50% 6%",
-            "gamy_profile4.webp": "50% 11%"
-        }
+        assetFolder: "gamy"
     },
     {
         id: "painatal",
@@ -75,12 +61,7 @@ const coachProfiles = [
         cargo: "O Desertor de serviço",
         descricao: "Houve uma altura em que me chamavam de tudo… menos vencedor. Sou o Pai Natal, treinador guineense conhecido não pelas vitórias, mas pela minha criatividade no fracasso.\n\nA minha carreira começou depois de perder uma aposta. Disse que conseguia treinar melhor do que qualquer um — alguém respondeu: “Duvido.” No dia seguinte, já estava de apito ao pescoço… e sem plano nenhum.\n\nNos primeiros jogos, a minha equipa inovava: ninguém sabia bem em que posição jogava. O guarda-redes aparecia no ataque, o avançado defendia cantos… e eu chamava a isso “futebol imprevisível”. Perdíamos sempre, mas confundíamos tanto o adversário que, às vezes, até tinham pena de nós.\n\nMesmo assim, nunca desanimei. Dava palestras motivacionais do género:\n“Hoje podemos perder… mas vamos perder com estilo!”\n\nE, contra todas as probabilidades, comecei a subir na carreira. Porquê? Porque os clubes achavam que ninguém podia ser tão mau — devia ser estratégia avançada.\n\nUm dia, ganhei um jogo… porque o outro treinador faltou. Fui promovido.\n\nHoje, sou um nome conhecido nas ruas da Croácia — não porque me queiram, mas porque ninguém quer ficar comigo. Dizem que sou um fenómeno: o único treinador que nunca acabou uma época.\n\nE quando me perguntam qual é o segredo do sucesso, respondo sempre:\n“Persistência… e um bocado de sorte… principalmente a sorte.”",
         destaque: "\"Vencer é opcional, perder é mandatório.\"",
-        assetFolder: "painatal",
-        profilePhotoPositions: {
-            "painatal_profile1.webp": "50% 10%",
-            "painatal_profile2.webp": "50% 4%",
-            "painatal_profile3.webp": "50% 7%"
-        }
+        assetFolder: "painatal"
     },
     {
         id: "cardoso",
@@ -90,11 +71,7 @@ const coachProfiles = [
         
         descricao: "Desde pequeno, no Cacém, o futebol nunca foi só um jogo. Era refúgio, rotina, identidade. Cresci a jogar em pelados, bolas gastas e sonhos grandes demais para o tamanho da cidade. Como muitos miúdos, quis ser jogador. E fui, durante anos lutei, treinei, sacrifiquei. Mas no fundo, havia sempre outra voz. Eu não queria só jogar, queria perceber o jogo.\n\nQuando a carreira de jogador começou a perder força, não foi o fim. Foi o início. Tirei cursos, estudei tática, analisei jogos até altas horas. Enquanto outros viam futebol, eu desmontava-o.\n\nA oportunidade surgiu longe de casa, no Heart of Midlothian. O primeiro grande salto, a primeira prova real. Mas o futebol não perdoa romantismos. A época foi um desastre. Resultados maus, balneário instável, decisões que hoje sei que tomaria de forma diferente. Foi duro. Muito duro. Houve dúvidas, houve críticas, houve noites em que pensei desistir.\n\nAgora surge um novo capítulo na Croácia. Não é um passo atrás, é um recomeço consciente. Um sítio onde posso reconstruir, aplicar tudo o que aprendi, errar menos e crescer mais.\n\nPorque o sonho nunca foi só jogar futebol.",
         destaque: "\" Defender? O que é isso?\"",
-        assetFolder: "cardoso",
-        profilePhotoPositions: {
-            "cardoso_profile.webp": "50% 18%",
-            "cardoso2_profile.webp": "50% 8%"
-        }
+        assetFolder: "cardoso"
     },
     {
         id: "hugo",
@@ -104,12 +81,7 @@ const coachProfiles = [
         
         descricao: "Não nasci treinador… acho que virei por acidente.\n\nLembro-me perfeitamente: estava numa aula de educação física, mais preocupado em não me cansar muito, quando olho para um grupo de miúdos a jogar. E não era um jogo qualquer — aquilo parecia futebol a sério, com passes, entreajuda, espírito de equipa… quase digno de FC Barcelona. Foi aí que pensei: “Espera… isto até é bonito.”\n\nO mais irónico? Na altura, eu era campeão em França… mas em voleibol. Saltava mais do que corria, e sinceramente dava menos trabalho. Mas a verdade é que o futebol sempre esteve ali, a puxar por mim.\n\nSou benfiquista daqueles a sério, dos que sofrem mais do que celebram. O sonho? Um dia treinar o SL Benfica… mesmo sabendo que isso vem com um pacote completo de pressão, nervos e anos de vida perdidos.\n\nDecidi complicar a minha vida e mudei-me para o futebol. Passei pelo Falkirk FC, na Escócia, onde fiz uma excelente época — e onde, entre nós, ainda estou a tentar perceber metade do que dizem.\n\nHoje sou treinador de futebol. Não sei se foi a decisão mais fácil… mas de certeza foi a mais divertida.",
         destaque: "\" O meu streamer é melhor que o teu.\"",
-        assetFolder: "hugo",
-        profilePhotoPositions: {
-            "hugo_profile2.webp": "50% 64%",
-            "hugo_profile5.webp": "50% 26%",
-            "hugo_profile3.webp": "50% 30%"
-        }
+        assetFolder: "hugo"
     },
     {
         id: "filipe",
@@ -123,10 +95,6 @@ const coachProfiles = [
         id: "ruben",
         nome: "Rúben Rodrigues",
         assetFolder: "ruben",
-        profilePhotoPositions: {
-            "ruben_profile.webp": "50% 4%",
-            "ruben_profile2.webp": "50% 4%"
-        },
         cargo: "Treinador",
         descricao: "Chamo-me Rúben Rodrigues, tenho 1,25 m e desde muito cedo percebi que o meu futuro no futebol passaria pelo banco.\n\nSou um treinador bastante exigente. Gosto de equipas com mobilidade, intensidade e, acima de tudo, jogadores que deem as pernas pelo clube. É algo que valorizo particularmente.\n\nPrivilegio um futebol vertical, com transições rápidas e muita liberdade de movimentos. Detesto jogadores que ficam parados a olhar para o jogo. Para isso já cá estou eu.\n\nConsidero-me um treinador bastante próximo dos jogadores, sobretudo dos escalões de formação, com quem consigo manter uma conversa olhos nos olhos.\n\nTenho plena consciência das dificuldades que vou encontrar ao longo desta caminhada, sendo a primeira delas o acesso ao balneário visitante.\n\nVenho para a Liga EMG com muita ambição, vontade de vencer e uma autonomia de aproximadamente 35 quilómetros.",
         destaque: "O céu é o limite. As escadas também."

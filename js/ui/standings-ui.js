@@ -49,11 +49,15 @@ function rankPlayers(entries, campo, campoPos) {
 
 // Duas leituras da mesma tabela: só o que está fechado, e o mesmo mais a época
 // em curso projectada. A seta de cada jogador é a diferença entre as duas.
-function buildGeneralStandings(editionLeagues = leagues) {
+function buildGeneralStandings(editionLeagues = leagues, includeAllCoaches = editionLeagues === leagues) {
     let concluidas = buildLeagueBreakdown((league) => league.status === "completed", editionLeagues);
     let projecao = buildLeagueBreakdown((league) => league.status !== "completed", editionLeagues);
 
-    let entries = [...new Set([...Object.keys(concluidas), ...Object.keys(projecao)])].map((jogador) => ({
+    const names = new Set([...Object.keys(concluidas), ...Object.keys(projecao)]);
+    if (includeAllCoaches && editionLeagues.length) {
+        coachProfiles.forEach(coach => names.add(coach.nome));
+    }
+    const entries = [...names].map((jogador) => ({
         jogador,
         concluidas: sumBreakdown(concluidas[jogador]),
         projecao: sumBreakdown(projecao[jogador]),
@@ -318,7 +322,7 @@ function renderStandingsCoach(name) {
 function renderGeneralTable() {
     let scoreTable = document.getElementById("scoreTable");
     let editionLeagues = getEditionLeagues(getSelectedEdition());
-    let generalStandings = buildGeneralStandings(editionLeagues);
+    const generalStandings = buildGeneralStandings(editionLeagues, getSelectedEdition() === "all");
     let hasLiveLeague = editionLeagues.some((league) => league.status !== "completed");
     if (!editionLeagues.length) {
         scoreTable.className = "score-table general";

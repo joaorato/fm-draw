@@ -38,7 +38,8 @@ function buildCoachIdentity(coach, editionId) {
             const values = peers.map((entry) => rate(entry, trait.key));
             const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
             const deviation = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length);
-            return { ...trait, score: deviation ? (rate(totals, trait.key) - mean) / deviation : 0 };
+            const value = rate(totals, trait.key);
+            return { ...trait, value, mean, score: deviation ? (value - mean) / deviation : 0 };
         }).sort((a, b) => b.score - a.score)[0];
     }
     const rivals = coachProfiles.filter((entry) => entry.id !== coach.id).map((rival) => ({

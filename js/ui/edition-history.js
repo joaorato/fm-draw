@@ -1,4 +1,4 @@
-let selectedEditionId = leagues[0]?.editionId || "all";
+let selectedEditionId = "all";
 let lastDuel = null;
 let pendingCoach = "";
 let duelPinRight = false;
@@ -232,7 +232,7 @@ function renderFameNews(now = Date.now()) {
             <button type="button" data-coach="${escapeAttribute(coach.id)}" data-rule="${escapeAttribute(rule.id)}">Ver a descoberta no perfil de ${escapeAttribute(coach.nome)} →</button>
         </dialog>`;
     });
-    return `<section class="home-width fame-news" aria-label="Achievements descobertos">
+    return `<section class="home-width fame-news" aria-label="Descobertas do Legado">
         ${items.join("")}
         ${slides.length > 1 ? `<div class="fame-news-nav">
             <button type="button" aria-label="Notícia anterior" data-step="-1">‹</button>
@@ -314,16 +314,21 @@ function bindFameNews(root) {
 
 function openFameNews(coachId, ruleId) {
     openCoachModal(coachId);
-    fameScope = ruleId.split("-")[0];
+    fameScope = "all";
+    showAllFames = false;
+    fameLevel = -1;
     setCoachModalView("fames");
-    document.querySelector(`#coachFames [data-fame-id="${ruleId}"]`)?.scrollIntoView({ block: "nearest" });
+    const card = document.querySelector(`#coachFames [data-fame-id="${ruleId}"]`);
+    const group = card?.closest("details");
+    if (group) group.open = true;
+    card?.scrollIntoView({ block: "nearest" });
 }
 
 function renderEditionHome() {
     if (fameNewsTimer) clearInterval(fameNewsTimer);
     const root = document.getElementById("editionHome");
     const editionLeagues = getEditionLeagues("all");
-    const standings = buildGeneralStandings(editionLeagues);
+    const standings = buildGeneralStandings();
     if (!standings.length) {
         root.innerHTML = `<div class="edition-empty"><span class="history-kicker">Histórico EMG</span>
             <h1>O próximo capítulo está por escrever</h1>
