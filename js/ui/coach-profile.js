@@ -23,10 +23,10 @@ function stepCoachGallery(direction) {
 }
 
 function frameCoachPhoto(media, src, index, length) {
-    const [size, offset] = coachPhotoFrames[src] || [110, 50];
+    const [size, offset, minWidth = 100] = coachPhotoFrames[src] || [110, 50];
+    media.style.setProperty?.("--photo-min-width", minWidth + "%");
     media.style.setProperty?.("--size", size + "%");
     media.style.setProperty?.("--offset", -offset + "%");
-    media.style.setProperty?.("--back", 'url("' + src + '")');
     const counter = media.querySelector(".photo-count");
     if (counter) counter.textContent = String(index + 1).padStart(2, "0") + " / " + String(length).padStart(2, "0");
 }

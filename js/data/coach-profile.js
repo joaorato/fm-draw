@@ -186,7 +186,7 @@ const coachPhotoFrames = {
         50
     ],
     "assets/treinadores/goncalo/goncalo_profile3.webp": [
-        187,
+        100,
         50
     ],
     "assets/treinadores/goncalo/goncalo_profile4.webp": [
@@ -194,8 +194,9 @@ const coachPhotoFrames = {
         50
     ],
     "assets/treinadores/goncalo/goncalo_profile5.webp": [
-        105,
-        50
+        100,
+        50,
+        82
     ],
     "assets/treinadores/goncalo/goncalo_profile6.webp": [
         220,
@@ -227,26 +228,29 @@ const coachPhotoFrames = {
     ],
     "assets/treinadores/chico/chico_profile2.webp": [
         112,
-        50
+        50,
+        83
     ],
     "assets/treinadores/chico/chico_profile3.webp": [
         122,
         50
     ],
     "assets/treinadores/nabais/nabais_profile_png.webp": [
-        184,
-        50
+        100,
+        50,
+        74
     ],
     "assets/treinadores/nabais/nabais_profile1.webp": [
         350,
         50
     ],
     "assets/treinadores/nabais/nabais_profile2.webp": [
-        191,
-        50
+        100,
+        50,
+        76
     ],
     "assets/treinadores/gamy/gamy_profile.webp": [
-        171,
+        100,
         50
     ],
     "assets/treinadores/gamy/gamy_profile2.webp": [
@@ -254,11 +258,11 @@ const coachPhotoFrames = {
         50
     ],
     "assets/treinadores/gamy/gamy_profile3.webp": [
-        174,
+        100,
         50
     ],
     "assets/treinadores/gamy/gamy_profile4.webp": [
-        190,
+        100,
         50
     ],
     "assets/treinadores/painatal/painatal_profile.webp": [
@@ -266,24 +270,28 @@ const coachPhotoFrames = {
         50
     ],
     "assets/treinadores/painatal/painatal_profile1.webp": [
-        210,
-        50
+        100,
+        50,
+        91
     ],
     "assets/treinadores/painatal/painatal_profile2.webp": [
-        195,
+        100,
         50
     ],
     "assets/treinadores/painatal/painatal_profile3.webp": [
-        146,
-        50
+        100,
+        50,
+        85
     ],
     "assets/treinadores/cardoso/cardoso_profile.webp": [
-        154,
-        50
+        100,
+        50,
+        91
     ],
     "assets/treinadores/cardoso/cardoso2_profile.webp": [
-        186,
-        50
+        100,
+        50,
+        81
     ],
     "assets/treinadores/cardoso/cardoso_profile4.webp": [
         135,
@@ -298,7 +306,7 @@ const coachPhotoFrames = {
         50
     ],
     "assets/treinadores/hugo/hugo_profile2.webp": [
-        113,
+        100,
         50
     ],
     "assets/treinadores/hugo/hugo_profile3.webp": [
@@ -310,7 +318,7 @@ const coachPhotoFrames = {
         50
     ],
     "assets/treinadores/hugo/hugo_profile5.webp": [
-        143,
+        100,
         50
     ]
 };

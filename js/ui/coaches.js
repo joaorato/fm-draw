@@ -153,7 +153,7 @@ function setCoachStatsScope(scope) {
 
 function getCoachPhotoPosition(coach, photoPath) {
     let file = photoPath.split("/").pop();
-    return coach.profilePhotoPositions?.[file] || "center";
+    return coach.profilePhotoPositions?.[file] || "center top";
 }
 
 function renderCoachStatsMarkup(coach) {

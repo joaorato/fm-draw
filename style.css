@@ -10557,9 +10557,19 @@ body:has(.fame-story[open]) { overflow:hidden; }
     .coach-modal-role { color:var(--ice); margin-bottom:22px; }
     .coach-modal-media { position:absolute; inset:0 0 0 auto; width:64%; height:100%; min-height:0; border:0; border-radius:0; background:none; mask-image:linear-gradient(90deg,transparent,black 42%); }
     .coach-modal-media { overflow:hidden; isolation:isolate; }
-    .coach-modal-media:before { content:""; position:absolute; inset:0; background:var(--back) center 15% / cover; opacity:.5; filter:blur(20px); }
     .coach-modal-gallery { height:100%; width:100%; position:relative; mask-image:none; }
-    .coach-modal-photo-main { position:absolute; height:var(--size); width:auto; max-width:none; top:0; left:55%; transform:translateX(var(--offset)); object-fit:initial; mask-image:linear-gradient(90deg,transparent,black 14%,black 88%,transparent); }
+    .coach-modal-photo-main {
+        position:absolute;
+        height:var(--size);
+        width:auto;
+        min-width:var(--photo-min-width, 100%);
+        max-width:none;
+        top:0;
+        left:55%;
+        transform:translateX(var(--offset));
+        object-fit:cover;
+        mask-image:linear-gradient(90deg, transparent, #0002 5%, #000d 15%, black 20% 80%, #000d 85%, #0002 95%, transparent);
+    }
     .coach-modal-gallery:after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,#061225,transparent 29%); pointer-events:none; }
     .coach-modal-photo-nav, .photo-count, .backstage { position:absolute; z-index:3; top:auto; bottom:12px; right:22px; left:auto; transform:none; background:none; border:0; color:white; }
     .coach-modal-photo-nav.prev { right:158px; }

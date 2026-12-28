@@ -289,7 +289,7 @@ for (const [id, scope] of [["croatia", "croacia"], ["scotland", "escocia"]]) {
         .includes(r.id.slice("${scope}-".length))).flatMap(r => Object.keys(r.earned).map(c => r.id + "/" + c))`);
     assert.deepEqual(awards.map(a => scope + "-" + a.key + "/" + a.coachId).sort(), expected.sort());
 }
-assert.equal(run("getRankedCoaches().map(coach => coach.nome).join('|')"), run("buildGeneralStandings(leagues).map(entry => entry.jogador).join('|')"));
+assert.equal(run("getRankedCoaches().map(coach => coach.nome).join('|')"), run("buildGeneralStandings(leagues).map(entry => entry.jogador).concat('Filipe Duarte','Rúben Rodrigues').join('|')"));
 assert.equal(run("getAdjacentCoachId(getRankedCoaches()[0].id, 1)"), run("getRankedCoaches()[1].id"));
 
 // O percurso usa os clubes reais e o atalho abre o treinador no histórico.
@@ -371,7 +371,13 @@ for (const coach of run("coachProfiles")) {
     const all = run(`buildCoachIdentity(getCoachById('${coach.id}'), 'all')`);
     const fm26 = run(`buildCoachIdentity(getCoachById('${coach.id}'), 'fm26')`);
     assert.deepEqual(all.totals, fm26.totals);
-    assert.ok(all.fame && Number.isFinite(all.fame.score));
+    if (["filipe", "ruben"].includes(coach.id)) {
+        assert.equal(all.totals.matches, 0);
+        assert.equal(all.fame, null);
+        run(`openCoachModal('${coach.id}'); closeCoachModal()`);
+    } else {
+        assert.ok(all.fame && Number.isFinite(all.fame.score));
+    }
     assert.ok(all.totals.cleanSheets <= all.totals.matches);
     assert.ok(all.totals.wins + all.totals.draws <= all.totals.matches);
     for (const rival of [all.strongest, all.weakest].filter(Boolean)) assert.ok(rival.matches >= 5);
