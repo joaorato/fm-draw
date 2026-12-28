@@ -6519,7 +6519,9 @@ button:disabled {
 #drawView :is(.draw-skip,.wc-preview button) { color:#7bddff; background:transparent; border:0; cursor:pointer }
 #drawView button:hover { filter:brightness(1.13) }
 #table p { color:#9db6ce; font-size:14px }
+/* Os dois resultados de sorteio partilham: treinador em Oxanium, equipa em Cinzel dourado, linha sem ponto. */
 #table .draw-line { font-family:"Oxanium",sans-serif }
+#table .draw-line > span { color:var(--gold); font:700 .92em/1.15 "Cinzel",serif; letter-spacing:.7px; text-shadow:0 0 4px rgba(255,225,96,.38),0 0 10px rgba(255,210,68,.16) }
 .draw-line { display:grid; align-items:center; grid-template-columns:9% 12% 23% 10% 12% 34%; border-bottom:1px solid #264463; min-height:clamp(64px,8vh,86px); background:#09172b; font-size:clamp(15px,2vw,22px); text-align:left }
 .draw-line b { color:#ffda80; text-align:center }
 .draw-line i { height:1px; background:linear-gradient(90deg,transparent,#7bddff,transparent) }
@@ -6590,7 +6592,9 @@ button:disabled {
 #wcDrawSlot .roulette-item.name-item img{width:91px;height:85px;object-fit:cover;object-position:center 8%;clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)}
 #wcDrawSlot .roulette-item.winner{color:#ffda80;background:radial-gradient(ellipse at 50% 15%,#f8cb5c38,transparent 72%),#132542;box-shadow:inset 0 2px #ffda80,inset 0 -2px #ffda80,inset 1px 0 #ffda8090,inset -1px 0 #ffda8090}
 #wcDrawSlot .wc-result-table .row{border-radius:0;border:0;border-bottom:1px solid #264463;background:#0a1a31}
-#wcDrawSlot .wc-result-table :is(.table-player,.table-team-name){font-family:"Oxanium",sans-serif}
+#wcDrawSlot .wc-result-table .table-player{font:700 clamp(13px,2vw,22px)/1.2 "Oxanium",sans-serif;color:inherit;letter-spacing:0;text-transform:none;text-shadow:none}
+#wcDrawSlot .table-connector::before{background:linear-gradient(90deg,transparent,#7bddff,transparent)}
+#wcDrawSlot .table-connector::after{display:none}
 #wcDrawSlot .wc-result-table .table-player{display:flex;align-items:center;gap:12px;text-align:left}
 .wc-result-photo{height:56px;width:62px;object-fit:cover;object-position:center 8%;clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)}
 @media(max-width:650px){#wcDrawSlot .wc-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#wcDrawSlot .wc-group{padding:9px 6px}#wcDrawSlot .wc-group-owner{font-size:11px}#wcDrawSlot .wc-team{font-size:11px}#wcDrawSlot .wc-flag{width:18px;height:18px}.wc-result-photo{width:35px;height:44px}.wc-preview{flex-wrap:wrap}}
@@ -6603,7 +6607,7 @@ button:disabled {
     min-width:0;
 }
 #wcDrawSlot .wc-result-photo{display:block;object-position:50% 0}
-#wcDrawSlot .results-player-link{justify-self:start;overflow-wrap:anywhere}
+#wcDrawSlot .results-player-link{justify-self:start;overflow-wrap:anywhere;font:inherit;color:inherit;letter-spacing:0;text-transform:none}
 @media(max-width:850px){
     #wcDrawSlot .wc-result-table .table-player{width:100%;justify-self:start;grid-template-columns:35px minmax(0,1fr);gap:6px}
     #wcDrawSlot .wc-result-photo{width:35px;height:44px}
