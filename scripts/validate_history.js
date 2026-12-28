@@ -101,6 +101,14 @@ for (const id of ["editionHistory", "headToHead", "scoreTable"]) {
 }
 // Ligas e sorteios têm seletores próprios e não herdam um filtro invisível.
 assert.doesNotMatch(elements.get("leaguePanel").innerHTML, /próximo capítulo/);
+run("setActiveTab('draw', false)");
+const drawGallery = elements.get("drawSelector").innerHTML;
+assert.equal(drawGallery.match(/Ver resultado/g).length, 2);
+assert.match(drawGallery, /Liga Croata/);
+assert.match(drawGallery, /Mundial 2026/);
+assert.doesNotMatch(drawGallery, /Liga Escocesa/);
+assert.ok(!run("getDrawTrack('draw')"));
+run("setActiveTab('home', false)");
 assert.doesNotMatch(elements.get("drawSelector").innerHTML, /próximo capítulo/);
 assert.ok(run("getCoachStats(coachProfiles[0])"));
 run("setCoachStatsScope('fm27')");

@@ -46,11 +46,11 @@ function restoreMuteState() {
 let currentDrawTrack = "./assets/audio/ucl.mp3";
 
 function getDrawTrack(tab) {
-    return (tab || getTabFromHash()) === "draw" ? getActiveDraw().track : null;
+    return (tab || getTabFromHash()) === "draw" ? getActiveDraw()?.track : null;
 }
 
 function isDrawTabCompleted() {
-    return getActiveDraw().completed();
+    return getActiveDraw()?.completed() ?? true;
 }
 
 // O tab vem por argumento porque o setActiveTab chama isto antes do
@@ -174,9 +174,7 @@ function setActiveTab(tab, pushState) {
     }
 
     if (tab === "draw") {
-        // O renderDrawSelector mostra o sorteio escolhido e manda-o desenhar-se.
-        renderDrawSelector();
-        tryPlayDrawMusic(tab);
+        showDrawGallery();
     } else {
         let music = getMusicElement();
         if (music) {

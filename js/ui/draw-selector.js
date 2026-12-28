@@ -26,12 +26,29 @@ const draws = [
     }
 ];
 
-// Abre no sorteio que ainda falta fazer; se estiverem todos feitos, no mais
-// recente.
-let activeDrawId = (draws.find((draw) => !draw.completed()) || draws[draws.length - 1]).id;
+let activeDrawId = null;
+
+function showDrawGallery(restoreFocus = false) {
+    const previous = activeDrawId;
+    activeDrawId = null;
+    closeMainLeagueMenu();
+    getMusicElement()?.pause();
+    const selector = document.getElementById("drawSelector");
+    draws.forEach(draw => document.getElementById(draw.slot).classList.remove("active"));
+    selector.innerHTML = `<div class="league-album">
+        <small>Liga EMG</small>
+        <h2>Sorteios</h2>
+        ${draws.map(draw => {
+            const league = leagues.find(item => item.id === draw.id);
+            const subtitle = league.torneio ? "Seleções" : "Clubes · " + draw.statusLabel();
+            return competitionBand(league, subtitle, draw.completed() ? "Ver resultado" : "Abrir sorteio", "selectDraw");
+        }).join("")}
+    </div>`;
+    if (restoreFocus) selector.querySelector(`[data-competition="${previous}"]`)?.focus({preventScroll:true});
+}
 
 function getActiveDraw() {
-    return draws.find((draw) => draw.id === activeDrawId) || draws[draws.length - 1];
+    return draws.find((draw) => draw.id === activeDrawId);
 }
 
 function renderDrawSelector() {
@@ -59,6 +76,7 @@ function renderDrawSelector() {
     `).join("");
 
     selector.innerHTML = `
+        <button type="button" class="league-return" onclick="showDrawGallery(true)">← Todos os sorteios</button>
         <div class="league-main-select-wrap">
             <button class="league-main-select" type="button" onclick="toggleDrawMenu()" aria-expanded="false" aria-label="Escolher sorteio">
                 ${active.nome} — ${active.statusLabel()}
@@ -94,4 +112,5 @@ function selectDraw(drawId) {
     closeMainLeagueMenu();
     renderDrawSelector();
     syncDrawMusic();
+    document.querySelector("#drawSelector .league-main-select")?.focus({preventScroll:true});
 }

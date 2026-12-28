@@ -15,25 +15,29 @@ function showLeagueGallery(restoreFocus = false) {
     delete panel.dataset.league;
     panel.innerHTML = "";
     const selector = document.getElementById("leagueSelector");
+    selector.innerHTML = `<div class="league-album">
+        <small>Liga EMG</small>
+        <h2>Ligas e torneios</h2>
+        ${[...leagues].reverse().map(league => competitionBand(league, league.torneio ? "Seleções" : league.epoca, league.statusLabel, "selectMainLeague")).join("")}
+    </div>`;
+    if (restoreFocus) selector.querySelector(`[data-competition="${activeLeagueId}"]`)?.focus({preventScroll:true});
+}
+
+function competitionBand(league, subtitle, label, action) {
     const art = {
         scotland: "assets/flags/scotland.webp",
         croatia: "assets/flags/croatia.webp",
         mundial: "assets/logos/trophy_cabinet/worldcup/FIFA_World_Cup_Trophy.webp"
     };
-    selector.innerHTML = `<div class="league-album">
-        <small>Liga EMG</small>
-        <h2>Ligas e torneios</h2>
-        ${[...leagues].reverse().map(league => `
+    return `
             <button type="button" class="league-band" data-competition="${escapeAttribute(league.id)}"
-                onclick="selectMainLeague(this.dataset.competition)">
-                <span><small>${escapeAttribute(league.editionId)} · ${league.torneio ? "Seleções" : escapeAttribute(league.epoca)}</small>
+                onclick="${action}(this.dataset.competition)">
+                <span><small>${escapeAttribute(league.editionId)} · ${escapeAttribute(subtitle)}</small>
                 <strong>${escapeAttribute(league.nome)}</strong></span>
                 <img alt="" src="${escapeAttribute(art[league.id] || league.logo)}">
-                <span class="league-band-status">${escapeAttribute(league.statusLabel)}</span>
+                <span class="league-band-status">${escapeAttribute(label)}</span>
                 ${homeIcon("arrow")}
-            </button>`).join("")}
-    </div>`;
-    if (restoreFocus) selector.querySelector(`[data-competition="${activeLeagueId}"]`)?.focus({preventScroll:true});
+            </button>`;
 }
 
 function renderLeagueSelector() {

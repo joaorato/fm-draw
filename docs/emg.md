@@ -12,6 +12,8 @@ The following sections describe product requirements, including future work. The
 
 Desktop review notes
 
+- Sorteios opens the same horizontal gallery as Ligas, restricted to configured draws. Keep the gallery silent. Selecting a band opens the existing draw with its dropdown and a return to the gallery.
+
 - Interior tabs use fixed diagonal edge artwork. Keep Home clear and fade the pattern before the content.
 - Head-to-head pins the first coach or profile owner. Gallery clicks replace the rival. Select a banner portrait to edit that side. Swapping sides preserves the pinned identity and filters.
 

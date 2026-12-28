@@ -7726,7 +7726,8 @@ button:disabled {
     width:min(1160px,100%);
 }
 #pastView .page-panel:has(.league-album) > :is(.panel-head,.league-panel) { display:none }
-#leagueSelector { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px }
+#drawSelector:has(.league-album) { width:min(1160px,100%); }
+#leagueSelector,#drawSelector { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px }
 .league-album { width:100%; display:grid; gap:16px }
 .league-album small,.league-band-status,.league-return {
     font:500 15px/1.4 var(--nav-font,Oswald,sans-serif); text-transform:uppercase;
@@ -7756,7 +7757,7 @@ button:disabled {
 .league-return { background:none; padding:10px 0; border:0; cursor:pointer }
 .league-band:is(:hover,:focus-visible) { border-color:#79dfff }
 .league-band:is(:hover,:focus-visible) strong,.league-return:hover { color:#79dfff }
-#leagueSelector :is(.league-band,.league-return):focus-visible { outline:2px solid #79dfff; outline-offset:3px }
+:is(#leagueSelector,#drawSelector) :is(.league-band,.league-return):focus-visible { outline:2px solid #79dfff; outline-offset:3px }
 @media (prefers-reduced-motion:no-preference) {
     .league-band img { transition:transform .3s }
     .league-band:hover img { transform:scale(1.05) }
