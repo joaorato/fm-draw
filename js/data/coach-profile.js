@@ -110,7 +110,7 @@ const publishedFames = [
         paragraphs: [
             "Sete jogos, sete vitórias. A Portugal faltava só uma para levantar a taça. Depois chegou Bellingham.",
             "Até aos 22 minutos, a final estava empatada a um. Aos 29, Bellingham já tinha um hat-trick e a Inglaterra de Chico ganhava por 4–1. Rafael Leão ainda bisou, mas o último golo português já só fez o 3–7.",
-            "Chico levou a taça. Painatal estreou uma fama lendária que ninguém queria descobrir. O Trauma Nacional fica reservado a quem sofrer pelo menos nove golos numa final internacional."
+            "Chico levou a taça. Painatal estreou um achievement lendário que ninguém queria descobrir. O Trauma Nacional fica reservado a quem sofrer pelo menos nove golos numa final internacional."
         ]
     },
     {

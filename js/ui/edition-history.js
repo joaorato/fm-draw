@@ -218,7 +218,7 @@ function renderFameNews(now = Date.now()) {
         return `<button type="button" class="fame-news-slide level-${rule.level}" aria-haspopup="dialog"
             aria-controls="fameStory${index}" ${index ? "hidden" : ""}>
             <span class="fame-photo" data-coach="${escapeAttribute(coach.id)}"><img src="${escapeAttribute(portrait)}" alt=""></span>
-            <span><small>${diamonds}　${rule.level === 2 ? "Lendária" : "Rara"} · ${escapeAttribute(coach.nome)}</small>
+            <span><small>${diamonds}　${rule.level === 2 ? "Lendário" : "Raro"} · ${escapeAttribute(coach.nome)}</small>
             <strong>${escapeAttribute(title)}</strong></span>
             ${fameNewsContext(rule, coach, record)}
             <span class="fame-news-link">Ler notícia →</span>
@@ -232,7 +232,7 @@ function renderFameNews(now = Date.now()) {
             <button type="button" data-coach="${escapeAttribute(coach.id)}" data-rule="${escapeAttribute(rule.id)}">Ver a descoberta no perfil de ${escapeAttribute(coach.nome)} →</button>
         </dialog>`;
     });
-    return `<section class="home-width fame-news" aria-label="Famas descobertas">
+    return `<section class="home-width fame-news" aria-label="Achievements descobertos">
         ${items.join("")}
         ${slides.length > 1 ? `<div class="fame-news-nav">
             <button type="button" aria-label="Notícia anterior" data-step="-1">‹</button>

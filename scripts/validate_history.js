@@ -186,7 +186,7 @@ const profileChecks = run(`(() => {
 })()`);
 assert.deepEqual([...profileChecks.failures], []);
 assert.equal(profileChecks.count, 92);
-console.log("Famas: 92 awards verified in the eight coach profiles.");
+console.log("Achievements: 92 awards verified in the eight coach profiles.");
 const danishCheck = run(`(() => {
     const coach = coachProfiles[0];
     const seasons = [4,2,1].map((pos,i) => ({

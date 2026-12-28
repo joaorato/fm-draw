@@ -92,9 +92,9 @@ function fameCard(rule, coach, main = false, progress = "") {
     const team = main && leagueId && leagues.find(league => league.id === leagueId)?.tabela.find(entry => entry.jogador === coach.nome);
     const others = coachProfiles.filter(c => c.id !== coach.id && Object.hasOwn(rule.earned, c.id));
     return `<article data-fame-id="${rule.id}" class="profile-fame level-${rule.level}${main ? " main" : ""}">
-        ${main ? `<small>Fama principal　/　${escapeAttribute(coach.nome)}</small>` : ""}
+        ${main ? `<small>Achievement principal　/　${escapeAttribute(coach.nome)}</small>` : ""}
         ${team?.logo ? `<img class="fame-team" src="${escapeAttribute(team.logo)}" alt="${escapeAttribute(team.equipa)}">` : ""}
-        <span class="fame-seal"><i aria-hidden="true">${"◆".repeat(rule.level + 1)}</i> ${["Normal", "Rara", "Lendária"][rule.level]}</span>
+        <span class="fame-seal"><i aria-hidden="true">${"◆".repeat(rule.level + 1)}</i> ${["Normal", "Raro", "Lendário"][rule.level]}</span>
         <h3>${rule.name}</h3><p>${rule.description}</p>
         ${progress}
         ${earned || !progress ? `<b>${earned ? escapeAttribute(String(evidence)) : rule.season ? "A partir da " + rule.season + ".ª época" : "Por desbloquear"}</b>` : ""}
@@ -158,12 +158,12 @@ function renderFameCollection(coach) {
     const main = !future && fameLevel < 0 ? earned[0] : null;
     return `<div class="profile-tools">${controls([["croacia","Liga Croata"],["escocia","Liga Escocesa"],["mundial","Mundial 2026"],["dinamarca","Dinamarca"],["secretas","Secretas"]], fameScope, "scope")}</div>
         ${highlights}
-        ${global ? `<p>Descobertas globais · ${18 - list.length} famas por descobrir</p>` : ""}
-        ${fameLevel >= 0 ? (visible.length ? "" : "<p>Sem famas deste nível.</p>") : main ? fameCard(main, coach, true) : future ? "" : "<p>Sem famas atribuídas neste âmbito.</p>"}
+        ${global ? `<p>Descobertas globais · ${18 - list.length} achievements por descobrir</p>` : ""}
+        ${fameLevel >= 0 ? (visible.length ? "" : "<p>Sem achievements deste nível.</p>") : main ? fameCard(main, coach, true) : future ? "" : "<p>Sem achievements atribuídos neste âmbito.</p>"}
         <div class="profile-tools fame-filters">
             <h3>${catalog ? "Catálogo" : "Coleção"}</h3>
             ${global || future ? "" : controls([["won","Coleção · " + earned.length],["all","Catálogo · " + list.length]],showAllFames ? "all" : "won","list")}
-            ${controls([[-1,"Todas"],[0,"Normal"],[1,"Rara"],[2,"Lendária"]], fameLevel, "level")}
+            ${controls([[-1,"Todos"],[0,"Normal"],[1,"Raro"],[2,"Lendário"]], fameLevel, "level")}
         </div>
         <div class="profile-fames">${visible.filter(rule => rule !== main && !(future && danishFeaturedIds.includes(rule.id))).map(rule => fameCard(rule, coach)).join("")}</div>`;
 }

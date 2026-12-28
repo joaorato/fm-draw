@@ -213,7 +213,7 @@ function renderCoachIdentityMarkup(coach) {
     const authored = coachProfileExtras[coach.id]?.identity;
     const number = (value) => value.toLocaleString("pt-PT", { maximumFractionDigits: 2 });
     const percent = (value) => `${Math.round(value / (totals.matches || 1) * 100)}%`;
-    const evidence = !fame ? "Mínimo de 20 jogos registados para atribuir uma fama." : {
+    const evidence = !fame ? "Mínimo de 20 jogos registados para atribuir um achievement." : {
         wins: `${totals.wins} vitórias em ${totals.matches} jogos · ${percent(totals.wins)}`,
         cleanSheets: `${totals.cleanSheets} jogos sem sofrer em ${totals.matches} · ${percent(totals.cleanSheets)}`,
         goalsFor: `${number(totals.goalsFor / totals.matches)} golos marcados por jogo · ${totals.goalsFor} golos`,
