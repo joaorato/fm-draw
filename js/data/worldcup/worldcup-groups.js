@@ -20,19 +20,19 @@ const worldCupGroups = [
         { nome: "Bósnia e Herzegovina", codigo: "BIH", bandeira: "assets/flags/mundial/bih.webp" }
     ] },
     { id: "C", nome: "Grupo C", equipas: [
-        { nome: "Brasil", codigo: "BRA", bandeira: "assets/flags/mundial/bra.webp" },
-        { nome: "Marrocos", codigo: "MAR", bandeira: "assets/flags/mundial/mar.webp" },
+        { nome: "Brasil", codigo: "BRA", bandeira: "assets/flags/mundial/brazil-flag-footylogos.svg" },
+        { nome: "Marrocos", codigo: "MAR", bandeira: "assets/flags/mundial/morocco-flag-footylogos.svg" },
         { nome: "Escócia", codigo: "SCO", bandeira: "assets/flags/mundial/sco.webp" },
         { nome: "Haiti", codigo: "HAI", bandeira: "assets/flags/mundial/hai.webp" }
     ] },
     { id: "D", nome: "Grupo D", equipas: [
-        { nome: "Estados Unidos", codigo: "USA", bandeira: "assets/flags/mundial/usa.webp" },
+        { nome: "Estados Unidos", codigo: "USA", bandeira: "assets/flags/mundial/usa-flag-footylogos.svg" },
         { nome: "Paraguai", codigo: "PAR", bandeira: "assets/flags/mundial/par.webp" },
         { nome: "Austrália", codigo: "AUS", bandeira: "assets/flags/mundial/aus.webp" },
         { nome: "Turquia", codigo: "TUR", bandeira: "assets/flags/mundial/tur.webp" }
     ] },
     { id: "E", nome: "Grupo E", equipas: [
-        { nome: "Alemanha", codigo: "GER", bandeira: "assets/flags/mundial/ger.webp" },
+        { nome: "Alemanha", codigo: "GER", bandeira: "assets/flags/mundial/germany-flag-footylogos.svg" },
         { nome: "Curaçao", codigo: "CUW", bandeira: "assets/flags/mundial/cuw.webp" },
         { nome: "Costa do Marfim", codigo: "CIV", bandeira: "assets/flags/mundial/civ.webp" },
         { nome: "Equador", codigo: "ECU", bandeira: "assets/flags/mundial/ecu.webp" }
@@ -50,13 +50,13 @@ const worldCupGroups = [
         { nome: "Nova Zelândia", codigo: "NZL", bandeira: "assets/flags/mundial/nzl.webp" }
     ] },
     { id: "H", nome: "Grupo H", equipas: [
-        { nome: "Espanha", codigo: "ESP", bandeira: "assets/flags/mundial/esp.webp" },
+        { nome: "Espanha", codigo: "ESP", bandeira: "assets/flags/mundial/spain-flag-footylogos.svg" },
         { nome: "Cabo Verde", codigo: "CPV", bandeira: "assets/flags/mundial/cpv.webp" },
         { nome: "Arábia Saudita", codigo: "KSA", bandeira: "assets/flags/mundial/ksa.webp" },
         { nome: "Uruguai", codigo: "URU", bandeira: "assets/flags/mundial/uru.webp" }
     ] },
     { id: "I", nome: "Grupo I", equipas: [
-        { nome: "França", codigo: "FRA", bandeira: "assets/flags/mundial/fra.webp" },
+        { nome: "França", codigo: "FRA", bandeira: "assets/flags/mundial/france-flag-footylogos.svg" },
         { nome: "Senegal", codigo: "SEN", bandeira: "assets/flags/mundial/sen.webp" },
         { nome: "Noruega", codigo: "NOR", bandeira: "assets/flags/mundial/nor.webp" },
         { nome: "Iraque", codigo: "IRQ", bandeira: "assets/flags/mundial/irq.webp" }
@@ -68,13 +68,13 @@ const worldCupGroups = [
         { nome: "Jordânia", codigo: "JOR", bandeira: "assets/flags/mundial/jor.webp" }
     ] },
     { id: "K", nome: "Grupo K", equipas: [
-        { nome: "Portugal", codigo: "POR", bandeira: "assets/flags/mundial/por.webp" },
+        { nome: "Portugal", codigo: "POR", bandeira: "assets/flags/mundial/portugal-flag-footylogos.svg" },
         { nome: "Colômbia", codigo: "COL", bandeira: "assets/flags/mundial/col.webp" },
         { nome: "Uzbequistão", codigo: "UZB", bandeira: "assets/flags/mundial/uzb.webp" },
         { nome: "RD Congo", codigo: "COD", bandeira: "assets/flags/mundial/cod.webp" }
     ] },
     { id: "L", nome: "Grupo L", equipas: [
-        { nome: "Inglaterra", codigo: "ENG", bandeira: "assets/flags/mundial/eng.webp" },
+        { nome: "Inglaterra", codigo: "ENG", bandeira: "assets/flags/mundial/england-flag-footylogos.svg" },
         { nome: "Croácia", codigo: "CRO", bandeira: "assets/flags/mundial/cro.webp" },
         { nome: "Gana", codigo: "GHA", bandeira: "assets/flags/mundial/gha.webp" },
         { nome: "Panamá", codigo: "PAN", bandeira: "assets/flags/mundial/pan.webp" }
